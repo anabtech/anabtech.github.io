@@ -923,8 +923,8 @@ function prescDe(id) { for (const k of Object.keys(SNAP.treino || {})) for (cons
 function serieSemana(E) {
   /* séries feitas nesta semana por músculo (principal 1, secundário 0,5) x planejado no seu treino */
   const w0 = semanaISO(hojeISO()), feito = {}, plan = {}, M = SNAP.musc || {}, vistos = new Set();
-  Object.keys(SNAP.treino || {}).forEach(k => (SNAP.treino[k].ex || []).forEach(x => { const s = x.series || 0; (x.pm || []).forEach(m => plan[m] = (plan[m] || 0) + s); (x.sm || []).forEach(m => plan[m] = (plan[m] || 0) + s * 0.5); }));
-  Object.entries(E.ex).forEach(([id, v]) => (v.u || []).forEach(([d, S]) => { if (d < w0 || vistos.has(id + d)) return; vistos.add(id + d); const x = prescDe(id); if (!x) return; const n = S.filter(z => z[1] > 0).length; (x.pm || []).forEach(m => feito[m] = (feito[m] || 0) + n); (x.sm || []).forEach(m => feito[m] = (feito[m] || 0) + n * 0.5); }));
+  Object.keys(SNAP.treino || {}).forEach(k => (SNAP.treino[k].ex || []).forEach(x => { const s = x.vs || x.series || 0; (x.pm || []).forEach(m => plan[m] = (plan[m] || 0) + s); (x.sm || []).forEach(m => plan[m] = (plan[m] || 0) + s * 0.5); }));
+  Object.entries(E.ex).forEach(([id, v]) => (v.u || []).forEach(([d, S]) => { if (d < w0 || vistos.has(id + d)) return; vistos.add(id + d); const x = prescDe(id); if (!x) return; const lin = (x.rot || []).length || x.series || 1, n = S.filter(z => z[1] > 0).length * (x.vs || lin) / lin;   /* cluster, rest-pause etc.: linhas viram séries válidas */ (x.pm || []).forEach(m => feito[m] = (feito[m] || 0) + n); (x.sm || []).forEach(m => feito[m] = (feito[m] || 0) + n * 0.5); }));
   const G = Object.keys(plan).sort((a, b) => plan[b] - plan[a]).slice(0, 10);
   if (!G.length) return '';
   return `<div class="ev-b"><h3>Séries por músculo nesta semana</h3><div class="ev-mus">${G.map(m => { const f = feito[m] || 0, p = plan[m], pc = Math.min(100, f / p * 100); return `<div><span>${esc(M[m] || m)}</span><i><em style="width:${pc}%" class="${f >= p ? 'ok' : ''}"></em></i><b>${fmtN(f, 1)}<small>/${fmtN(p, 1)}</small></b></div>`; }).join('')}</div><p class="ev-s">Feito x previsto no seu treino. Exercício principal do músculo conta 1 série; auxiliar conta meia.</p></div>`;
@@ -2148,6 +2148,18 @@ function abrirAtividade() {
   lista();
 }
 /* gasto estimado do treino, além do repouso: musculação pelo tempo e pelo esforço da sessão; cardio pela zona; outras atividades pelo MET */
+/* tempo de cada série registrada: [esforço, pausa depois] em segundos (mesma conta do app do treinador) */
+function tSerieAl(r) { const s = String(r == null ? '' : r).toLowerCase(); const N = (s.match(/\d+/g) || []).map(Number).filter(n => n > 0 && n < 100); let m = !N.length ? 10 : N.length === 2 && /[–-]/.test(s) ? (N[0] + N[1]) / 2 : N[0]; return Math.max(15, Math.min(120, Math.round(8 + m * 3))); }
+function linhaTempoAl(p, z, i) {
+  const rot = String(z.rot || ''), trab = tSerieAl(z.reps), d0 = segDesc(p.desc) || 90;
+  if (/^Backoff/.test(rot)) return [trab, 35];
+  if (/^Drop/.test(rot)) return [trab, 10];
+  if (/^Mini/.test(rot)) return [trab, 15];
+  const cb = rot.match(/(?:·B|Bloco\s*)(\d+)$/);
+  if (cb && p.cl) return [trab, +cb[1] >= (+p.cl.b || 6) ? (segDesc(p.desc) || 120) : (segDesc(p.cl.p) || 15)];
+  if (p.bp) return [trab, 15];
+  return [trab, Array.isArray(p.sd) && p.sd.length ? segDesc(p.sd[Math.min(i, p.sd.length - 1)]) || d0 : d0];
+}
 function gastoTreino(reg, k) {
   const peso = +((SNAP.fc || {}).peso) || 0; if (!(peso > 20)) return 0;
   const plano = ((SNAP.treino || {})[k] || {}).cardio || [], Z = [3.0, 4.5, 6.5, 8.5, 10.5]; let kcal = 0, cmin = 0;
@@ -2158,9 +2170,10 @@ function gastoTreino(reg, k) {
      tempo parado além disso (conversa, fila) não conta. Numa sessão típica a média fica em ~3,5 MET. */
   if ((reg.exs || []).length) {
     const p = +reg.pse, W = p >= 9 ? 9.0 : p >= 7 ? 7.5 : 6.0, R = p >= 9 ? 3.5 : p >= 7 ? 3.0 : 2.5, PL = ((SNAP.treino || {})[k] || {}).ex || [];
-    let n = 0, desc = 0;
-    reg.exs.forEach(x => { const pp = PL.find(y => y.uid === x.uid) || {}, d = Math.min(240, segDesc(pp.desc) || 90), c = (x.sets || []).filter(z => parseInt(z.reps, 10) > 0).length; n += c; for (let i = 0; i < c; i++) desc += Array.isArray(pp.sd) && pp.sd.length ? Math.min(240, segDesc(pp.sd[Math.min(i, pp.sd.length - 1)]) || d) : d; });
-    if (n) { const trab = n * 40; if (reg.min > 0) desc = Math.min(desc, Math.max(0, (reg.min - cmin) * 60 - trab)); kcal += ((trab * W + desc * R) / 60 - (trab + desc) / 60) * peso / 60; }
+    let trab = 0, desc = 0;
+    reg.exs.forEach(x => { const pp = PL.find(y => y.uid === x.uid) || {};
+      (x.sets || []).filter(z => parseInt(z.reps, 10) > 0).forEach((z, i) => { const [t, d] = linhaTempoAl(pp, z, i); trab += t; desc += Math.min(240, d); }); });
+    if (trab) { if (reg.min > 0) desc = Math.min(desc, Math.max(0, (reg.min - cmin) * 60 - trab)); kcal += ((trab * W + desc * R) / 60 - (trab + desc) / 60) * peso / 60; }
   }
   return Math.round(kcal);
 }
