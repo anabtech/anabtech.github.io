@@ -1933,7 +1933,10 @@ function segDesc(txt) {
 function descansoDaLinha(row) {
   const div = row.closest('.lg'), art = div.closest('article'), M = {}; let num = '';
   art.querySelectorAll('.ex-tb tbody tr').forEach(tr => { const th = tr.querySelector('th'), td = tr.querySelectorAll('td'); if (!th || !td.length) return; const kk = th.textContent.trim(), v = td[td.length - 1].textContent.trim(); M[kk] = v; if (/^\d+$/.test(kk) && !num) num = v; });
-  const de = r => { const kk = r.dataset.rot || ''; return M[kk] != null ? M[kk] : /^(Bloco|C\d)/.test(kk) ? (M.Cluster || '') : /^\d+$/.test(kk) ? num : ''; };
+  /* cluster: "pausa entre blocos · descanso depois"; no fim de um cluster vale o descanso, entre blocos a pausa */
+  const de = r => { const kk = r.dataset.rot || ''; if (M[kk] != null) return M[kk];
+    if (/^(Bloco|C\d)/.test(kk)) { const c = kk.match(/^C(\d+)/), t = (c && M['Cluster ' + c[1]]) || M.Cluster || '', [pa, dep] = t.split(' · '); const rs = [...div.querySelectorAll('.lg-r')], nx = rs[rs.indexOf(r) + 1]; return nx && /·B1$/.test(nx.dataset.rot || '') && dep ? dep : pa || ''; }
+    return /^\d+$/.test(kk) ? num : ''; };
   const rows = [...div.querySelectorAll('.lg-r')], prox = rows[rows.indexOf(row) + 1], pt = prox ? de(prox) : '';
   let t = prox && /antes/.test(pt) ? pt : de(row), tipo = prox && /antes/.test(pt) ? 'antes' : /^(Bloco|C\d)/.test(row.dataset.rot || '') && prox ? 'bloco' : 'serie';
   if (!prox && /antes|entre/.test(t)) t = num; if (!t || !segDesc(t)) t = num;
