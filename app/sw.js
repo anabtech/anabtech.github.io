@@ -2,7 +2,7 @@
 // Página: busca a versão nova na rede primeiro e usa a cópia guardada sem internet.
 // Fontes, ícones e GIFs: usa a cópia guardada e atualiza em segundo plano.
 // Imagens de exercícios de fora e buscas no Open Food Facts não passam pelo cache.
-const CACHE_NAME = 'mgcoach-consultoria-v2-5-0';
+const CACHE_NAME = 'mgcoach-consultoria-v2-5-1';
 const ICONES = ['./apple-touch-icon.png', './icon-192.png', './icon-512.png', './favicon.png', './apple-touch-icon-preto.png', './favicon-preto.png', './icon-neutro-192.png'];
 const TEC_JS = './tec.js?v=1'; // técnicas de treino, usado pelos dois apps: a versão no endereço evita juntar página nova com arquivo velho
 const DO_COACH = ['./', './index.html', './manifest.json', TEC_JS], DO_ALUNO = ['./aluno.html', './guia.html', './novidades.json', TEC_JS];
@@ -25,6 +25,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (req.mode === 'navigate') {
+    // só as páginas do app: abrir uma imagem ou um arquivo direto não pode tomar o lugar da página guardada
+    if (!/\/(index\.html)?$|\/(aluno|guia)\.html$/.test(url.pathname)) return;
     const pg = url.pathname.endsWith('/aluno.html') ? './aluno.html' : url.pathname.endsWith('/guia.html') ? './guia.html' : './index.html';
     e.respondWith(redeComPrazo(req, pg, 3500));
     return;

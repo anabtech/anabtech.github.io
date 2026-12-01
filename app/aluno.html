@@ -289,6 +289,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .aq-v{opacity:.55}.aq-t{font-size:12.5px;line-height:1.45;color:var(--ink-2);margin-top:8px}
 .aq-cur{font-size:12.5px;line-height:1.45;color:var(--ink-2);margin-top:8px}.aq-g{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}.aq-g li{display:flex;gap:7px;align-items:baseline}.aq-g li i{font-style:normal;flex:none}
 i.dt{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none;margin-right:6px;vertical-align:1px}.aq-g li i.dt{margin:6px 1px 0 0;align-self:flex-start}i.dt.up{background:#5c9e1a}i.dt.md{background:#d6a21e}i.dt.dn{background:#cf4a36}
+.nova-al{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:1px solid var(--rule);box-shadow:0 8px 28px rgba(11,12,14,.18);border-radius:14px;padding:10px 10px 10px 16px;font-size:14px;font-weight:600;white-space:nowrap}
+.nova-al button{height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .lg-tec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:8px 8px 8px 12px;border-radius:11px;background:var(--rule-soft)}.lg-tec span{font-size:13px;color:var(--ink-2);min-width:0}.lg-tec b{color:var(--ink)}.lg-tec i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3)}
 .lg-tec-b{flex:none;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--card,#fff);font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
 .tc-int{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--ink-2)}
@@ -542,6 +544,7 @@ body.em-foco #tb-t:checked~main :is(#dreg,#mgAv,#lembAv,#nvAv,.bv,.ola,.week,.aj
 <script src="tec.js?v=1"></script>
 <script>
 'use strict';
+const VERSAO_AL = '2.10.1';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2538,6 +2541,19 @@ async function atualizarSnap() {
 /* ---------- sem internet: a página fica guardada no aparelho ---------- */
 window.addEventListener('load', () => { setTimeout(() => { try { pintarLemb(); pushRenovar(); } catch (e) {} }, 4000); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+/* aviso de versão nova: confere o site sem cache ao abrir e ao voltar para o app (no celular o app instalado volta sem recarregar) */
+let _verAl = 0;
+async function conferirVersaoAl() {
+  if (location.protocol !== 'https:' || Date.now() - _verAl < 60e3 || $('novaVerAl')) return; _verAl = Date.now();
+  try {
+    const h = await (await fetch('./aluno.html?v=' + Date.now(), { cache: 'no-store' })).text(), m = h.match(/const VERSAO_AL = '([\d.]+)'/);
+    if (!m || m[1] === VERSAO_AL) return;
+    document.body.insertAdjacentHTML('beforeend', `<div class="nova-al" id="novaVerAl" role="status"><span>Versão nova do app</span><button type="button" id="novaVerAlOk">Atualizar agora</button></div>`);
+    $('novaVerAlOk').onclick = async () => { try { try { enviarDietaPendente(); } catch (e) {} const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('mgcoach-consultoria')).map(k => caches.delete(k))); } catch (e) {} location.reload(); };
+  } catch (e) {}
+}
+window.addEventListener('load', () => setTimeout(conferirVersaoAl, 3000));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirVersaoAl(); });
 
 /* ---------- início ---------- */
 if (!T) telaSemLink();
