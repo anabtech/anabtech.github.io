@@ -153,7 +153,7 @@ V = function (sc, e = 1.5, t = 1.1, i = 0, o = .05) {
 Object.assign(window.__GR, { rec: .018, gd0: .035, c1: 1.05, c2: 1.2, c3: 1.0, th: .7, R: .0148, tf: [.011, .010, .009], ...(window.__GR_USER || {}) });
 /* onde a barra fica na mão: na pegada fechada, logo antes da base dos dedos (medida na própria mão); com a mão aberta, o ponto de apoio pedido pelo exercício, na proporção da mão nova */
 window.__GR.alc = (rig, u) => { const G = window.__GR, HL = rig._HL || (rig._HL = rig.P('LeftHand').distanceTo(rig.P('LeftHandMiddle1'))); if (!V2.on || rig._velho) return u.gripReach ?? .075; return (u.curl ?? 1) >= .95 ? HL - G.rec + ((u.gripReach ?? .075) - .075) * .3 : (u.gripReach ?? .075) * HL / .095; };
-window.__GR.prof = (rig, u) => { const G = window.__GR; if (!V2.on || rig._velho) return u.gripDepth ?? .022; return G.gd0 + ((u.gripDepth ?? .022) - .022) + ((u.gripR || G.R) - G.R); };
+window.__GR.prof = (rig, u, lado) => { const G = window.__GR; if (!V2.on || rig._velho) return u.gripDepth ?? .022; return G.gd0 + ((u.gripDepth ?? .022) - .022) + ((u.gripR || (lado && rig._gR2 && rig._gR2[lado]) || G.R) - G.R); };
 /* pés: ponta do pé nunca abaixo do piso (o tornozelo sobe o que faltar) e dedos com a inclinação natural do repouso */
 const SOLA = -.0055;
 window.__GR.tornozelo = (rig, u) => { const m = u.ankle.clone(); if (!V2.on || rig._velho) return m; const b = u.fwd.clone().normalize(), up = p(0, 1, 0), M = b.clone().cross(up).normalize(), d = p(0, rig.restToe.y - rig.restAnkle.y, rig.restToe.z - rig.restAnkle.z);
@@ -244,21 +244,22 @@ W.prototype.pose = function (e) {
 /* punho: quando a mão vem do próprio braço (halter, cabo: o aparelho acompanha a mão), o punho fica onde o exercício pediu e o ponto de pegada é recalculado para a mão nova;
    quando a mão vai até um ponto fixo (barra presa, chão), o punho é que se ajusta à mão nova */
 window.__GR.punho = (rig, u, f, m, lado) => { const G = window.__GR; if (!V2.on || rig._velho) return (u._g0 || u.grip).clone().sub(f.clone().multiplyScalar(u.gripReach ?? .075)).sub(m.clone().multiplyScalar(u.gripDepth ?? .022));
-  const R = G.alc(rig, u), D = G.prof(rig, u);
+  const R = G.alc(rig, u), D = G.prof(rig, u, lado), dv = window.__dv2 ? window.__dv2(rig, lado) : null;   /* dv: correção de colisão deste quadro (colisao2), já no espaço do esqueleto */
   /* o aparelho não acompanha a mão (barra guiada pelo próprio exercício, puxador de máquina): a mão vai exatamente até ele */
   /* a mão segue um aparelho que o exercício conduz (barra do supino, puxador): o braço repete a extensão de referência e o aparelho é levado junto, pela mesma diferença */
   if (rig._modo && rig._modo[lado] === 'leva' && rig._anc && rig._anc[lado]) { u._g0 = u._g0 || u.grip.clone(); const w = u._g0.clone().sub(f.clone().multiplyScalar(R)).sub(m.clone().multiplyScalar(D)), w0 = w.clone(), g = rig._fant, A = rig._refOk && g && g.arms && g.arms[lado];
     if (A) { const sh = rig.P(lado + 'Arm'), v = w.clone().sub(sh), d = v.length(), ro = Math.min(.9995, A.wrist.distanceTo(A.sh) / (g.Lua + g.Lfa)), peso = rig._ativo ? 1 : Tn.smoothstep(ro, .84, .95); if (d > 1e-4) w.copy(sh).addScaledVector(v, (d + (ro * (rig.Lua + rig.Lfa) - d) * peso) / d); }
+    if (dv) w.add(dv);   /* correção de colisão: a barra conduzida vai junto (entra no deslocamento dl) */
     G.piso(rig, u, f, w); const dl = w.clone().sub(w0); u.grip = u._g0.clone().add(dl); (rig._delta = rig._delta || {})[lado] = { g: u._g0.clone(), d: dl }; return w; }
-  if (rig._modo && rig._modo[lado] === 'exato' && rig._anc && rig._anc[lado]) return G.piso(rig, u, f, u.grip.clone().sub(f.clone().multiplyScalar(R)).sub(m.clone().multiplyScalar(D)));
+  if (rig._modo && rig._modo[lado] === 'exato' && rig._anc && rig._anc[lado]) { const w = u.grip.clone().sub(f.clone().multiplyScalar(R)).sub(m.clone().multiplyScalar(D)); if (dv) w.add(dv); return G.piso(rig, u, f, w); }
   if (u.anc || (rig._anc && rig._anc[lado])) { u._g0 = u._g0 || u.grip.clone(); const w = u._g0.clone().sub(f.clone().multiplyScalar(u.gripReach ?? .075)).sub(m.clone().multiplyScalar(u.gripDepth ?? .022));
     /* mesma direção a partir do ombro novo, mesma proporção de extensão do braço de referência: o cotovelo abre e fecha igual, qualquer que seja o comprimento do braço */
     const g = rig._fant, A = rig._refOk && g && g.arms && g.arms[lado];
     if (A) { const sh = rig.P(lado + 'Arm'), v = w.clone().sub(sh), d = v.length(), ro = Math.min(.9995, A.wrist.distanceTo(A.sh) / (g.Lua + g.Lfa)), peso = rig._ativo ? 1 : Tn.smoothstep(ro, .84, .95); if (d > 1e-4) w.copy(sh).addScaledVector(v, (d + (ro * (rig.Lua + rig.Lfa) - d) * peso) / d); }
-    if (rig._desvio) w.add(rig._desvio); G.piso(rig, u, f, w); u.grip = w.clone().add(f.clone().multiplyScalar(R)).add(m.clone().multiplyScalar(D)); return w; }
+    if (rig._desvio) w.add(rig._desvio); if (dv) w.add(dv); G.piso(rig, u, f, w); u.grip = w.clone().add(f.clone().multiplyScalar(R)).add(m.clone().multiplyScalar(D)); return w; }
   /* mão apoiada no chão: pode deslizar no chão para o braço ficar na direção certa */
   if (rig._desl) { u._g0 = u._g0 || u.grip.clone(); const fl = 1 - Tn.smoothstep(u._g0.y + rig.root.position.y, .06, .14); u.grip = u._g0.clone().addScaledVector(rig._desl[lado], fl); }
-  return G.piso(rig, u, f, u.grip.clone().sub(f.clone().multiplyScalar(R)).sub(m.clone().multiplyScalar(D))); };
+  { const w = u.grip.clone().sub(f.clone().multiplyScalar(R)).sub(m.clone().multiplyScalar(D)); if (dv) w.add(dv); return G.piso(rig, u, f, w); } };
 /* mão apontando para baixo: o punho sobe o que for preciso para a ponta dos dedos não entrar no piso */
 window.__semPiso = new URLSearchParams(location.search).get('sempiso') === '1';
 window.__GR.piso = (rig, u, f, w) => { const lo = .014 - rig.root.position.y - Math.min(0, f.y) * ((u.curl ?? 1) > .6 ? .1 : .185); if (w.y < lo) w.y = lo; return w; };
