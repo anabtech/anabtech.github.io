@@ -26,17 +26,17 @@ body.lote #cv{height:46vh;margin-top:10px}body.lote #st{display:none}body.lote #
 <div id="barra"><i></i></div><p id="prog">Aguardando.</p><pre id="log"></pre></div>
 <canvas id="cv" width="1080" height="1920"></canvas><div id="st">Carregando…</div>
 <script src="mp4-muxer.js"></script>
-<script src="conteudo.js?v=6"></script>
-<script src="estudio.js?v=6"></script>
+<script src="conteudo.js?v=7"></script>
+<script src="estudio.js?v=7"></script>
 <script type="module">
-import './viewer-pro.js?v=6';
+import './viewer-pro.js?v=7';
 const q = new URLSearchParams(location.search), st = document.getElementById('st'), cv = document.getElementById('cv');
 const LOTE = q.get('lote') === '1';
 /* ---------- lote: todos os exercícios, codificados aqui mesmo (WebCodecs) ---------- */
 const ceder = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); /* não sofre o freio que o setTimeout leva em aba de fundo */
 async function gravar(slug, pasta, log) {
   const K = window.CONTEUDO[slug], api = await window.__studio(slug, { ss: +(q.get('ss') || 2), shadow: +(q.get('sombra') || 4096) });
-  const Q = window.Estudio.criarQuadro(api, K, cv, q.get('tema') || 'claro'), N = Q.R.frames, fps = 30, br = +(q.get('br') || 6000) * 1000;
+  const Q = window.Estudio.criarQuadro(api, K, cv, q.get('tema') || 'claro'), N = Q.R.frames, fps = 30, br = +(q.get('br') || 12000) * 1000;
   let cfg = null; for (const codec of ['avc1.640032', 'avc1.64002A', 'avc1.4D0032', 'avc1.42E032']) { const c = { codec, width: 1080, height: 1920, bitrate: br, framerate: fps, latencyMode: 'quality', avc: { format: 'avc' } }; try { const r = await VideoEncoder.isConfigSupported(c); if (r.supported) { cfg = c; break; } } catch (e) {} }
   if (!cfg) throw new Error('Este navegador não codifica H.264. Use o Chrome ou o Edge.');
   const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920, frameRate: fps }, fastStart: 'in-memory' });
@@ -59,7 +59,7 @@ if (LOTE) { document.body.classList.add('lote'); st.remove();
     let wl = null; try { wl = await navigator.wakeLock.request('screen'); } catch (e) {}
     const L = todos.filter(s => window.__EX[s]); let feitos = 0, falhas = 0, novos = 0, t0 = performance.now();
     /* vídeos de uma versão anterior do 3D que estejam na pasta são refeitos; os da versão atual são aproveitados (dá para parar e continuar) */
-    const VERSAO = '3d-v6'; let refazer = false;
+    const VERSAO = '3d-v7'; let refazer = false;
     if (pasta) { try { const f = await (await pasta.getFileHandle('versao.txt')).getFile(); refazer = (await f.text()).trim() !== VERSAO; } catch (e) { refazer = true; }
       if (refazer) log('Os vídeos que já estavam na pasta são de uma versão anterior e serão refeitos.'); const w = await (await pasta.getFileHandle('versao.txt', { create: true })).createWritable(); await w.write(VERSAO); await w.close(); }
     for (const slug of L) { try { let ja = false; if (pasta && !refazer) { try { await pasta.getFileHandle(slug + '.mp4'); ja = true; } catch (e) {} } if (ja) log(slug + ': já estava pronto'); else { for (let vez = 1; ; vez++) { try { await gravar(slug, pasta, log); break; } catch (e) { if (vez >= 3) throw e; log(`${slug}: tentando de novo (${e && e.message || e})`); await new Promise(r => setTimeout(r, 3000)); } } } } catch (e) { falhas++; log(`${slug}: ERRO ${e && e.message || e}`); }
