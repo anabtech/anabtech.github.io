@@ -128,6 +128,12 @@ button,input,textarea,select{font:inherit;color:inherit}
 .av{margin:14px 15px 0}.av button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:1px dashed var(--rule);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 .av button b{display:block;font-size:14px}.av button small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:1px}.av button i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
 .av.on button{border-style:solid;background:var(--card,#fff)}
+.gd{display:none;margin:12px 15px 0}#tb-t:checked~main .gd-t,#tb-d:checked~main .gd-d,#tb-e:checked~main .gd-e,#tb-f:checked~main .gd-f,#tb-p:checked~main .gd-p{display:block}
+.gd-l{display:block;text-align:right;font-size:13px;font-weight:600;color:var(--accent-ink);text-decoration:none;padding:2px 2px 0}
+.gd-c{display:flex;flex-direction:column;gap:10px;padding:14px 15px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--rule)}.gd-c b{display:block;font-size:15px}.gd-c span{display:block;font-size:13.5px;color:var(--ink-2);margin-top:2px;line-height:1.45}
+.gd-b{display:flex;gap:8px}.gd-b a,.gd-b button{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}.gd-b a{background:var(--ink);color:#fff;border:0}.gd-b button{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.lv{margin:10px 15px 0}.lv>button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:1px dashed var(--rule);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}.lv>button b{display:block;font-size:14px}.lv>button small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:1px}.lv>button i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}.lv.on>button{border-style:solid;background:var(--card,#fff)}
+.ck.livre{background:var(--ink);color:#fff}.lv-ref{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.lv-ref button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--card,#fff);font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.lv-ref button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}.lv-n{margin:10px 0 0;font-size:13px;color:var(--ink-2);line-height:1.45}
 .pc-fr{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:9px}
 .pc-fr button{min-height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer;padding:0 2px}
 .pc-fr button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -544,7 +550,7 @@ body.em-foco #tb-t:checked~main :is(#dreg,#mgAv,#lembAv,#nvAv,.bv,.ola,.week,.aj
 <script src="tec.js?v=1"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.10.1';
+const VERSAO_AL = '2.11.0';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -725,7 +731,7 @@ function montar() { iconePerfil();
   cardsMG(); ligarBarraDia(); if (!LS.get('desde', '')) LS.set('desde', LS.get('feitos', []).length || Object.keys(LS.get('hist', {})).length ? isoMenos(30) : hojeISO()); mostrarLembrete();
   const abaSalva = LS.get('aba', ''); if (abaSalva && $(abaSalva)) $(abaSalva).checked = true;
   app.querySelectorAll('input.rd[name=tab]').forEach(x => x.addEventListener('change', () => { LS.set('aba', x.id); window.scrollTo(0, 0); }));
-  mostrarFila(); ligar3D(app); ligarVideos(app); montarNovidades(pn); montarEvolucao(pe); montarRelatorio(pe); aplicarFC();
+  mostrarFila(); ligar3D(app); ligarVideos(app); montarNovidades(pn); guiaAbas(app); montarEvolucao(pe); montarRelatorio(pe); aplicarFC();
   app.querySelector('#tb-e').addEventListener('change', () => { montarEvolucao(pe); montarRelatorio(pe); });
   if (ABRIR_REL && SNAP.rel) { ABRIR_REL = false; const tb = $('tb-e'); if (tb) { tb.checked = true; LS.set('aba', 'tb-e'); montarEvolucao(pe); montarRelatorio(pe); } setTimeout(abrirRel, 150); }
 }
@@ -1058,6 +1064,22 @@ function ligar3D(app) {
   app.addEventListener('click', e => { const b = e.target.closest('.b3d-al'); if (b) abrir3D(b.dataset.v); });
 }
 
+/* ---------- guia do app dentro de cada aba ----------
+   Na primeira vez em cada aba (e de novo quando o guia daquela aba muda), um cartão chama para o guia; depois fica só o atalho "Como usar esta aba". */
+const GUIA_ABAS = { t: ['treino', 'Treino', 'Começar o treino, ver o vídeo e o passo a passo da técnica, anotar as séries e salvar.', '2026-12-02'],
+  d: ['dieta', 'Dieta', 'Marcar as refeições, ajustar o que comeu, refeição livre e cálculo de calorias com IA.', '2026-12-02'],
+  e: ['evolucao', 'Evolução', 'Recordes, constância e séries por músculo, a partir do que você registra.', '2026-12-02'],
+  f: ['feedback', 'Feedback', 'O feedback da semana, as fotos de progresso e o lembrete para registrar.', '2026-12-02'],
+  p: ['avisos', 'Protocolo', 'As orientações do seu plano, os lembretes no celular e as novidades do app.', '2026-12-02'] };
+function guiaAbas(app) {
+  const main = app.querySelector('main'), ref = $('lembAv'); if (!main || !ref || $('gdW')) return;
+  const html = k => { const [anc, nome, txt, v] = GUIA_ABAS[k];
+    return SNAP.proprio || LS.get('gd.' + k, '') >= v ? `<a class="gd-l" href="guia.html#${anc}">Como usar esta aba</a>`
+      : `<div class="gd-c"><div><b>Como usar a aba ${esc(nome)}</b><span>${esc(txt)}</span></div><div class="gd-b"><a href="guia.html#${anc}" data-gd="${k}">Ver o guia</a><button type="button" data-gd="${k}">Entendi</button></div></div>`; };
+  ref.insertAdjacentHTML('afterend', `<div id="gdW">${Object.keys(GUIA_ABAS).filter(k => $('tb-' + k)).map(k => `<div class="gd gd-${k}">${html(k)}</div>`).join('')}</div>`);
+  $('gdW').addEventListener('click', ev => { const b = ev.target.closest('[data-gd]'); if (!b) return; const k = b.dataset.gd; LS.set('gd.' + k, GUIA_ABAS[k][3]); LS.set('bv', true);
+    if (b.tagName === 'BUTTON') { const w = $('gdW').querySelector('.gd-' + k); if (w) w.innerHTML = html(k); } });
+}
 /* ---------- novidades do app (lista em novidades.json) ---------- */
 async function montarNovidades(sec) {
   let L = [];
@@ -1633,6 +1655,8 @@ function montarDieta(app) {
       abrirOutra(null, null, { nome: 'Fora das refeições', tit: 'O que você comeu fora das refeições?', btn: 'Salvar', ini: (e.av || {}).it || [],
         plan: 'Registre o que comeu <b>fora das refeições do plano</b>: belisco, lanche da madrugada, bebida. Entra na soma do dia e a equipe vê para ajustar o plano à sua rotina.',
         ok: L => { const e2 = LS.get('dieta.' + d, { feitas: {} }); if (L.length) e2.av = { it: L }; else delete e2.av; LS.set('dieta.' + d, e2); pintarDieta(); agendarDieta(tipoDoDia(d), d); aviso(L.length ? 'Registrado fora das refeições' : 'Pronto'); } }); };
+    const lv = document.createElement('div'); lv.className = 'lv'; lv.innerHTML = '<button type="button"><span><b></b><small></small></span><i></i></button>'; pl.insertBefore(lv, av);
+    lv.querySelector('button').onclick = () => abrirLivre(t);
     pl.appendChild(nt);
     let ntT; nt.querySelector('textarea').addEventListener('input', ev => { const d = dataReg(), e = LS.get('dieta.' + d, { feitas: {} }); e.nota = ev.target.value; LS.set('dieta.' + d, e);
       clearTimeout(ntT); ntT = setTimeout(() => { const k = t + '|' + d, go = () => enviarDieta(t, d); if (_dietaT[k]) clearTimeout(_dietaT[k][0]); _dietaT[k] = [setTimeout(() => { delete _dietaT[k]; go(); }, 1500), go]; }, 600); });
@@ -1640,10 +1664,10 @@ function montarDieta(app) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ck'; b.dataset.t = t; b.dataset.j = j;
       art.appendChild(b);
       const pc = document.createElement('button'); pc.type = 'button'; pc.className = 'oc-bt pc-bt'; pc.dataset.t = t; pc.dataset.j = j; pc.textContent = 'Ajustar: comi menos, troquei ou comi a mais'; pc.onclick = () => abrirParcial(t, j, art); art.appendChild(pc);
-      const oc = document.createElement('button'); oc.type = 'button'; oc.className = 'oc-bt oc-o'; oc.dataset.t = t; oc.dataset.j = j; oc.textContent = 'Comi outra coisa'; oc.onclick = () => abrirOutra(t, j); art.appendChild(oc);
+      const oc = document.createElement('button'); oc.type = 'button'; oc.className = 'oc-bt oc-o'; oc.dataset.t = t; oc.dataset.j = j; oc.textContent = 'Comi outra coisa'; oc.onclick = () => { const o = ((LS.get('dieta.' + dataReg(), { feitas: {} }).outra || {})[t] || {})[j]; if (o && o.livre) abrirLivre(t, j); else abrirOutra(t, j); }; art.appendChild(oc);
       const agenda = d => { const k = t + '|' + d, go = () => enviarDieta(t, d); if (_dietaT[k]) clearTimeout(_dietaT[k][0]); _dietaT[k] = [setTimeout(() => { delete _dietaT[k]; go(); mostrarLembrete(); }, 2500), go]; };
       b.onclick = () => { const d = dataReg(), e = LS.get('dieta.' + d, { feitas: {} }); const f = new Set(e.feitas[t] || []);
-        if (((e.outra || {})[t] || {})[j] && f.has(j)) return abrirOutra(t, j);
+        if (((e.outra || {})[t] || {})[j] && f.has(j)) return e.outra[t][j].livre ? abrirLivre(t, j) : abrirOutra(t, j);
         if (((e.parc || {})[t] || {})[j] && f.has(j)) return abrirParcial(t, j, art);
         if (f.has(j)) f.delete(j); else { f.add(j); e.esc = e.esc || {}; e.esc[t] = e.esc[t] || {}; e.esc[t][j] = escolhaRef(art); }
         e.feitas[t] = [...f]; LS.set('dieta.' + d, e); pintarDieta(); agenda(d); };
@@ -1793,7 +1817,7 @@ function abrirOutra(t, j, opt) {
   ov.querySelector('.ov-x').onclick = sair; ov.onclick = ev => { if (ev.target === ov) sair(); };
   const salvar = () => { if (opt) { const L = itens; fecharOv(); opt.ok(L); return; }
     const e = LS.get('dieta.' + d, { feitas: {} }), f = new Set(e.feitas[t] || []); e.outra = e.outra || {}; e.outra[t] = e.outra[t] || {};
-    if (itens.length) { e.outra[t][j] = { it: itens }; f.add(j); if (e.esc && e.esc[t]) delete e.esc[t][j]; if (e.parc && e.parc[t]) delete e.parc[t][j]; } else { delete e.outra[t][j]; }
+    if (itens.length) { e.outra[t][j] = Object.assign({ it: itens }, (e.outra[t][j] || {}).livre ? { livre: 1 } : {}); f.add(j); if (e.esc && e.esc[t]) delete e.esc[t][j]; if (e.parc && e.parc[t]) delete e.parc[t][j]; } else { delete e.outra[t][j]; }
     e.feitas[t] = [...f]; LS.set('dieta.' + d, e); fecharOv(); pintarDieta(); agendarDieta(t, d); aviso(itens.length ? 'Refeição registrada' : 'Pronto'); };
   const voltarPlano = () => { const e = LS.get('dieta.' + d, { feitas: {} }); if (e.outra && e.outra[t]) delete e.outra[t][j]; e.feitas[t] = (e.feitas[t] || []).filter(x => x !== j); LS.set('dieta.' + d, e); fecharOv(); pintarDieta(); agendarDieta(t, d); aviso('Voltou para a refeição do plano'); };
   const tot = () => { const m = somaM(itens); return `<div class="oc-tot">${[['kcal', 0, ''], ['Proteína', 1, ' g'], ['Carbo', 2, ' g'], ['Gordura', 3, ' g']].map(([l, i, u]) => `<div><span>${l}</span><b>${Math.round(m[i])}${u}</b></div>`).join('')}</div>`; };
@@ -1889,7 +1913,7 @@ function foraDoPlano(n = 7) {
   const D = SNAP.dieta || {}; let fora = 0, total = 0, hoje = 0, hojeT = 0;
   for (let i = 0; i < n; i++) { const d = isoMenos(i), e = LS.get('dieta.' + d, null); if (!e) continue; const t = tipoDoDia(d), nr = ((D.refs || {})[t] || []).length; if (!nr) continue;
     if (!(e.feitas[t] || []).length) continue;
-    const o = Object.values((e.outra || {})[t] || {}).filter(x => x && x.it && x.it.length).length
+    const o = Object.values((e.outra || {})[t] || {}).filter(x => x && x.it && x.it.length && !x.livre).length
       + Object.entries((e.parc || {})[t] || {}).filter(([j, p]) => p && p.tr && (e.feitas[t] || []).includes(+j) && (detParcial(t, +j, p) || {}).fp).length;
     fora += o; total += nr; if (i === 0) { hoje = o; hojeT = nr; } }
   return { fora, total, hoje, hojeT, pc: total ? Math.round((1 - fora / total) * 100) : 100 };
@@ -1952,21 +1976,61 @@ function pintarDieta() {
   const qd = d === hojeISO() ? 'hoje' : d === isoMenos(1) ? 'ontem' : 'em ' + dataBR(d), Qd = d === hojeISO() ? 'Hoje' : d === isoMenos(1) ? 'Ontem' : 'Em ' + nomeDiaReg(d);
   document.querySelectorAll('.ck').forEach(b => { const on = (e.feitas[b.dataset.t] || []).includes(+b.dataset.j), o = ((e.outra || {})[b.dataset.t] || {})[b.dataset.j];
     const pcl = ((e.parc || {})[b.dataset.t] || {})[b.dataset.j], pk = on && !o && pcl ? detParcial(b.dataset.t, +b.dataset.j, pcl) : null;
-    b.classList.toggle('on', on); b.classList.toggle('troca', !!(on && o)); b.classList.toggle('parc', !!pk);
-    b.textContent = on && o ? `✓ Comi outra coisa · ${Math.round(somaM(o.it)[0])} kcal` : pk ? (pk.menos ? `◐ Comi só uma parte · ${pk.m[0]} kcal${pk.pc != null ? ` (${pk.pc}%)` : ''}` : `✓ Feita com ajuste · ${pk.m[0]} kcal`) : on ? '✓ Refeição feita ' + qd : 'Marcar como feita ' + qd; });
+    b.classList.toggle('on', on); b.classList.toggle('troca', !!(on && o && !o.livre)); b.classList.toggle('livre', !!(on && o && o.livre)); b.classList.toggle('parc', !!pk);
+    b.textContent = on && o && o.livre ? `✓ Refeição livre · ${Math.round(somaM(o.it)[0])} kcal` : on && o ? `✓ Comi outra coisa · ${Math.round(somaM(o.it)[0])} kcal` : pk ? (pk.menos ? `◐ Comi só uma parte · ${pk.m[0]} kcal${pk.pc != null ? ` (${pk.pc}%)` : ''}` : `✓ Feita com ajuste · ${pk.m[0]} kcal`) : on ? '✓ Refeição feita ' + qd : 'Marcar como feita ' + qd; });
   const meta = +D.agua || 0, ml = +e.agua || 0;
   document.querySelectorAll('.agua').forEach(el => { el.querySelector('.ag-v').textContent = (Math.round(ml / 100) / 10).toString().replace('.', ',') + ' L'; el.querySelector('.ag-q').textContent = qd;
     el.querySelector('.ag-m').textContent = meta ? `meta ${(Math.round(meta / 100) / 10).toString().replace('.', ',')} L${ml >= meta ? ' ✓' : ''}` : ''; el.querySelector('.ag-b i').style.width = (meta ? Math.min(100, ml / meta * 100) : Math.min(100, ml / 30)) + '%'; });
   document.querySelectorAll('.sem').forEach(el => { const op = el.open; el.innerHTML = resumoSemana(); el.open = op; });
   { const h = aderHTML(), bx = h && foraDoPlano().pc < META_PLANO; document.querySelectorAll('.ader').forEach(el => { el.innerHTML = h; el.hidden = !h; el.classList.toggle('bx', !!bx); }); }
   document.querySelectorAll('.pesp').forEach(el => { el.querySelectorAll('.pesp-q').forEach(b => b.textContent = qd); el.querySelectorAll('[data-pp]').forEach(inp => { if (document.activeElement !== inp) inp.value = e[inp.dataset.pp] ? fmtPP(inp.dataset.pp, e[inp.dataset.pp]) : ''; }); });
-  document.querySelectorAll('.oc-o').forEach(b => { const o = ((e.outra || {})[b.dataset.t] || {})[b.dataset.j]; b.textContent = o ? 'Editar o que comi' : 'Comi outra coisa'; });
+  document.querySelectorAll('.oc-o').forEach(b => { const o = ((e.outra || {})[b.dataset.t] || {})[b.dataset.j]; b.textContent = o && o.livre ? 'Editar a refeição livre' : o ? 'Editar o que comi' : 'Comi outra coisa'; });
+  document.querySelectorAll('.lv').forEach(el => { const L = livreDoDia(e), W = livresSemana(), lim = livresLimite();
+    el.classList.toggle('on', !!L); el.querySelector('b').textContent = L ? `Refeição livre ${qd}: ${L.nome} · ${Math.round(somaM(L.it)[0])} kcal` : 'Usei a refeição livre';
+    el.querySelector('small').textContent = L ? L.it.map(x => x.n).slice(0, 4).join(', ') : lim ? `${W ? `${W} de ${lim} nesta semana` : `${lim === 1 ? 'Uma' : lim} por semana`}, no lugar de uma refeição do plano. A IA calcula as calorias.` : 'No lugar de uma refeição do plano, quando combinado com a equipe. A IA calcula as calorias.';
+    el.querySelector('i').textContent = L ? 'Editar' : 'Registrar'; });
   document.querySelectorAll('.pc-bt').forEach(b => { const pc = ((e.parc || {})[b.dataset.t] || {})[b.dataset.j], on = (e.feitas[b.dataset.t] || []).includes(+b.dataset.j); b.textContent = pc && on ? 'Editar o ajuste' : 'Ajustar: comi menos, troquei ou comi a mais'; });
   document.querySelectorAll('.av').forEach(el => { const fo = foraDia(e); el.classList.toggle('on', !!fo); el.querySelector('b').textContent = fo ? `Fora das refeições ${qd}: ${fo.m[0]} kcal` : 'Comi algo fora das refeições';
     el.querySelector('small').textContent = fo ? fo.it.map(x => x.split(':')[0]).join(', ') : 'Belisco, lanche da madrugada, bebida: entra na soma do dia.'; el.querySelector('i').textContent = fo ? 'Editar' : 'Registrar'; });
   document.querySelectorAll('.dnota').forEach(el => { el.querySelector('.dn-d').textContent = qd; const ta = el.querySelector('textarea'); if (document.activeElement !== ta) ta.value = e.nota || ''; });
   document.querySelectorAll('.dhoje').forEach(el => { const t = el.dataset.t, tot = ((D.refs || {})[t] || []).length, n = (e.feitas[t] || []).length;
     el.innerHTML = `<div style="flex:1"><div>${Qd} você fez <b>${n} de ${tot}</b> refeições</div><div class="barra"><i style="width:${tot ? Math.round(n / tot * 100) : 0}%"></i></div></div>`; });
+}
+/* ---------- refeição livre: o aluno diz qual refeição do plano foi a livre e descreve o que comeu; a IA estima calorias e macros.
+   Fica guardada como a refeição trocada (outra[t][j]) com a marca livre: soma no dia, não conta contra os 80% do plano e a equipe vê como refeição livre. */
+const livresLimite = () => Math.max(0, Math.min(7, +((SNAP.dieta || {}).livre) || 0));
+function livreDoDia(e) { const D = SNAP.dieta || {}; for (const [t, M] of Object.entries((e && e.outra) || {})) for (const [j, x] of Object.entries(M || {})) if (x && x.livre && x.it && x.it.length && (e.feitas[t] || []).includes(+j)) return { t, j: +j, it: x.it, nome: ((D.refs || {})[t] || [])[+j] || 'Refeição' }; return null; }
+function livresSemana() { let n = 0; for (let i = 0; i < 7; i++) { const e = LS.get('dieta.' + isoMenos(i), null); if (e && livreDoDia(e)) n++; } return n; }
+function abrirLivre(t, j0) {
+  const D = SNAP.dieta || {}, d = dataReg(), nomes = (D.refs || {})[t] || [], e0 = LS.get('dieta.' + d, { feitas: {} }), L0 = livreDoDia(e0);
+  if (!nomes.length) return aviso('Sua dieta ainda não tem refeições cadastradas.');
+  const ir = j => { const ant = (((e0.outra || {})[t] || {})[j] || {}), qd = d === hojeISO() ? 'hoje' : d === isoMenos(1) ? 'ontem' : dataBR(d);
+    abrirOutra(t, j, { nome: 'Refeição livre · ' + (nomes[j] || 'Refeição'), tit: 'O que você comeu?', btn: 'Salvar refeição livre', ini: ant.livre ? ant.it || [] : [],
+      plan: `Descreva com o máximo de detalhes o que comeu e bebeu ${qd}, com quantidades aproximadas (ex.: 3 fatias de pizza de calabresa, 1 lata de refrigerante, 2 brigadeiros). A IA calcula as calorias e os macros; confira antes de salvar. Pode também mandar uma foto do prato.`,
+      ok: L => { const e = LS.get('dieta.' + d, { feitas: {} }); e.outra = e.outra || {};
+        /* só uma refeição livre por dia: se mudou de refeição, a anterior volta ao normal */
+        const A = livreDoDia(e); if (A && (A.t !== t || A.j !== j)) { delete e.outra[A.t][A.j]; e.feitas[A.t] = (e.feitas[A.t] || []).filter(x => x !== A.j); }
+        e.outra[t] = e.outra[t] || {}; const f = new Set(e.feitas[t] || []);
+        if (L.length) { e.outra[t][j] = { it: L, livre: 1 }; f.add(j); if (e.esc && e.esc[t]) delete e.esc[t][j]; if (e.parc && e.parc[t]) delete e.parc[t][j]; }
+        else if ((e.outra[t][j] || {}).livre) { delete e.outra[t][j]; f.delete(j); }
+        e.feitas[t] = [...f]; LS.set('dieta.' + d, e); pintarDieta(); agendarDieta(t, d);
+        aviso(L.length ? `Refeição livre registrada: ${Math.round(somaM(L)[0])} kcal` : 'Refeição livre desfeita'); },
+      cancel: () => {} }); };
+  if (j0 != null) return ir(j0);
+  /* escolher qual refeição do plano foi a livre */
+  let sel = L0 && L0.t === t ? L0.j : -1; const W = livresSemana(), lim = livresLimite();
+  document.body.insertAdjacentHTML('beforeend', `<div class="ov" id="ovOc" role="dialog" aria-modal="true" aria-labelledby="lvT"><div class="ov-c">
+    <div class="ov-h"><div><small>Refeição livre</small><h3 id="lvT">Qual refeição foi a livre?</h3></div><button class="ov-x" type="button" aria-label="Fechar">×</button></div>
+    <div class="ov-b"><p class="oc-plan">A refeição livre entra <b>no lugar de uma refeição do plano</b>. Escolha qual foi; depois você descreve o que comeu e a IA calcula.</p>
+      <div class="lv-ref" role="group" aria-label="Refeição">${nomes.map((n, j) => `<button type="button" data-j="${j}" class="${j === sel ? 'on' : ''}" aria-pressed="${j === sel}">${esc(n)}</button>`).join('')}</div>
+      <p class="lv-n">${!lim ? 'Use quando a refeição livre tiver sido combinada com a equipe. Coma com calma e sem compensar nas próximas refeições.' : W >= lim && !L0 ? `Você já usou ${W === 1 ? 'a refeição livre' : W + ' refeições livres'} nos últimos 7 dias. Registre mesmo assim se aconteceu: a equipe precisa da informação real.` : `Seu plano tem ${lim === 1 ? 'uma refeição livre' : lim + ' refeições livres'} por semana. Coma com calma e sem compensar nas próximas refeições.`}</p></div>
+    <div class="ov-f">${L0 ? '<button type="button" id="lvDel">Desfazer</button>' : '<button type="button" id="lvC">Cancelar</button>'}<button type="button" class="pri" id="lvOk"${sel < 0 ? ' disabled' : ''}>Continuar</button></div></div></div>`);
+  document.body.style.overflow = 'hidden';
+  const ov = $('ovOc'); ov.querySelector('.ov-x').onclick = fecharOv; ov.onclick = ev => { if (ev.target === ov) fecharOv(); };
+  ov.querySelectorAll('.lv-ref button').forEach(b => b.onclick = () => { sel = +b.dataset.j; ov.querySelectorAll('.lv-ref button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); $('lvOk').disabled = false; });
+  if ($('lvC')) $('lvC').onclick = fecharOv;
+  if ($('lvDel')) $('lvDel').onclick = () => { const e = LS.get('dieta.' + d, { feitas: {} }), A = livreDoDia(e); if (A) { delete e.outra[A.t][A.j]; e.feitas[A.t] = (e.feitas[A.t] || []).filter(x => x !== A.j); LS.set('dieta.' + d, e); agendarDieta(A.t, d); } fecharOv(); pintarDieta(); aviso('Refeição livre desfeita'); };
+  $('lvOk').onclick = () => { if (sel < 0) return; fecharOv(); ir(sel); };
 }
 /* refeição parcial: macros só do que foi comido e a lista do que ficou de fora */
 function detParcial(t, j, pc) {
@@ -1990,7 +2054,7 @@ function detDia(t, e) {
   const D = SNAP.dieta || {}, nomes = (D.refs || {})[t] || [], f = (e.feitas[t] || []).slice().sort((a, b) => a - b);
   return f.map(j => { const n = nomes[j] || ('Refeição ' + (j + 1)), R = ((D.det || {})[t] || [])[j], c = ((e.esc || {})[t] || {})[j] || { o: 0, s: [] };
     const ou = ((e.outra || {})[t] || {})[j];
-    if (ou && ou.it && ou.it.length) return { n, troca: 1, it: ou.it.slice(0, 12).map(descIt), m: somaM(ou.it).map(v => Math.round(v)), ia: ou.it.some(x => x.ia) ? 1 : undefined };
+    if (ou && ou.it && ou.it.length) return { n, troca: 1, livre: ou.livre ? 1 : undefined, it: ou.it.slice(0, 12).map(descIt), m: somaM(ou.it).map(v => Math.round(v)), ia: ou.it.some(x => x.ia) ? 1 : undefined };
     const pc = ((e.parc || {})[t] || {})[j], pk = pc ? detParcial(t, j, pc) : null;
     if (pk) { const r = { n, m: pk.m }; if (pk.menos) { r.parc = 1; r.it = pk.it; if (pk.pc != null) r.pc = pk.pc; }
       if (pk.sub.length) { r.sub = pk.sub; r.sb = pk.sb; } if (pk.ex.length) { r.ex = pk.ex; r.exK = pk.exK; } if (pk.fp) r.fp = 1;

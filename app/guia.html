@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <title>Guia do aluno · AnabTech</title>
-<meta name="description" content="Como usar a sua página da consultoria AnabTech: acesso, tela inicial, treino, dieta e feedback.">
+<meta name="description" content="Como usar o app da AnabTech: treino, dieta, refeição livre, cálculo com IA, evolução, feedback e lembretes.">
 <style>
 :root{--paper:#f2f3ef;--card:#fff;--rule:#dfe2da;--ink:#0b0c0e;--ink-2:#5d626a;--ink-3:#90959c;--accent:#c8ff3d;--accent-ink:#4f6b00;--on-accent:#0b0c0e;--accent-soft:#eefad0;--ok:#16a34a;--ok-soft:#dcfce7;--dark:#0b0c0e}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -52,7 +52,7 @@ h2{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
 .tabs{display:flex;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:4px;gap:4px;margin-bottom:14px}
 .tabs button{flex:1;border:none;background:none;border-radius:999px;padding:10px;font:inherit;font-weight:600;color:var(--ink-2);cursor:pointer}
 .tabs button.on{background:var(--dark);color:#fff}
-.passos{list-style:none;display:flex;flex-direction:column;gap:10px}
+.passos[hidden]{display:none!important}.passos{list-style:none;display:flex;flex-direction:column;gap:10px}
 .passos li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px}
 .ic{width:56px;height:56px;border-radius:14px;background:var(--paper);display:flex;align-items:center;justify-content:center}
 .ic svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -63,7 +63,7 @@ h2{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
 /* fluxo */
 .fluxo{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;text-align:center}
 .fluxo div{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px 8px;font-size:13.5px;font-weight:600}
-.fluxo div i{display:block;font-style:normal;font-size:24px;margin-bottom:4px}
+.fluxo div i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-style:normal;font-size:14px;font-weight:800}
 .fluxo .seta{color:var(--accent);font-size:20px;font-weight:700;background:none;border:none;padding:0}
 .faq details{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:0 16px}
 .faq details+details{margin-top:8px}
@@ -74,30 +74,51 @@ h2{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
 .faq p{padding:0 0 14px;color:var(--ink-2);font-size:15px}
 .cta{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:700;font-size:16px;margin:26px 0 8px}
 footer{text-align:center;color:var(--ink-3);font-size:13px;padding:22px 0 max(30px,env(safe-area-inset-bottom))}
+
+.mk{display:flex;align-items:center;gap:8px}.mk .lg{width:26px;height:26px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center}.mk .lg svg{width:16px;height:16px}
+.novo{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:18px;margin-top:22px}
+.novo h2{font-size:21px;margin-bottom:4px}.novo>p{color:var(--ink-2);font-size:14.5px;margin-bottom:12px}
+.novo ul{list-style:none;display:grid;gap:8px}
+.novo li a{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--paper);border-radius:12px;padding:12px 14px}
+.novo li a b{display:block;font-size:15px}.novo li a span{display:block;color:var(--ink-2);font-size:13.5px;margin-top:1px}.novo li a i{font-style:normal;font-weight:700;color:var(--accent-ink);font-size:13px;white-space:nowrap}
+.tag,.novo li a span.tag{display:inline-block;margin-top:0;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+h3.sub{font-size:18px;letter-spacing:-.01em;margin:28px 0 6px}
+.passo-a{counter-reset:p;list-style:none;display:grid;gap:8px;margin-top:4px}
+.passo-a li{counter-increment:p;display:grid;grid-template-columns:28px 1fr;gap:10px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;font-size:15px}
+.passo-a li::before{content:counter(p);width:26px;height:26px;border-radius:50%;background:var(--dark);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.passo-a li span{color:var(--ink-2);display:block;font-size:14px}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <div class="mk">MG <b>COACH</b></div>
-  <h1>Seu acompanhamento agora é um <em>app</em>.</h1>
-  <p>Treino, dieta, cargas e feedback num lugar só. E tudo o que você anota chega direto para mim.</p>
-  <nav class="pills"><a href="#acesso">Primeiro acesso</a><a href="#instalar">Tela inicial</a><a href="#treino">Treino</a><a href="#dieta">Dieta</a><a href="#feedback">Feedback</a><a href="#fotos">Fotos</a></nav>
+  <div class="mk"><span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20 12 4l7 16"/><path d="M8.5 13h7"/></svg></span><span>anab<b>tech</b></span></div>
+  <h1>Tudo o que o seu <em>app</em> faz, em poucos minutos.</h1>
+  <p>Treino, dieta, evolução e feedback num lugar só. O que você registra chega direto para a equipe, que acompanha e ajusta o seu plano.</p>
+  <nav class="pills"><a href="#novo">Novidades</a><a href="#acesso">Primeiro acesso</a><a href="#instalar">Tela inicial</a><a href="#treino">Treino</a><a href="#dieta">Dieta</a><a href="#livre">Refeição livre</a><a href="#evolucao">Evolução</a><a href="#feedback">Feedback</a><a href="#avisos">Lembretes</a><a href="#duvidas">Dúvidas</a></nav>
 </div></header>
-
 <main class="wrap">
+  <section class="novo" id="novo">
+    <h2>O que há de novo</h2>
+    <p>As funções mais recentes do app. Toque para ver como usar.</p>
+    <ul>
+      <li><a href="#livre"><div><b>Refeição livre <span class="tag">novo</span></b><span>Marque qual refeição foi a livre e descreva o que comeu. A IA calcula as calorias.</span></div><i>Ver</i></a></li>
+      <li><a href="#ia"><div><b>Cálculo com IA</b><span>Comeu fora do plano? Escreva, fale ou mande a foto do prato.</span></div><i>Ver</i></a></li>
+      <li><a href="#ajustar"><div><b>Ajustar a refeição</b><span>Comeu menos, trocou um alimento ou comeu a mais, sem trocar a refeição inteira.</span></div><i>Ver</i></a></li>
+      <li><a href="#exercicio"><div><b>Passo a passo da técnica</b><span>Como fazer cada série e quando subir a carga, dentro do próprio exercício.</span></div><i>Ver</i></a></li>
+      <li><a href="#avisos"><div><b>Lembretes e descanso no celular</b><span>Aviso na hora de cada refeição e quando o descanso acaba, mesmo fora do app.</span></div><i>Ver</i></a></li>
+    </ul>
+  </section>
+
   <section class="s" id="acesso">
     <span class="n">1</span><h2>Primeiro acesso</h2>
     <p class="lead">Abra o link que você recebeu no WhatsApp e digite o código de 4 números que veio junto. É só uma vez em cada celular.</p>
-    <div class="tela">
-      <div class="fone"><img src="guia/pin.jpg" alt="Tela de código de acesso" loading="lazy"></div>
+    <div class="tela"><div class="fone"><img src="guia/pin.jpg" alt="Tela de código de acesso" loading="lazy"></div>
       <ul class="leg">
         <li><b class="k">✓</b><div><strong>O link é só seu</strong><span>Não compartilhe. Ele abre o seu treino, a sua dieta e os seus registros.</span></div></li>
         <li><b class="k">✓</b><div><strong>Esqueceu o código?</strong><span>Chame no WhatsApp que a gente manda de novo.</span></div></li>
         <li><b class="k">✓</b><div><strong>Abriu dentro do WhatsApp ou do Instagram?</strong><span>Toque nos três pontinhos e escolha abrir no Safari (iPhone) ou no Chrome (Android). Assim dá para colocar na tela inicial.</span></div></li>
-      </ul>
-    </div>
+      </ul></div>
   </section>
-
   <section class="s" id="instalar">
     <span class="n">2</span><h2>Coloque na tela inicial</h2>
     <p class="lead">Assim ele abre como um aplicativo, com ícone próprio, em tela cheia e sem precisar procurar o link.</p>
@@ -118,109 +139,81 @@ footer{text-align:center;color:var(--ink-3);font-size:13px;padding:22px 0 max(30
 
   <section class="s" id="treino">
     <span class="n">3</span><h2>Treino</h2>
-    <p class="lead">O app já abre no treino de hoje. Cada exercício mostra o que fazer, como fazer e onde anotar.</p>
-    <div class="tela">
-      <div class="fone"><img src="guia/treino-topo.jpg" alt="Tela do treino do dia" loading="lazy"><span class="mrk" style="left:89.5%;top:25.3%">1</span><span class="mrk" style="left:59.8%;top:34.7%">2</span><span class="mrk" style="left:92%;top:48.4%">3</span><span class="mrk" style="left:84.1%;top:83.9%">4</span></div>
-      <ul class="leg">
-        <li><b class="k">1</b><div><strong>Dias da semana</strong><span>Toque no dia para ver o treino dele. O dia de hoje já vem marcado.</span></div></li>
-        <li><b class="k">2</b><div><strong>Treino do dia</strong><span>O nome, o foco, quantos exercícios e séries e quanto tempo dura.</span></div></li>
-        <li><b class="k">3</b><div><strong>Começar treino</strong><span>Toque aqui na hora de treinar. O app mostra <b>um exercício por vez</b>, com botão para o próximo, e a tela não apaga. Para voltar à lista inteira, toque em <b>Lista</b>.</span></div></li>
-        <li><b class="k">4</b><div><strong>O que fazer em cada exercício</strong><span>Aquecimento, séries, repetições, carga ou RIR e descanso, em ordem.</span></div></li>
-        <li><b class="k">✓</b><div><strong>Menu embaixo</strong><span>Treino, Dieta, Evolução, Feedback e Protocolo ficam na barra de baixo. As novidades do app ficam no sino, lá em cima.</span></div></li>
-      </ul>
-    </div>
-    <div class="tela" style="margin-top:22px">
-      <div class="fone"><img src="guia/exercicio.jpg" alt="Exercício com campos para anotar as séries" loading="lazy"><span class="mrk" style="left:84.6%;top:12.2%">5</span><span class="mrk" style="left:83.1%;top:78.3%">6</span><span class="mrk" style="left:13.9%;top:82.1%">7</span></div>
-      <ul class="leg">
-        <li><b class="k">5</b><div><strong>Foto e vídeo do exercício</strong><span>Toque na foto para ver o movimento certo e o passo a passo, sem sair do app.</span></div></li>
-        <li><b class="k">6</b><div><strong>Anote e toque no ✓</strong><span>A carga em kg e as repetições de cada série. Terminou a série, toque no <b>✓</b>. Se deixou em branco, ele repete a carga da última vez. Fez uma série a mais? Toque em <b>+ série</b>.</span></div></li>
-        <li><b class="k">7</b><div><strong>Descanso</strong><span>Ao marcar a série, o cronômetro começa com o descanso do seu protocolo e avisa quando acabar. Dá para somar ou tirar 15 segundos, ou pular.</span></div></li>
-      </ul>
-    </div>
-    <div class="tela" style="margin-top:22px">
-      <div class="fone"><img src="guia/salvar.jpg" alt="Botão Salvar treino de hoje" loading="lazy"><span class="mrk" style="left:80.8%;top:18.7%">8</span><span class="mrk" style="left:86.7%;top:82.0%">9</span></div>
-      <ul class="leg">
-        <li><b class="k">8</b><div><strong>Anotação</strong><span>Sentiu algum desconforto, trocou a máquina, achou leve demais? Escreva no exercício. A equipe lê.</span></div></li>
-        <li><b class="k">9</b><div><strong>Salvar treino de hoje</strong><span>No fim do treino, toque aqui. O que você anotou chega para a equipe e aparece o <b>resumo do treino</b>, com os seus recordes. Esqueceu algo? Corrija e salve de novo.</span></div></li>
-        <li><b class="k">✓</b><div><strong>Na próxima vez</strong><span>Aparece a carga da última vez em cada exercício, para você saber de onde partir.</span></div></li>
-        <li><b class="k">✓</b><div><strong>Treina sem internet?</strong><span>O app abre e você anota normalmente. Fica guardado no celular e chega para a equipe quando a internet voltar.</span></div></li>
-      </ul>
-    </div>
-    <div class="porque">
-      <h3>Por que anotar as cargas?</h3>
-      <p>Para ganhar músculo e força, o corpo precisa de um estímulo que aumenta aos poucos: um pouco mais de carga ou uma repetição a mais com a mesma carga. Sem anotar, fica no achismo.</p>
-      <ul><li>Você sabe exatamente de onde partir em cada série.</li><li>A equipe vê se você está evoluindo, onde travou e quando é hora de mudar o treino.</li><li>As anotações mostram desconfortos antes que virem um problema.</li></ul>
-    </div>
+    <p class="lead">O app abre no treino de hoje. Cada exercício mostra o que fazer, como fazer e onde anotar.</p>
+    <div class="tela"><div class="fone"><img src="guia/treino-topo.jpg" alt="Tela do treino do dia" loading="lazy" width="780" height="1688"><span class="mrk" style="left:50%;top:29.8%">1</span><span class="mrk" style="left:83.0%;top:33.4%">2</span><span class="mrk" style="left:90.1%;top:44.4%">3</span><span class="mrk" style="left:77.4%;top:54.2%">4</span></div><ul class="leg"><li><b class="k">1</b><div><strong>Dias da semana</strong><span>Toque no dia para ver o treino dele. O dia de hoje já vem marcado.</span></div></li><li><b class="k">2</b><div><strong>Treino do dia</strong><span>O nome, os músculos do dia, quantos exercícios e séries e quanto tempo dura.</span></div></li><li><b class="k">3</b><div><strong>Começar treino</strong><span>Toque na hora de treinar. O app mostra <b>um exercício por vez</b> e a tela não apaga. Para ver todos, toque em <b>Lista</b>.</span></div></li><li><b class="k">4</b><div><strong>Vídeo do exercício</strong><span>Toque para ver a execução em 3D, com o passo a passo de como se posicionar e executar.</span></div></li></ul></div>
+    <div id="exercicio"></div>
+    <div class="tela" style="margin-top:22px"><div class="fone"><img src="guia/exercicio.jpg" alt="Exercício com a tabela e o passo a passo da técnica" loading="lazy" width="780" height="1688"><span class="mrk" style="left:77.4%;top:16.4%">5</span><span class="mrk" style="left:81.2%;top:17.4%">6</span><span class="mrk" style="left:92.9%;top:33.0%">7</span><span class="mrk" style="left:83.9%;top:56.5%">8</span></div><ul class="leg"><li><b class="k">5</b><div><strong>Vídeo e instruções</strong><span>O vídeo mostra o movimento certo, os pontos de atenção e os ângulos. Dá para girar em 3D.</span></div></li><li><b class="k">6</b><div><strong>Técnica da série</strong><span>Séries normais, backoff, drop-set, cluster: o selo diz qual técnica usar neste exercício.</span></div></li><li><b class="k">7</b><div><strong>O que fazer, em ordem</strong><span>Aquecimento, séries válidas, repetições, carga ou RIR (repetições na reserva) e descanso.</span></div></li><li><b class="k">8</b><div><strong>Como fazer e quando subir a carga</strong><span>O passo a passo da técnica com as suas cargas e a regra de quando aumentar. Leia antes da primeira série.</span></div></li></ul></div>
+    <div class="tela" style="margin-top:22px"><div class="fone"><img src="guia/anotar.jpg" alt="Campos para anotar as séries" loading="lazy" width="780" height="1688"><span class="mrk" style="left:57.4%;top:19.9%">9</span><span class="mrk" style="left:31.4%;top:62.1%">10</span><span class="mrk" style="left:88.5%;top:59.7%">11</span><span class="mrk" style="left:87.7%;top:80.3%">12</span><span class="mrk" style="left:86.2%;top:90.4%">13</span></div><ul class="leg"><li><b class="k">9</b><div><strong>Cargas para aquecer</strong><span>Coloque a carga que pretende usar na série válida e o app calcula as cargas do aquecimento.</span></div></li><li><b class="k">10</b><div><strong>Carga e repetições</strong><span>Anote o que fez em cada série. Em branco, vale a carga da última vez.</span></div></li><li><b class="k">11</b><div><strong>Toque no ✓</strong><span>Marca a série e já começa o descanso, com o tempo do seu protocolo.</span></div></li><li><b class="k">12</b><div><strong>Repetições na reserva</strong><span>Na última série, quantas repetições ainda daria para fazer. É assim que a equipe ajusta a carga.</span></div></li><li><b class="k">13</b><div><strong>Anotação</strong><span>Sentiu desconforto, trocou a máquina, achou leve demais? Escreva aqui. A equipe lê e responde.</span></div></li></ul></div>
+    <div class="tela" style="margin-top:22px"><div class="fone"><img src="guia/salvar.jpg" alt="Fim do treino: esforço, salvar e outra atividade" loading="lazy" width="780" height="1688"><span class="mrk" style="left:91.7%;top:30.8%">14</span><span class="mrk" style="left:93.1%;top:43.2%">15</span><span class="mrk" style="left:89.3%;top:69.8%">16</span></div><ul class="leg"><li><b class="k">14</b><div><strong>Como foi o treino</strong><span>O esforço da sessão inteira, de 0 a 10, e a duração. Entra no cálculo do gasto do dia.</span></div></li><li><b class="k">15</b><div><strong>Salvar treino de hoje</strong><span>O que você anotou chega para a equipe e aparece o resumo do treino, com os seus recordes. Esqueceu algo? Corrija e salve de novo.</span></div></li><li><b class="k">16</b><div><strong>Outra atividade</strong><span>Fez trilha, luta, corrida fora do plano? Registre aqui para contar no seu gasto do dia.</span></div></li><li><b class="k">✓</b><div><strong>Sem internet</strong><span>O app abre e você anota normalmente. Fica guardado no celular e chega para a equipe quando a internet voltar.</span></div></li></ul></div>
+    <div class="porque"><h3>Por que anotar as cargas?</h3><p>Para ganhar músculo e força, o corpo precisa de um estímulo que aumenta aos poucos: um pouco mais de carga ou uma repetição a mais com a mesma carga. Sem anotar, fica no achismo.</p>
+      <ul><li>Você sabe exatamente de onde partir em cada série.</li><li>A equipe vê se você está evoluindo, onde travou e quando é hora de mudar o treino.</li><li>As anotações mostram desconfortos antes que virem um problema.</li></ul></div>
   </section>
 
   <section class="s" id="dieta">
     <span class="n">4</span><h2>Dieta</h2>
-    <p class="lead">Seu plano do dia, com as quantidades e as opções de troca.</p>
-    <div class="tela">
-      <div class="fone"><img src="guia/dieta-topo.jpg" alt="Tela da dieta com o resumo do dia" loading="lazy"><span class="mrk" style="left:61.0%;top:19.5%">1</span><span class="mrk" style="left:91.8%;top:32.8%">2</span><span class="mrk" style="left:38.6%;top:88.8%">3</span></div>
-      <ul class="leg">
-        <li><b class="k">1</b><div><strong>Meta do dia</strong><span>As calorias do dia e quanto de proteína, carboidrato e gordura.</span></div></li>
-        <li><b class="k">2</b><div><strong>Refeições feitas hoje</strong><span>Quantas refeições você já marcou hoje, de quantas tem no plano.</span></div></li>
-        <li><b class="k">3</b><div><strong>Refeições</strong><span>O que comer, quanto e em que horário. Onde aparece <b>Escolha uma opção</b>, toque para trocar o alimento.</span></div></li>
-      </ul>
-    </div>
-    <div class="tela" style="margin-top:22px">
-      <div class="fone"><img src="guia/refeicao.jpg" alt="Refeição marcada como feita" loading="lazy"><span class="mrk" style="left:81.8%;top:81.1%">4</span></div>
-      <ul class="leg">
-        <li><b class="k">4</b><div><strong>Marcar como feita hoje</strong><span>Comeu a refeição? Toque no botão no fim dela. Ele fica verde e vem para mim.</span></div></li>
-        <li><b class="k">✓</b><div><strong>Seja sincero</strong><span>Marque só o que fez de verdade. É assim que a equipe consegue ajustar a dieta para a sua rotina, em vez de mudar no escuro.</span></div></li>
-      </ul>
-    </div>
+    <p class="lead">Seu plano do dia, com as quantidades, as opções de troca e tudo o que dá para registrar.</p>
+    <div class="tela"><div class="fone"><img src="guia/dieta-topo.jpg" alt="Topo da dieta: meta, refeições feitas, água, peso e passos" loading="lazy" width="780" height="1688"><span class="mrk" style="left:59.2%;top:19.5%">1</span><span class="mrk" style="left:86.7%;top:33.5%">2</span><span class="mrk" style="left:85.1%;top:49.0%">3</span><span class="mrk" style="left:85.1%;top:59.9%">4</span><span class="mrk" style="left:95.0%;top:81.2%">5</span></div><ul class="leg"><li><b class="k">1</b><div><strong>Meta do dia</strong><span>As calorias do dia, divididas nas refeições.</span></div></li><li><b class="k">2</b><div><strong>Refeições feitas</strong><span>Quantas refeições você já marcou, de quantas tem no plano.</span></div></li><li><b class="k">3</b><div><strong>Água</strong><span>Toque no copo ou na garrafa a cada vez que beber. A barra mostra quanto falta para a meta.</span></div></li><li><b class="k">4</b><div><strong>Peso e passos</strong><span>Pese-se ao acordar, antes de comer. Os passos entram no gasto do dia.</span></div></li><li><b class="k">5</b><div><strong>Lembretes no celular</strong><span>Escolha os horários: o app avisa na hora de marcar cada refeição.</span></div></li></ul></div>
+    <div id="ajustar"></div>
+    <div class="tela" style="margin-top:22px"><div class="fone"><img src="guia/refeicao.jpg" alt="Refeição com as opções e os botões de registro" loading="lazy" width="780" height="1688"><span class="mrk" style="left:88.3%;top:15.7%">6</span><span class="mrk" style="left:85.1%;top:31.5%">7</span><span class="mrk" style="left:90.1%;top:37.0%">8</span></div><ul class="leg"><li><b class="k">6</b><div><strong>Escolha uma opção</strong><span>Onde aparecem opções, toque no alimento que vai comer. As quantidades já estão equivalentes.</span></div></li><li><b class="k">7</b><div><strong>Marcar como feita</strong><span>Comeu a refeição como está no plano? Toque aqui. Ela fica verde e vai para a equipe.</span></div></li><li><b class="k">8</b><div><strong>Ajustar o que comi</strong><span>Comeu menos, trocou um alimento ou comeu algo a mais? Ajuste só o que foi diferente. O resto continua como no plano.</span></div></li><li><b class="k">✓</b><div><strong>Comi outra coisa</strong><span>Quando a refeição inteira foi outra, use o link logo abaixo. A IA calcula as calorias.</span></div></li></ul></div>
+    <h3 class="sub" id="ia">Comi outra coisa: a IA calcula</h3>
+    <p class="lead">Use só quando não deu para seguir o plano. Descreva o que comeu e confira o resultado antes de salvar.</p>
+    <div class="tela" style="margin-top:22px"><div class="fone"><img src="guia/ia.jpg" alt="Descrever a refeição para a IA calcular" loading="lazy" width="780" height="1688"><span class="mrk" style="left:10.8%;top:36.5%">15</span><span class="mrk" style="left:85.6%;top:39.7%">16</span><span class="mrk" style="left:65.1%;top:45.9%">17</span><span class="mrk" style="left:91.4%;top:45.9%">18</span><span class="mrk" style="left:48.6%;top:61.6%">19</span><span class="mrk" style="left:93.7%;top:93.1%">20</span></div><ul class="leg"><li><b class="k">15</b><div><strong>Descreva o que comeu</strong><span>Com quantidades aproximadas: colheres, conchas, fatias, unidades. Quanto mais detalhe, melhor a conta.</span></div></li><li><b class="k">16</b><div><strong>Falar em vez de digitar</strong><span>Toque no microfone e fale. O texto aparece no campo para você conferir.</span></div></li><li><b class="k">17</b><div><strong>Foto do prato ou do rótulo</strong><span>A IA olha a foto e estima as porções. Funciona também com a tabela do rótulo.</span></div></li><li><b class="k">18</b><div><strong>Calcular</strong><span>Em poucos segundos aparecem os alimentos com as calorias e os macros.</span></div></li><li><b class="k">19</b><div><strong>Ajustar</strong><span>Ficou diferente do que comeu? Toque em ajustar e mude a quantidade. As calorias acompanham.</span></div></li><li><b class="k">20</b><div><strong>Salvar</strong><span>A refeição entra na soma do dia e a equipe vê exatamente o que você comeu.</span></div></li></ul></div>
+    <div class="porque"><h3>O plano em primeiro lugar: a regra dos 80%</h3><p>O resultado vem do planejamento que a equipe montou para você. A meta é seguir o plano em <b>pelo menos 80% das refeições da semana</b>.</p>
+      <ul><li>Use as opções e as trocas do próprio plano sempre que der: elas contam como plano.</li><li>Trocou só um alimento? Use <b>Ajustar</b>, não Comi outra coisa.</li><li>Se saiu do plano, registre com sinceridade. A equipe ajusta melhor com a informação real.</li></ul></div>
+    <h3 class="sub">Fora das refeições e observação</h3>
+    <ul class="passo-a"><li><div><b>Comi algo fora das refeições</b><span>Belisco, lanche da madrugada, bebida: fica no fim da dieta e entra na soma do dia.</span></div></li><li><div><b>Observação sobre a alimentação</b><span>Fome à noite, não deu para jantar, trocou o horário: escreva. A equipe lê e pode responder no app.</span></div></li></ul>
+  </section>
+
+  <section class="s" id="livre">
+    <span class="n">5</span><h2>Refeição livre <span class="tag">novo</span></h2>
+    <p class="lead">Se o seu plano tem refeição livre, ela entra no lugar de uma refeição do dia. Registre do mesmo jeito: a IA calcula e a equipe acompanha, sem contar como fora do plano.</p>
+    <div class="tela"><div class="fone"><img src="guia/livre.jpg" alt="Botão Usei a refeição livre na dieta" loading="lazy" width="780" height="1688"><span class="mrk" style="left:91.2%;top:37.0%">10</span><span class="mrk" style="left:91.2%;top:50.5%">11</span><span class="mrk" style="left:88.6%;top:65.1%">12</span></div><ul class="leg"><li><b class="k">10</b><div><strong>Usei a refeição livre</strong><span>Fica no fim da dieta, depois da última refeição. Mostra quantas você já usou na semana.</span></div></li><li><b class="k">11</b><div><strong>Fora das refeições</strong><span>É diferente da refeição livre: serve para belisco ou lanche fora do horário.</span></div></li><li><b class="k">12</b><div><strong>Observação</strong><span>Quer contar como foi? Escreva aqui.</span></div></li></ul></div>
+    <div class="tela" style="margin-top:22px"><div class="fone"><img src="guia/livre-escolha.jpg" alt="Escolher qual refeição foi a livre" loading="lazy" width="780" height="1688"><span class="mrk" style="left:62.1%;top:78.8%">13</span><span class="mrk" style="left:93.7%;top:93.1%">14</span></div><ul class="leg"><li><b class="k">13</b><div><strong>Qual refeição foi a livre</strong><span>Escolha a refeição do plano que ficou no lugar. Ela é marcada como feita, com o que você comeu.</span></div></li><li><b class="k">14</b><div><strong>Continuar</strong><span>Descreva o que comeu, como no Comi outra coisa: escrevendo, falando ou com a foto. Toque em Calcular e salve.</span></div></li><li><b class="k">✓</b><div><strong>Coma com calma</strong><span>Sem compensar nas refeições seguintes. No dia seguinte, volte ao plano normalmente.</span></div></li></ul></div>
+  </section>
+
+  <section class="s" id="evolucao">
+    <span class="n">6</span><h2>Evolução</h2>
+    <p class="lead">O que você registra vira números e gráficos: cargas, recordes, constância e séries por músculo.</p>
+    <div class="tela"><div class="fone"><img src="guia/evolucao.jpg" alt="Tela de evolução" loading="lazy" width="780" height="1688"><span class="mrk" style="left:50%;top:36.1%">1</span><span class="mrk" style="left:85.3%;top:56.1%">2</span><span class="mrk" style="left:85.3%;top:83.2%">3</span></div><ul class="leg"><li><b class="k">1</b><div><strong>Resumo</strong><span>Treinos das últimas semanas, recordes do mês e minutos de cardio.</span></div></li><li><b class="k">2</b><div><strong>Constância</strong><span>Dias de treino por semana. A constância é o que mais faz você evoluir.</span></div></li><li><b class="k">3</b><div><strong>Séries por músculo</strong><span>Quantas séries cada músculo recebeu na semana, comparado com o planejado.</span></div></li><li><b class="k">✓</b><div><strong>Relatório da equipe</strong><span>Quando a equipe manda o relatório do período, ele aparece aqui.</span></div></li></ul></div>
   </section>
 
   <section class="s" id="feedback">
-    <span class="n">5</span><h2>Feedback da semana</h2>
+    <span class="n">7</span><h2>Feedback da semana e fotos</h2>
     <p class="lead">Uma vez por semana, no mesmo dia, conte como foi. Leva 1 minuto.</p>
-    <div class="tela">
-      <div class="fone"><img src="guia/feedback.jpg" alt="Formulário de feedback semanal" loading="lazy"><span class="mrk" style="left:83.0%;top:40.2%">1</span><span class="mrk" style="left:83.0%;top:49.5%">2</span></div>
-      <ul class="leg">
-        <li><b class="k">1</b><div><strong>Peso</strong><span>De manhã, em jejum, depois de ir ao banheiro. Sempre do mesmo jeito.</span></div></li>
-        <li><b class="k">2</b><div><strong>Sono, energia e fome</strong><span>Toque de 1 a 5. Mais embaixo: quanto da dieta seguiu, quantos treinos fez, dores e um comentário livre.</span></div></li>
-        <li><b class="k">✓</b><div><strong>Para que serve</strong><span>Peso, sono, fome e energia juntos mostram se o plano está funcionando ou se é hora de ajustar calorias, treino ou rotina.</span></div></li>
-      </ul>
-    </div>
+    <div class="tela"><div class="fone"><img src="guia/feedback.jpg" alt="Formulário de feedback semanal" loading="lazy" width="780" height="1688"><span class="mrk" style="left:84.7%;top:14.5%">1</span><span class="mrk" style="left:88.8%;top:25.9%">2</span></div><ul class="leg"><li><b class="k">1</b><div><strong>Peso</strong><span>De manhã, em jejum, depois de ir ao banheiro. Sempre do mesmo jeito.</span></div></li><li><b class="k">2</b><div><strong>Sono, energia e fome</strong><span>Toque de 1 a 5. Mais embaixo: quanto da dieta seguiu, quantos treinos fez, dores e um comentário livre.</span></div></li><li><b class="k">✓</b><div><strong>Para que serve</strong><span>Peso, sono, fome e energia juntos mostram se o plano está funcionando ou se é hora de ajustar.</span></div></li></ul></div>
+    <div class="tela" style="margin-top:22px"><div class="fone"><img src="guia/fotos.jpg" alt="Fotos de progresso: frente, lado e costas" loading="lazy"></div>
+      <ul class="leg"><li><b class="k">✓</b><div><strong>Fotos de progresso</strong><span>Ficam no fim da aba Feedback. Frente, lado e costas, quando a equipe pedir. Só a sua equipe vê.</span></div></li>
+        <li><b class="k">✓</b><div><strong>Sempre do mesmo jeito</strong><span>Mesmo lugar, mesma luz e mesma roupa. Corpo inteiro, celular na altura do umbigo. De manhã, em jejum, se der.</span></div></li></ul></div>
   </section>
 
-  <section class="s" id="fotos">
-    <span class="n">6</span><h2>Fotos de progresso</h2>
-    <p class="lead">Ficam no fim da aba Feedback. Mande quando a equipe pedir, em geral a cada 3 ou 4 semanas. Só a sua equipe vê.</p>
-    <div class="tela">
-      <div class="fone"><img src="guia/fotos.jpg" alt="Fotos de progresso: frente, lado e costas" loading="lazy"></div>
-      <ul class="leg">
-        <li><b class="k">1</b><div><strong>Frente, lado e costas</strong><span>Toque em cada quadro para tirar a foto na hora ou escolher da galeria. Depois toque em Enviar fotos.</span></div></li>
-        <li><b class="k">2</b><div><strong>Sempre do mesmo jeito</strong><span>Mesmo lugar, mesma luz e mesma roupa. Corpo inteiro, com o celular na altura do umbigo. De manhã, em jejum, se der.</span></div></li>
-        <li><b class="k">✓</b><div><strong>Para que serve</strong><span>A foto mostra a mudança que a balança não mostra. Comparando as datas lado a lado, a equipe vê o que evoluiu e ajusta o plano.</span></div></li>
-      </ul>
-    </div>
+  <section class="s" id="avisos">
+    <span class="n">8</span><h2>Lembretes, avisos e novidades</h2>
+    <p class="lead">O sino, lá em cima, guarda as novidades do app e os ajustes das notificações.</p>
+    <div class="tela"><div class="fone"><img src="guia/novidades.jpg" alt="Novidades do app e notificações" loading="lazy" width="780" height="1688"><span class="mrk" style="left:46.5%;top:24.4%">1</span><span class="mrk" style="left:93.7%;top:24.4%">2</span><span class="mrk" style="left:92.2%;top:38.6%">3</span></div><ul class="leg"><li><b class="k">1</b><div><strong>Notificações</strong><span>Escolha os horários dos lembretes de cada refeição e um aviso à noite se faltar marcar algo.</span></div></li><li><b class="k">2</b><div><strong>Testar o descanso</strong><span>Comece um descanso de teste e saia do app: em 45 segundos chega o aviso.</span></div></li><li><b class="k">3</b><div><strong>Novidades</strong><span>Sempre que o app ganhar uma função nova, ela aparece aqui e no topo do app.</span></div></li><li><b class="k">✓</b><div><strong>iPhone</strong><span>As notificações só funcionam com o app na tela inicial. Veja o passo 2.</span></div></li></ul></div>
+    <ul class="passo-a" style="margin-top:18px"><li><div><b>Resposta da equipe</b><span>Quando a equipe responde uma observação sua, aparece no topo do app.</span></div></li><li><div><b>Protocolo</b><span>As orientações do seu plano: aquecimento, intensidade, hidratação, rotina e técnicas. Volte sempre que tiver dúvida.</span></div></li><li><div><b>Pagar o plano</b><span>Quando estiver perto do vencimento, aparece o botão para pagar por Pix ou cartão, direto no app.</span></div></li></ul>
   </section>
 
   <section class="s">
-    <span class="n">7</span><h2>Protocolo</h2>
-    <p class="lead">As orientações do seu plano: como ler o treino, aquecimento, intensidade, hidratação e rotina. Volte aqui sempre que tiver dúvida.</p>
+    <h2>Tudo chega para a equipe</h2>
+    <p class="lead">Você registra, a equipe acompanha e ajusta. Quando o seu treino ou a sua dieta mudar, o app atualiza sozinho.</p>
+    <div class="fluxo"><div><i>1</i>Você registra</div><span class="seta">→</span><div><i>2</i>A equipe acompanha</div><span class="seta">→</span><div><i>3</i>O plano é ajustado</div></div>
   </section>
 
-  <section class="s">
-    <h2>Tudo chega para mim</h2>
-    <p class="lead">Você anota, a equipe acompanha e ajusta. Quando o seu treino ou a sua dieta mudar, o app atualiza sozinho.</p>
-    <div class="fluxo"><div><i>📝</i>Você anota</div><span class="seta">→</span><div><i>📊</i>A equipe acompanha</div><span class="seta">→</span><div><i>🎯</i>Ajusto o plano</div></div>
-  </section>
-
-  <section class="s faq">
+  <section class="s faq" id="duvidas">
     <h2>Dúvidas rápidas</h2>
     <details><summary>Troquei de celular. E agora?</summary><p>Abra o mesmo link e digite o código. Seu treino, sua dieta e as cargas anteriores continuam lá.</p></details>
     <details><summary>Esqueci de salvar o treino.</summary><p>O que você digitou fica guardado no celular durante o dia. Abra o app e toque em Salvar treino de hoje.</p></details>
+    <details><summary>Esqueci de marcar a dieta de ontem.</summary><p>No topo do app, em Registrando, escolha Ontem e marque normalmente.</p></details>
+    <details><summary>A IA errou a quantidade.</summary><p>Toque em ajustar no alimento e corrija. Se a IA não entendeu, descreva com mais detalhes ou busque cada alimento pela busca logo abaixo.</p></details>
+    <details><summary>A refeição livre conta como fora do plano?</summary><p>Não. Ela é prevista no seu plano e não entra na conta dos 80%. Só entra na soma de calorias do dia.</p></details>
+    <details><summary>Não recebo os lembretes.</summary><p>No sino, toque em Notificações e ative. No iPhone, o app precisa estar na tela inicial e aberto pelo ícone.</p></details>
     <details><summary>Apareceu “código mudou”.</summary><p>Por segurança o código pode ser trocado. Chame no WhatsApp que a gente manda o novo.</p></details>
     <details><summary>O vídeo do exercício não abre.</summary><p>Os vídeos precisam de internet. Com sinal fraco, espere carregar ou assista antes de ir para o treino.</p></details>
   </section>
 
-  <a class="cta" href="aluno.html" id="voltar">Abrir minha página</a>
+  <a class="cta" href="aluno.html" id="voltar">Voltar para o app</a>
 </main>
-<footer>AnabTech · consultoria on-line de hipertrofia</footer>
+<footer>AnabTech · consultoria on-line</footer>
 <script>
 (function () {
   var and = /android/i.test(navigator.userAgent);
@@ -229,14 +222,15 @@ footer{text-align:center;color:var(--ink-3);font-size:13px;padding:22px 0 max(30
   os(and ? 'and' : 'ios');
   var c = '', mk = '';
   try { c = JSON.parse(localStorage.getItem('mgal.c') || '""') || ''; mk = JSON.parse(localStorage.getItem('mgal.mkNome') || '""') || ''; } catch (e) {}
+  try { localStorage.setItem('mgal.bv', 'true'); } catch (e) {}
   try { var t = localStorage.getItem('mgal.t'); if (t) document.getElementById('voltar').href = 'aluno.html#t=' + JSON.parse(t) + (c ? '&c=' + encodeURIComponent(c) : ''); } catch (e) {}
   /* aluno de outro treinador: a marca é a dele */
   if (c) {
     var nome = mk || 'sua consultoria';
-    var el = document.querySelector('.hero .mk'); if (el) el.textContent = mk || 'Guia do aluno';
+    var el = document.querySelector('.hero .mk span'); if (el) el.textContent = mk || 'Guia do aluno';
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, L = [];
     while ((n = w.nextNode())) if (/AnabTech/.test(n.nodeValue) && !/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) L.push(n);
-    L.forEach(function (x) { x.nodeValue = x.nodeValue.replace(/pelo ícone AnabTech/g, 'pelo ícone do app').replace(/AnabTech · consultoria on-line de hipertrofia/g, mk || '').replace(/AnabTech/g, nome); });
+    L.forEach(function (x) { x.nodeValue = x.nodeValue.replace(/pelo ícone AnabTech/g, 'pelo ícone do app').replace(/AnabTech · consultoria on-line/g, mk || '').replace(/AnabTech/g, nome); });
     document.title = 'Guia do aluno' + (mk ? ' · ' + mk : '');
   }
 })();

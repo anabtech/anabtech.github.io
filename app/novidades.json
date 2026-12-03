@@ -1,6 +1,24 @@
 {
  "itens": [
   {
+   "data": "2026-12-02",
+   "seq": "b",
+   "titulo": "Refeição livre: registre e a IA calcula",
+   "resumo": "Usou a refeição livre? Marque qual refeição foi e descreva o que comeu. A IA calcula as calorias e os macros.",
+   "texto": "Na aba Dieta, depois da última refeição, toque em <b>Usei a refeição livre</b>.<br><br><b>1.</b> Escolha qual refeição do plano ficou no lugar dela.<br><b>2.</b> Descreva o que comeu e bebeu, com quantidades aproximadas. Pode falar em vez de digitar, ou mandar a foto do prato.<br><b>3.</b> Toque em <b>Calcular</b>, confira e salve.<br><br>A refeição livre é prevista no seu plano: ela entra na soma de calorias do dia, mas <b>não conta como fora do plano</b>. Coma com calma e sem compensar nas refeições seguintes.",
+   "acao": {
+    "rotulo": "Abrir a dieta",
+    "ir": "tb-d"
+   }
+  },
+  {
+   "data": "2026-12-02",
+   "seq": "a",
+   "titulo": "Guia do app atualizado",
+   "resumo": "Todas as funções do app explicadas com imagens, aba por aba. Em cada aba, toque em Como usar esta aba.",
+   "texto": "O guia foi refeito com tudo o que o app faz hoje: o passo a passo da técnica no exercício, as cargas de aquecimento, o ajuste da refeição, o cálculo com IA, a refeição livre, a evolução e os lembretes no celular.<br><br>Em cada aba aparece o atalho <b>Como usar esta aba</b>, que abre o guia já na parte certa.<br><br><a href=\"guia.html\" style=\"font-weight:700;color:inherit\">Abrir o guia completo</a>"
+  },
+  {
    "data": "2026-11-25",
    "titulo": "Trocou um alimento ou comeu a mais? Agora dá para registrar",
    "resumo": "Ajuste a refeição do plano sem trocar ela inteira: troque só um alimento, some o que comeu além e registre o que comeu fora das refeições.",
