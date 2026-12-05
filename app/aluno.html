@@ -550,7 +550,7 @@ body.em-foco #tb-t:checked~main :is(#dreg,#mgAv,#lembAv,#nvAv,.bv,.ola,.week,.aj
 <script src="tec.js?v=1"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.11.0';
+const VERSAO_AL = '2.11.2';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -600,7 +600,18 @@ if (ABRIR_REL) { const t0 = new URLSearchParams(location.hash.slice(1)).get('t')
 })();
 function tokenDaUrl() { const h = new URLSearchParams(location.hash.slice(1)); return h.get('t') || new URLSearchParams(location.search).get('t') || ''; }
 let T = tokenDaUrl();
-if (T && T !== LS.get('t', '')) { ['pin', 'snap', 'c', 'mkNome'].forEach(LS.del); LS.set('t', T); }
+/* cada link guarda os próprios dados neste aparelho. Ao abrir o link de outra pessoa, os dados do link anterior
+   (cargas anotadas, fila de envio, dieta, lembretes) vão para um canto só dele e voltam quando aquele link for aberto de novo.
+   Assim a carga de um não aparece para o outro e um registro na fila nunca é enviado para o aluno errado. */
+function trocarLink(velho, novo) {
+  try {
+    const canto = t => 'mgal~' + String(t).slice(-16) + '.', ks = k0 => { const L = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(k0)) L.push(k); } return L; };
+    if (velho) { ks('mgal.').filter(k => k !== 'mgal.t').forEach(k => { localStorage.setItem(canto(velho) + k.slice(5), localStorage.getItem(k)); localStorage.removeItem(k); }); }
+    else ['pin', 'snap', 'c', 'mkNome'].forEach(LS.del);
+    const c = canto(novo); ks(c).forEach(k => { localStorage.setItem('mgal.' + k.slice(c.length), localStorage.getItem(k)); localStorage.removeItem(k); });
+  } catch (e) { ['pin', 'snap', 'c', 'mkNome', 'hist', 'fila'].forEach(LS.del); }
+}
+if (T && T !== LS.get('t', '')) { trocarLink(LS.get('t', ''), T); LS.set('t', T); }
 if (T && C_URL !== LS.get('c', '')) { if (C_URL) LS.set('c', C_URL); else LS.del('c'); LS.del('mkNome'); }
 const CT = T ? C_URL : LS.get('c', '');   /* id do treinador em toda chamada ao servidor */
 T = T || LS.get('t', '');
