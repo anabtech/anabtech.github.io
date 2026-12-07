@@ -2,7 +2,9 @@
 
 - `viewer-pro.base.js`: motor 3D original (minificado) com a API do estúdio.
 - `equip2.js`: equipamentos v2, pegada, contato com estofados e piso, luz.
-- `montar.py`: junta os dois e grava `../viewer-pro.js`. Rodar depois de qualquer mudança em `equip2.js`.
+- `novos.js`: exercícios criados depois do motor original (hoje: `extensao-quadril-polia`). Entram no `CE` dos dois visualizadores.
+- `montar.py`: junta tudo e grava `../viewer-pro.js` (estúdio) e o trecho entre `/*novos*/` e `/*fim-novos*/` de `../viewer.min.js` ("Girar em 3D"). Rodar depois de qualquer mudança em `equip2.js`, `colisao2.js` ou `novos.js`.
+- `conteudo/`: textos dos vídeos. `../conteudo.js` é a junção deles: `(() => {` + arquivos em ordem, separados por quebra de linha + `})();`.
 - `corpo/`: como o corpo (`../models/Atleta2.glb`) é gerado a partir do MakeHuman/MPFB2 (dados CC0, https://github.com/makehumancommunity/mpfb2):
   `corpo1.py` (malha base + alvos de musculatura, subdividida), `corpo2.py` (esqueleto com as juntas do corpo novo e pesos),
   `corr.py` (correspondência de vértices com o corpo anterior, para levar a pintura dos músculos), `corpo3.py` (pintura, relevo, cavidades)

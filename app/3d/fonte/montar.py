@@ -1,7 +1,7 @@
 # monta app/3d/viewer-pro.js = base + equipamentos v2
 import subprocess, sys
 import os; B=os.path.dirname(os.path.abspath(__file__))+'/'
-s=open(B+'viewer-pro.base.js').read(); eq=open(B+'equip2.js').read()+'\n'+open(B+'colisao2.js').read()+'\n'+open(B+'pele.js').read()
+s=open(B+'viewer-pro.base.js').read(); eq=open(B+'equip2.js').read()+'\n'+open(B+'colisao2.js').read()+'\n'+open(B+'pele.js').read()+'\n'+open(B+'novos.js').read()
 def rep(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:70]); s=s.replace(a,b)
@@ -41,3 +41,11 @@ rep("varying float vPaint; varying float vHot; varying float vCav; varying float
 rep("diffuseColor.rgb = base * fib;", "diffuseColor.rgb = base * fib;${window.__PELE&&window.__PELE!=='atual'?'diffuseColor.rgb *= 0.965 + 0.07 * pnz(vRest * 26.0) * (1.0 - clamp(vPaint, 0.0, 1.0)) + 0.025 * pnz(vRest * 71.0);':''}")
 open(B+'../viewer-pro.js','w').write(s)
 print('ok', len(s))
+# o visualizador "Girar em 3D" (../viewer.min.js, motor anterior) também recebe os exercícios novos, entre as marcas /*novos*/ e /*fim-novos*/
+vm=open(B+'../viewer.min.js',encoding='utf-8').read(); nv=open(B+'novos.js').read()
+if '/*novos*/' in vm:
+    a=vm.index('/*novos*/'); b=vm.index('/*fim-novos*/')+len('/*fim-novos*/'); vm=vm[:a]+'/*novos*/\n'+nv+'\n/*fim-novos*/'+vm[b:]
+else:
+    k='"volta-ao-mundo":PE},kE=new URLSearchParams(location.search).get("ex");'; assert vm.count(k)==1
+    vm=vm.replace(k,k+'/*novos*/\n'+nv+'\n/*fim-novos*/')
+open(B+'../viewer.min.js','w',encoding='utf-8').write(vm); print('viewer.min ok', len(vm))

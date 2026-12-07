@@ -4933,7 +4933,7 @@ window.__pos2 = (c, n, ee, M) => {
     let best = null; for (const h of ['Left', 'Right']) { const f = B(h + 'Foot'), l = B(h + 'Leg'); if (!f || !l) continue; const a = f.getWorldPosition(new T3.Vector3()); const d = a.distanceTo(w); if (!best || d < best.d) best = { d, a, h, k: l.getWorldPosition(new T3.Vector3()) }; }
     if (best && best.d < .2) { const dir = best.k.clone().sub(best.a).normalize(); let alvo = best.a.clone().addScaledVector(dir, .06), raio = .05;
       /* centro e raio pela própria pele da canela naquela altura (a panturrilha fica atrás do osso) */
-      const K = c2skin(r); if (K) { const cg = new T3.Vector3(), t = new T3.Vector3(), Q = []; for (let k = 0; k < K.n; k++) { if (K.S[k] !== best.h || (K.R[k] !== 'perna' && K.R[k] !== 'pe')) continue; t.set(K.pos[3 * k], K.pos[3 * k + 1], K.pos[3 * k + 2]); const h = t.clone().sub(alvo).dot(dir); if (Math.abs(h) > .02) continue; Q.push(t.clone()); cg.add(t); }
+      const K = c2skin(r); if (K) { const cg = new T3.Vector3(), t = new T3.Vector3(), Q = []; for (let k = 0; k < K.n; k++) { if (K.S[k] !== best.h || (K.R[k] !== 'perna' && K.R[k] !== 'pe')) continue; t.set(K.pos[3 * k], K.pos[3 * k + 1], K.pos[3 * k + 2]); const h = t.clone().sub(alvo).dot(dir); if (Math.abs(h) > .02 || t.clone().sub(alvo).projectOnPlane(dir).length() > .12) continue; Q.push(t.clone()); cg.add(t); }
         if (Q.length > 8) { cg.multiplyScalar(1 / Q.length); const h0 = cg.clone().sub(alvo).dot(dir); alvo.addScaledVector(dir, h0).add(cg.clone().sub(alvo).projectOnPlane(dir)); raio = Math.max(...Q.map(v => v.clone().sub(alvo).projectOnPlane(dir).length())) + .004; } }
       const dl = alvo.clone().sub(w);
       q.position.copy(q.parent.worldToLocal(alvo)); q.quaternion.copy(q.parent.getWorldQuaternion(new T3.Quaternion()).invert().multiply(new T3.Quaternion().setFromUnitVectors(p(0, 0, 1), dir)));
@@ -5001,6 +5001,66 @@ window.__peleMat = (cor, Std, Phys) => {
 window.__PELE_MOT = `float pnz(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); float n = dot(i, vec3(1.0, 57.0, 113.0));
   vec4 a = fract(sin(vec4(n, n+1.0, n+57.0, n+58.0)) * 43758.5453), b = fract(sin(vec4(n+113.0, n+114.0, n+170.0, n+171.0)) * 43758.5453);
   vec4 c = mix(a, b, f.z); vec2 d = mix(c.xy, c.zw, f.y); return mix(d.x, d.y, f.x); }`;
+
+/* ====================================================================================
+   Exercícios novos (depois do motor original). Roda dentro do módulo do visualizador
+   e usa os nomes dele (W, V, Sn, Ga, ge, QL, b0, kl, Q, N, z, v, p, CE).
+   ==================================================================================== */
+
+/* Extensão de quadril unilateral na polia, perna reta.
+   Polia na altura do peito e tronco inclinado à frente: o quadril começa bem flexionado,
+   com os isquiotibiais alongados, e é aí que o cabo faz mais força (ele puxa a perna para cima e à frente). */
+{
+  /* medidas do arranjo (dá para testar outras com window.__EXQ na página do estúdio) */
+  const P0 = { PY: 1.3, TX: .26, TZ: .8, TR: 40, IDA: 38, VOLTA: -14, GL: -.02, GR: -.36, GY: 0 }, PQ = () => Object.assign({}, P0, window.__EXQ || {});
+  const setupEXQ = n => {
+    const e = new W(n.scene, n.gltf); n.rigs.push(e); V(n.scene, 1.4, 1.9, 0, .2);
+    const P = PQ(), t = Sn({ pulleyY: P.PY }); t.rotation.y = Math.PI; t.position.set(P.TX, 0, P.TZ); n.scene.add(t); n.tower = t;
+    n.cuff = Ga(); n.scene.add(n.cuff);
+  };
+  const poseEXQ = (n, e) => {
+    const P = PQ(), i = n.rigs[0], o = ge(i, v(2), v(6)).add(p(-.03, 0, -.02)), a = v(P.TR), s = v(z(P.IDA, P.VOLTA, e)),
+      c = QL(i, 4), d = p(0, -Math.cos(s), Math.sin(s)),
+      u = i.toLocal(n.tower.localToWorld(n.tower.userData.handleLocal.clone()));
+    /* duas passadas: a primeira acha onde fica a articulação do quadril com o tronco inclinado; a segunda põe o tornozelo
+       na distância certa dela, para o joelho ficar estendido do começo ao fim */
+    let l = o.clone().add(p(.082, 0, 0));
+    for (let k = 0; k < 2; k++) { const h = l.clone().add(d.clone().multiplyScalar(c)); poseEXQ1(i, o, a, s, h, u, P); l = i.legs.Left.hp.clone(); }
+    const f = i.toWorld(i.legs.Left.ank); n.cuff.position.copy(f);
+    n.cuff.quaternion.setFromUnitVectors(p(0, 0, 1), i.dirToWorld(i.legs.Left.ank.clone().sub(i.legs.Left.kn).normalize()));
+    n.tower.userData.setCable(n.scene, n.tower.localToWorld(n.tower.userData.pulleyLocal.clone()), f);
+  };
+  const poseEXQ1 = (i, o, a, s, h, u, P) => {
+    i.pose({
+      pelvis: { pos: o, pitch: a * .8 }, spine: [a * .07, a * .07, a * .06], neck: -a * .45, head: -a * .25,
+      feet: { Left: { ankle: h, fwd: p(0, 0, 1), pitch: -.32 - s * .25, pole: p(0, -.4, 1) }, Right: { ankle: p(-.11, i.ankleY, 0), fwd: p(-.1, 0, 1) } },
+      hands: () => ({ Left: { grip: u.clone().add(p(P.GL, P.GY, 0)), fingers: p(0, -.3, 1), palm: p(0, -1, -.2), pole: p(.6, -1, 0) }, Right: { grip: u.clone().add(p(P.GR, P.GY, 0)), fingers: p(0, -.3, 1), palm: p(0, -1, -.2), pole: p(-.6, -1, 0) } })
+    });
+  };
+  CE['extensao-quadril-polia'] = {
+    title: 'Extensão de quadril na polia (perna reta)',
+    primary: 'Isquiotibiais',
+    secondary: 'glúteo máximo e adutor magno; glúteo médio da perna de apoio (estabilização)',
+    phases: [
+      { n: 'Posição inicial', t: 'Tornozeleira com a <b>polia na altura do peito</b>, de frente para o aparelho. Segure a estrutura e incline o tronco: o quadril começa <b>flexionado</b>, com a perna estendida à frente.' },
+      { n: 'Extensão', t: 'Leve a perna <b>para baixo e para trás</b> com o <b>joelho estendido</b>. O movimento vem do quadril; a lombar fica parada.' },
+      { n: 'Fim', t: 'Pare quando a perna passar um pouco da <b>linha da perna de apoio</b>, antes de a lombar arquear ou a pelve girar.' },
+      { n: 'Retorno', t: 'Volte devagar até sentir o <b>alongamento dos posteriores</b>, sem dobrar o joelho nem arredondar as costas.' }
+    ],
+    tiles: [{ key: 'flex', l: 'Flexão do quadril' }, { key: 'knee', l: 'Flexão do joelho' }, { key: 'trunk', l: 'Inclinação do tronco' }],
+    timeline: kl,
+    camera: [[0, { az: 122, el: 14, dist: 5.3, ty: .88, tz: .2 }], [3.2, { az: 100, el: 10, dist: 5.1, ty: .85, tz: .2 }], [10, { az: 92, el: 10, dist: 5.1, ty: .85, tz: .2 }], [17.5, { az: 112, el: 12, dist: 5.2, ty: .87, tz: .2 }], [18.6, { az: 122, el: 14, dist: 5.3, ty: .88, tz: .2 }]],
+    async setup(n) { setupEXQ(n); },
+    pose(n, e) {
+      poseEXQ(n, e.s);
+      const t = e.s, al = 1 - N(0, .7, t), fim = N(.5, 1, t);
+      n.rigs[0].update({ 'ham:L': .62 + .34 * al + .1 * (1 - fim), 'glute:L': .34 + .3 * fim, 'gmed:R': .6, 'gmed:L': .34, 'quad:R': .42, 'glute:R': .36, erect: .44, abs: .38, forearm: .34, 'calf:R': .36 });
+    },
+    angles(n) { const e = n.rigs[0]; return { ...e.angles('Left'), flex: Math.max(0, -b0(e)) }; },
+    arcs: [{ key: 'flex', label: 'FLEXÃO', r: .16, dx: -170, dy: 40, geom: n => { const e = n.rigs[0], t = e.legs.Left; return { c: t.hp, u: e.trunkUp().negate(), v: t.kn.clone().sub(t.hp) }; }, show: n => 1 - N(.3, .65, n.s) }],
+    labels(n, e) { const t = Q(e, 1, .1, .1); return t ? { op: t, items: [['bicepsFemoral', 'Isquiotibiais', 'principal: alongados no começo', 120], ['gluteoMax2', 'Glúteo máximo', 'auxiliar no fim', -80], ['gluteoMedio', 'Glúteo médio (apoio)', 'estabiliza a pelve', -140, 'Right']] } : null; }
+  };
+}
 
 window.__apura2=apura2;}
 ;window.__EX=CE;
