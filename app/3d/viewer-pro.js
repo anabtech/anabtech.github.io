@@ -5012,7 +5012,7 @@ window.__PELE_MOT = `float pnz(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f
    com os isquiotibiais alongados, e é aí que o cabo faz mais força (ele puxa a perna para cima e à frente). */
 {
   /* medidas do arranjo (dá para testar outras com window.__EXQ na página do estúdio) */
-  const P0 = { PY: 1.3, TX: .26, TZ: .8, TR: 40, IDA: 38, VOLTA: -14, GL: -.02, GR: -.36, GY: 0 }, PQ = () => Object.assign({}, P0, window.__EXQ || {});
+  const P0 = { PY: 1.3, TX: .26, TZ: 1.0, TR: 32, IDA: 60, VOLTA: -14, GL: -.02, GR: -.36, GY: .08 }, PQ = () => Object.assign({}, P0, window.__EXQ || {});
   const setupEXQ = n => {
     const e = new W(n.scene, n.gltf); n.rigs.push(e); V(n.scene, 1.4, 1.9, 0, .2);
     const P = PQ(), t = Sn({ pulleyY: P.PY }); t.rotation.y = Math.PI; t.position.set(P.TX, 0, P.TZ); n.scene.add(t); n.tower = t;
