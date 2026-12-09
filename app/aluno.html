@@ -560,7 +560,7 @@ body.em-foco #tb-t:checked~main :is(#dreg,#mgAv,#lembAv,#pstAv,#nvAv,.bv,.ola,.w
 <script src="tec.js?v=1"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.13.0';
+const VERSAO_AL = '2.13.1';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1087,7 +1087,7 @@ function ligar3D(app) {
 
 /* ---------- guia do app dentro de cada aba ----------
    Na primeira vez em cada aba (e de novo quando o guia daquela aba muda), um cartão chama para o guia; depois fica só o atalho "Como usar esta aba". */
-const GUIA_ABAS = { t: ['treino', 'Treino', 'Começar o treino, ver o vídeo e o passo a passo da técnica, anotar as séries e salvar.', '2026-12-02'],
+const GUIA_ABAS = { t: ['treino', 'Treino', 'Começar o treino, ver o vídeo e o passo a passo da técnica, anotar as séries e salvar.', '2026-12-09'],
   d: ['dieta', 'Dieta', 'Marcar as refeições, ajustar o que comeu, refeição livre e cálculo de calorias com IA.', '2026-12-02'],
   e: ['evolucao', 'Evolução', 'Recordes, constância e séries por músculo, a partir do que você registra.', '2026-12-02'],
   f: ['feedback', 'Feedback', 'O feedback da semana, as fotos de progresso e o lembrete para registrar.', '2026-12-02'],

@@ -6,7 +6,7 @@
       "titulo": "Dúvida na execução? Mande um vídeo",
       "resumo": "Em cada exercício do treino tem um botão para mandar um vídeo do seu movimento. O app mostra como filmar e a equipe analisa e responde aqui.",
       "texto": "No treino, toque em \"Dúvida se a execução está correta?\" no exercício. O app mostra de que lado filmar e a que distância. Grave 2 ou 3 repetições e envie. A equipe analisa o seu movimento e a resposta aparece na tela inicial do app.",
-      "acao": "tb-t"
+      "link": "guia.html#video-exec"
     },
     {
       "data": "2026-12-02",
