@@ -3,7 +3,7 @@
 // progresso e manda os avisos de registro (repositório privado __REPO__).
 const GITHUB_TOKEN = '__TOKEN__';
 const REPO = '__REPO__';
-const VERSAO = 13;
+const VERSAO = 14;
 
 // ---------- treinadores: cada um com o próprio repositório, a própria chave e os próprios alunos ----------
 // TN = treinador desta chamada. Vazio = o dono deste script (repositório e chave das linhas acima).
@@ -107,8 +107,8 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) || '';
     if (!raw || raw.length > 15000000) return resposta('invalido');
-    // só o arquivo do plano anterior (PDF ou foto) passa de 2 MB
-    if (raw.length > 2200000 && raw.slice(0, 40).indexOf('"acao":"anexo"') < 0) return resposta('invalido');
+    // só o arquivo do plano anterior (PDF ou foto) e o vídeo de execução passam de 2 MB
+    if (raw.length > 2200000 && raw.slice(0, 40).indexOf('"acao":"anexo"') < 0 && raw.slice(0, 40).indexOf('"acao":"video"') < 0) return resposta('invalido');
     const d = JSON.parse(raw);
     if (d && d.c && !tnUsar(d.c)) return (!d.acao || d.acao === 'foto' || d.acao === 'registro') ? resposta('link') : json({ erro: 'link' });
     if (d && d.acao === 'entrar') return json(entrar(d));
@@ -117,6 +117,7 @@ function doPost(e) {
     if (d && d.acao === 'tnListar') return json(tnListar(d));
     if (d && d.acao === 'tnMudar') return json(tnMudar(d));
     if (d && d.acao === 'foto') return resposta(receberFoto(d));
+    if (d && d.acao === 'video') return resposta(receberVideo(d));
     if (d && d.acao === 'ia') return json(estimarRefeicao(d));
     if (d && d.acao === 'resumo') return json(resumirSemana(d));
     if (d && d.acao === 'anexo') return json(receberAnexo(d));
@@ -656,6 +657,26 @@ function receberFoto(d) {
   const aviso = salvar('portal-in/' + arq + '.json', { tipo: 'portal_reg', t: t, recebidoEm: new Date().toISOString(), reg: { tipo: 'foto', id: f.id, data: f.data, pos: f.pos, path: caminho } }, 'Foto do aluno');
   if (aviso !== 201) return 'erro';
   avisar(t + 'ft', (c.get('nm_' + t) || 'Um aluno') + ' mandou fotos de progresso', 'Abra o app para ver as fotos.', 'Fotos de progresso', c.get('nm_' + t) || 'Um aluno', 'foto', idAluno(t));
+  return 'ok';
+}
+
+// ---------- vídeo de execução de um exercício, enviado pelo aluno para o treinador analisar ----------
+function receberVideo(d) {
+  const t = String(d.t || ''), r = conferir(t, d.p); if (r.erro) return r.erro;
+  const v = d.video || {}, b64 = String(v.b64 || ''), ext = { 'video/mp4': 'mp4', 'video/webm': 'webm' }[String(v.tipo || '')];
+  if (!ext || !new RegExp('^[a-z0-9]{6,40}$').test(String(v.id || '')) || !new RegExp('^[0-9]{4}-[0-9]{2}-[0-9]{2}$').test(String(v.data || ''))) return 'invalido';
+  if (b64.length < 2000 || b64.length > 12000000 || !new RegExp('^[A-Za-z0-9+/]+=*$').test(b64)) return 'invalido';
+  const c = CacheService.getScriptCache(), kn = 'vd_' + t, n = Number(c.get(kn) || 0);
+  if (n >= 8) return 'limite';
+  c.put(kn, String(n + 1), 21600);
+  const caminho = 'videos/' + t + '/' + v.data + '-' + v.id + '.' + ext;
+  const codigo = enviar(caminho, b64, 'Video de execucao');
+  if (codigo !== 201 && codigo !== 422) return 'erro';
+  const txt = function (x, m) { return String(x == null ? '' : x).slice(0, m); };
+  const arq = t + '.' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const aviso = salvar('portal-in/' + arq + '.json', { tipo: 'portal_reg', t: t, recebidoEm: new Date().toISOString(), reg: { tipo: 'video', id: v.id, data: v.data, path: caminho, exId: txt(v.exId, 80), uid: txt(v.uid, 40), n: txt(v.n, 120), obs: txt(v.obs, 400), seg: Math.min(60, Number(v.seg) || 0) } }, 'Video do aluno');
+  if (aviso !== 201) return 'erro';
+  avisar(t + 'vd', (c.get('nm_' + t) || 'Um aluno') + ' mandou um vídeo de execução', 'Abra o app para analisar o movimento.', 'Vídeo de execução', c.get('nm_' + t) || 'Um aluno', 'foto', idAluno(t));
   return 'ok';
 }
 
