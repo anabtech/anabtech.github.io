@@ -85,25 +85,33 @@
     const F = (window.Familias || {}).FAM || {}, cfg = F[fam] || F.agach, Q = dados.q.filter(q => q.f > .3);
     if (Q.length < 8) return { erro: 'pessoa', reps: [], achados: [{ nivel: 'atencao', txt: 'Não encontrei uma pessoa de corpo inteiro no vídeo.' }] };
     vista = vista || vistaAuto(Q); let l = ladoVisivel(Q);
+    const nx = String(nomeEx || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const S = [Q.map(q => sinais(q, 0)), Q.map(q => sinais(q, 1))], t = Q.map(q => q.t), nome = cfg.sinal;
     const serieDe = k => vista === 'frente' ? suave(S[0].map((s, i) => (s[nome] + S[1][i][nome]) / 2)) : suave(S[k].map(s => s[nome]));
     if (fam === 'gluteo' && vista === 'lado') { const a0 = serieDe(0), a1 = serieDe(1); l = (pct(a0, .96) - pct(a0, .04)) >= (pct(a1, .96) - pct(a1, .04)) ? 0 : 1; }
     const x = serieDe(l), A = S[l], B = S[1 - l], D = repeticoes(x, t, fam === 'core' ? 12 : 18);
     const visib = r0(med(Q.map(q => (vista === 'frente' ? [11, 12, 23, 24, 25, 26, 27, 28] : [11, 13, 23, 25, 27].map(i => i + l)).reduce((u, i) => u + q.k[i][2], 0) / (vista === 'frente' ? 8 : 5))));
     /* em que sentido do ângulo está a fase concêntrica (a de fazer força): subindo = estendendo */
-    const nx = String(nomeEx || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const conSobe = { agach: true, joelho: !/flexora/.test(nx), quadril: true, empurrar: true, puxar: false, braco: /triceps|frances|testa/.test(nx), ombro: true, gluteo: !/aducao|adutora/.test(nx), core: false }[fam] !== false;
-    const out = { fam, vista, lado: l ? 'direito' : 'esquerdo', visib, serie: { t, v: x.map(r1), nome }, reps: [], cols: [], achados: [] };
+    const out = { fam, vista, mao: vista === 'frente' ? -1 : 15 + l, lado: l ? 'direito' : 'esquerdo', visib, serie: { t, v: x.map(r1), nome }, reps: [], cols: [], achados: [] };
     const ach = (nivel, txt) => out.achados.push({ nivel, txt });
-    if (visib < 55) ach('atencao', 'Pontos do corpo pouco visíveis neste vídeo (' + visib + '%). As medidas podem estar erradas: peça um vídeo com o corpo inteiro e mais luz.');
+    if (visib < 70) ach('atencao', 'Pontos do corpo pouco visíveis neste vídeo (' + visib + '%). As medidas abaixo podem estar erradas: peça um vídeo com o corpo inteiro, de perto e com mais luz.');
     const tr = suave(A.map(s => s.tronco)), ub = suave(A.map(s => s.ubraco)), jo = suave(A.map(s => s.joelho)), qd = suave(A.map(s => s.quadril)), ct = vista === 'frente' ? suave(A.map((s, i) => (s.cotovelo + B[i].cotovelo) / 2)) : suave(A.map(s => s.cotovelo)), br = suave(A.map((s, i) => vista === 'frente' ? (s.braco + B[i].braco) / 2 : s.braco));
     const perna = med(A.map(s => s.perna)) || 1, torso = med(A.map(s => s.torso)) || 1;
     const faixa = (a, i0, i1, f) => f(...a.slice(i0, i1 + 1));
     const C = (k, tt, un) => out.cols.push({ k, t: tt, un });
     const peVis = med(Q.map(q => Math.min(q.k[29 + l][2], q.k[31 + l][2])));
+    /* corpo cortado: ombro ou tornozelo fora da imagem em boa parte do vídeo (o modelo "inventa" o que não vê) */
+    const fora = Q.filter(q => [11 + l, 27 + l].some(i => q.k[i][0] < 0 || q.k[i][1] < dados.H * .02 || q.k[i][0] > dados.W || q.k[i][1] > dados.H * .985)).length / Q.length;
+    if (fora > .3) ach('atencao', 'O corpo não aparece inteiro no vídeo (ombros ou pés ficam fora). As medidas não são confiáveis: peça um vídeo de corpo inteiro.');
+    /* escala (metros por pixel) pelo tronco: comprimento em 3D dividido pelo comprimento na imagem */
+    const mpp = med(Q.map(q => { const a = P3(q, 11 + l), b = P3(q, 23 + l), d2 = dist(P(q, 11 + l), P(q, 23 + l)); return d2 > 5 ? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 1000 / d2 : NaN; }).filter(isFinite)) || 0;
+    /* carga: o punho do lado visível (de frente, o meio dos dois punhos) acompanha a barra ou o halter */
+    const mao = Q.map((q, i) => vista === 'frente' ? { x: (A[i].pu.x + B[i].pu.x) / 2, y: (A[i].pu.y + B[i].pu.y) / 2 } : A[i].pu), maoY = suave(mao.map(p => p.y)), maoX = suave(mao.map(p => p.x));
+    const comCarga = ['agach', 'quadril', 'empurrar', 'puxar'].includes(fam) && /barra|smith|terra|stiff|supino|desenvolvimento|remada|halter|kettlebell|rack|frontal|sumo|goblet|puxada|push|bom dia|hip thrust/.test(nx), coxa = pct(A.map(s => dist(s.qd, s.jo)), .9) || 1;
     const baseCalc = med(A.slice(0, 4).map(s => s.po.y - s.ca.y));
     const DEF = {
-      agach: () => { C('prof', 'Flexão do joelho', '°'); if (vista === 'lado') { C('tronco', 'Inclinação do tronco', '°'); C('calc', 'Calcanhar sobe', '%'); } else C('valgo', 'Joelho para dentro', '°'); },
+      agach: () => { C('prof', 'Flexão do joelho', '°'); if (vista === 'lado') { C('paral', 'Quadril abaixo do joelho', '%'); C('tronco', 'Inclinação do tronco', '°'); C('calc', 'Calcanhar sobe', '%'); } else C('valgo', 'Joelho para dentro', '°'); },
       joelho: () => { C('prof', 'Amplitude do joelho', '°'); },
       quadril: () => { C('flex', 'Flexão do quadril', '°'); C('joelhoF', 'Flexão do joelho', '°'); C('lock', 'Extensão no topo', '°'); C('barra', 'Mãos à frente do pé', '%'); },
       empurrar: () => { C('cotMin', 'Cotovelo embaixo', '°'); C('cotMax', 'Cotovelo em cima', '°'); if (vista === 'frente') C('assim', 'Diferença entre os lados', '%'); },
@@ -114,6 +122,7 @@
       core: () => { C('ampl', 'Amplitude do quadril', '°'); }
     };
     (DEF[fam] || DEF.agach)();
+    if (comCarga && mpp) { C('vel', 'Velocidade concêntrica', ' m/s'); if (vista === 'lado') C('desv', 'Desvio horizontal da carga', ' cm'); }
     D.reps.forEach(r => {
       const { i0, im, i1 } = r, m = {}, mx = (a) => faixa(a, i0, i1, Math.max), mn = (a) => faixa(a, i0, i1, Math.min);
       const f1 = r1(t[im] - t[i0]), f2 = r1(t[i1] - t[im]);
@@ -131,6 +140,10 @@
       const [sa, sb] = D.repHi ? [im, i1] : [i0, im]; /* trecho da subida */
       if (fam === 'quadril' && m.joelhoF > 40) { const j0 = jo[sa], j1 = jo[sb], q0 = qd[sa], q1 = qd[sb]; for (let k = sa; k <= sb; k++) if ((jo[k] - j0) / ((j1 - j0) || 1) >= .5) { m.sobe = (qd[k] - q0) / ((q1 - q0) || 1) < .25; break; } }
       const f1con = (!D.repHi) === conSobe; /* a primeira metade da repetição sobe o ângulo quando o vídeo começa na posição fechada */
+      /* paralela: quanto o quadril desce em relação ao joelho, em % do comprimento da coxa (positivo = abaixo do joelho) */
+      m.paral = r0(Math.max(...A.slice(i0, i1 + 1).map(s => s.qd.y - s.jo.y)) / coxa * 100);
+      { const [ca, cb] = f1con ? [i0, im] : [im, i1], dt = t[cb] - t[ca]; m.vel = mpp && dt > 0 ? Math.round(Math.abs(maoY[cb] - maoY[ca]) * mpp / dt * 100) / 100 : null;
+        m.desv = mpp ? r0((faixa(maoX, i0, i1, Math.max) - faixa(maoX, i0, i1, Math.min)) * mpp * 100) : null; }
       out.reps.push({ t0: t[i0], tm: t[im], t1: t[i1], exc: f1con ? f2 : f1, con: f1con ? f1 : f2, m });
     });
     const R = out.reps, n = R.length, md = k => n ? R.reduce((s, r) => s + r.m[k], 0) / n : NaN, var_ = k => n > 1 ? Math.max(...R.map(r => r.m[k])) - Math.min(...R.map(r => r.m[k])) : 0, alg = k => R.some(r => r.m[k]);
@@ -141,8 +154,10 @@
       return out;
     }
     const regra = {
-      agach: () => { if (md('prof') < 80) ach('atencao', `Amplitude curta: o joelho flexiona ${r0(md('prof'))}° (menos de 90°).`); else ach('ok', `Boa amplitude: joelho flexiona ${r0(md('prof'))}°.`);
-        if (vista === 'lado') { if (md('tronco') > 60) ach('atencao', `Tronco muito inclinado à frente (${r0(md('tronco'))}°).`); if (peVis >= 65 && md('calc') > 4) ach('atencao', 'O calcanhar sai do chão na descida.'); }
+      agach: () => { if (vista === 'lado') { const pp = md('paral'); /* de lado, a profundidade vem da altura do quadril em relação ao joelho: é mais firme que o ângulo, que o modelo subestima no agachamento fundo */
+          if (pp >= -8) ach('ok', 'Boa profundidade: o quadril desce até a altura do joelho ou abaixo.'); else if (pp >= -30) ach('info', 'Fica um pouco acima da paralela: o quadril para antes da altura do joelho.'); else ach('atencao', 'Amplitude curta: o quadril fica bem acima do joelho.'); }
+        else if (md('prof') < 80) ach('atencao', `Amplitude curta: o joelho flexiona ${r0(md('prof'))}° (menos de 90°).`); else ach('ok', `Boa amplitude: joelho flexiona ${r0(md('prof'))}°.`);
+        if (vista === 'lado') { if (md('tronco') > 60) ach('atencao', `Tronco muito inclinado à frente (${r0(md('tronco'))}°).`); if (peVis >= 65 && md('calc') > 6) ach('atencao', 'O calcanhar sai do chão na descida.'); }
         else if (Math.max(...R.map(r => r.m.valgo)) > 12) ach('atencao', `Joelho entra para dentro (até ${Math.max(...R.map(r => r.m.valgo))}°).`); else ach('ok', 'Joelhos alinhados com os pés.');
         if (var_('prof') > 15) ach('info', `A profundidade varia ${r0(var_('prof'))}° entre as repetições.`); },
       joelho: () => { if (md('prof') < 60) ach('atencao', `Amplitude curta no joelho (${r0(md('prof'))}°).`); else ach('ok', `Amplitude do joelho: ${r0(md('prof'))}°.`); },
@@ -158,6 +173,8 @@
       core: () => { ach('ok', `Amplitude: ${r0(md('ampl'))}°.`); }
     };
     (regra[fam] || regra.agach)();
+    if (comCarga && mpp && n >= 3) { const vs = R.map(r => r.m.vel).filter(x => x > 0), best = Math.max(...vs), ult = vs[vs.length - 1]; if (vs.length >= 3 && best > 0 && (best - ult) / best > .2) ach('info', `Perda de velocidade de ${r0((best - ult) / best * 100)}% entre a repetição mais rápida e a última (sinal de fadiga).`); }
+    if (comCarga && mpp && vista === 'lado' && (fam === 'agach' || fam === 'quadril') && md('desv') > 12) ach('info', `A carga se desloca ${r0(md('desv'))} cm para frente e para trás; o ideal é subir e descer quase em linha reta.`);
     const exc = R.reduce((s, r) => s + r.exc, 0) / n;
     if (exc < 1 && fam !== 'core') ach('info', `Fase excêntrica rápida (${r1(exc).toString().replace('.', ',')} s em média): dá para controlar mais.`);
     if (n > 1 && R[n - 1].con > R[0].con * 1.5 && R[n - 1].con - R[0].con > .4) ach('info', 'A última repetição foi bem mais lenta que a primeira (perto da falha).');
