@@ -62,6 +62,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .dreg.outro{background:var(--accent-soft);border:2px solid var(--accent)}
 .dreg.outro .dr-msg{flex-basis:100%;font-size:13px;color:#9a3412}
 .dreg .dr-hoje{border:none;background:none;color:var(--accent-ink);font-weight:700;font-size:13px;cursor:pointer;padding:4px 0}
+.rs-img{display:block;width:100%;max-width:300px;border-radius:12px;margin:10px 0 0}
 .vx-b{display:flex;flex-direction:column;gap:1px;width:100%;margin-top:12px;padding:11px 14px;border-radius:12px;border:1px dashed var(--rule);background:var(--paper);font:inherit;text-align:left;cursor:pointer;color:var(--ink)}.vx-b b{font-size:14px}.vx-b span{font-size:13px;color:var(--accent-ink,#4f6b00);font-weight:600}
 body.em-foco .vx-b{display:none}
 .vx-f{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;border:1px solid var(--ink);font-weight:700;font-size:15px;cursor:pointer;margin:4px 0 12px}.vx-f input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -560,7 +561,7 @@ body.em-foco #tb-t:checked~main :is(#dreg,#mgAv,#lembAv,#pstAv,#nvAv,.bv,.ola,.w
 <script src="tec.js?v=1"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.13.1';
+const VERSAO_AL = '2.14.0';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1328,7 +1329,7 @@ function cardsMG() {
   box.innerHTML = cardPag() + (fb ? `<div class="mgc fb" role="status"><h3>${esc(fb.t)}</h3><p>${esc(fb.p)}</p><div class="lb"><button type="button" id="mgFb">Responder agora</button></div></div>` : '') +
     (nudge ? `<div class="mgc fb" role="status"><h3>Quer lembretes no celular?</h3><p>O app avisa na hora de marcar cada refeição e, à noite, se faltar marcar algo. Você escolhe os horários.</p><div class="lb"><button type="button" id="mgPush">Escolher horários</button><button type="button" id="mgPushN">Agora não</button></div></div>` : '') +
     (() => { const V = SNAP.proprio ? [] : testesVencidos(); if (!V.length || LS.get('tstAdia', '') > isoMenos(7)) return ''; return `<div class="mgc fb" role="status"><h3>Hora de refazer ${V.length === 1 ? 'o teste' : 'os testes'}</h3><p>${esc(V.map(k => T_INFO[k][0]).join(', '))}: o último foi há mais de 6 semanas. Refazer nas mesmas condições mostra a sua evolução.</p><div class="lb"><button type="button" id="mgTs">Ir para os testes</button><button type="button" id="mgTsD" class="ln">Depois</button></div></div>`; })() +
-    novas.map(r => `<div class="mgc rs" role="status"><h3>${/^Vídeo de execução/.test(r.onde || '') ? 'A equipe analisou o seu vídeo' : 'A equipe respondeu sua observação'}</h3><small>${esc(r.onde || '')}</small>${r.obs ? `<div class="q">Você: ${esc(r.obs)}</div>` : ''}<div class="r">${esc(r.txt)}</div><div class="lb"><button type="button" data-lida="${esc(r.id)}">Entendi ✓</button></div></div>`).join('');
+    novas.map(r => `<div class="mgc rs" role="status"><h3>${/^Vídeo de execução/.test(r.onde || '') ? 'A equipe analisou o seu vídeo' : 'A equipe respondeu sua observação'}</h3><small>${esc(r.onde || '')}</small>${r.obs ? `<div class="q">Você: ${esc(r.obs)}</div>` : ''}<div class="r">${esc(r.txt)}</div>${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.img || '') ? `<img class="rs-img" src="${r.img}" alt="Quadro do seu vídeo com as marcações da equipe">` : ''}<div class="lb"><button type="button" data-lida="${esc(r.id)}">Entendi ✓</button></div></div>`).join('');
   { const d = $('fbDot'); if (d) d.hidden = !fb; }
   const bp = $('mgPg'); if (bp) bp.onclick = irPagamento;
   primeirosPassos();
