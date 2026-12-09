@@ -533,6 +533,22 @@ textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
 .field-group.error select { border-color: var(--error); }
 .field-group.error .error-msg { display: block; }
 
+.pst-guia { background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px 8px; margin: 0 0 14px; }
+.pst-guia svg { display: block; width: 100%; height: auto; font-family: 'Inter', sans-serif; }
+.pst-regras { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pst-regras li { position: relative; padding-left: 18px; font-size: 0.88rem; line-height: 1.5; color: var(--text-2); }
+.pst-regras li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.pst-regras b { color: var(--text); font-weight: 600; }
+.pst-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.pst-fotos[hidden], #pstDepois[hidden] { display: none; }
+.pst-s { position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+.pst-s input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pst-i { aspect-ratio: 3 / 4; border: 1.5px dashed var(--border-2); border-radius: 12px; background: var(--bg-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pst-i::after { content: '+ Foto'; font-size: 0.85rem; font-weight: 600; color: var(--text-3); }
+.pst-s.tem .pst-i { border-style: solid; border-color: var(--gold); }
+.pst-s.tem .pst-i::after { content: none; }
+.pst-i img { width: 100%; height: 100%; object-fit: cover; }
+.pst-n { font-size: 0.82rem; font-weight: 600; text-align: center; }
 .hint-box {
   background: var(--gold-light);
   border-left: 3px solid var(--gold);
@@ -1358,9 +1374,41 @@ html.mk-esp .header-brand, html.mk-esp .welcome .logo-big, html.mk-esp .welcome 
       </div>
     </div>
     
-    <!-- ========== STEP 12: OBSERVAÇÕES FINAIS ========== -->
+    <!-- ========== STEP 12: AVALIAÇÃO POSTURAL ========== -->
     <div class="step" data-step="12">
-      <span class="section-label">12 · Observações</span>
+      <span class="section-label">12 · Postura</span>
+      <h2>Avaliação postural</h2>
+      <p class="subtitle">Quatro fotos de corpo inteiro mostram como você fica em pé. Com elas a equipe vê desvios de postura e ajusta os exercícios. Só a equipe vê essas fotos.</p>
+
+      <div class="pst-guia"><svg viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Celular na vertical, na altura do umbigo, a cerca de 2,5 metros da pessoa"><line x1="20" y1="158" x2="320" y2="158" stroke="#90959C" stroke-width="1.2"/><path d="M64 108 L56 158 M64 108 L72 158 M64 108 L64 158" stroke="#90959C" stroke-width="1.6" stroke-linecap="round"/><g transform="translate(64,96)"><rect x="-6" y="-11" width="12" height="22" rx="2.5" fill="#fff" stroke="#0B0C0E" stroke-width="1.6"/><rect x="-3.5" y="-8" width="7" height="14" rx="1" fill="#4F6B00" opacity=".18"/><circle cx="0" cy="8.3" r=".9" fill="#0B0C0E"/></g><line x1="74" y1="96" x2="238" y2="96" stroke="#4F6B00" stroke-width="1.6" stroke-dasharray="5 4"/><text x="156" y="88" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4F6B00">altura do umbigo</text><path d="M64 170 H260" stroke="#0B0C0E" stroke-width="1.2"/><path d="M64 166 v8 M260 166 v8" stroke="#0B0C0E" stroke-width="1.2"/><text x="162" y="167" text-anchor="middle" font-size="11" fill="#0B0C0E">cerca de 2,5 m</text><g transform="translate(260,46) scale(1.0)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#0B0C0E" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-5 M7 110 h5" stroke-width="4"/></g><circle cx="260" cy="96" r="2.6" fill="#4F6B00"/><rect x="292" y="20" width="6" height="138" fill="#90959C" opacity=".35"/></svg></div>
+      <ul class="pst-regras">
+        <li><b>Celular na vertical, na altura do umbigo</b>, a cerca de 2,5 m. Peça para alguém tirar ou apoie o celular e use o temporizador.</li>
+        <li><b>Corpo inteiro na foto</b>, da cabeça aos pés, com uma parede lisa atrás e boa luz.</li>
+        <li><b>Roupa curta:</b> homens de sunga ou short; mulheres de biquíni ou top e short de academia. Cabelo preso.</li>
+        <li><b>Descalço(a)</b>, pés paralelos na largura do quadril, braços soltos ao lado do corpo e olhar para a frente. Fique do seu jeito normal, sem corrigir a postura.</li>
+      </ul>
+      <div class="pst-guia"><svg viewBox="0 0 340 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="As quatro fotos: de frente, lado direito, de costas e lado esquerdo"><rect x="6" y="4" width="72" height="112" rx="10" fill="#fff" stroke="#DFE2DA"/><g transform="translate(42,14) scale(0.78)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#0B0C0E" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-5 M7 110 h5" stroke-width="4"/></g><text x="42" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B0C0E">De frente</text><rect x="91" y="4" width="72" height="112" rx="10" fill="#fff" stroke="#DFE2DA"/><g transform="translate(127,14) scale(0.78,0.78)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="1" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M6 6.5 L12.5 11 L6 13.5 Z" fill="#0B0C0E" stroke="none"/><path d="M-8 26 Q2 22 8 27 L8 62 Q0 66 -8 62 Z" fill="#0B0C0E" stroke="none"/><path d="M0 29 L2 58" stroke-width="6"/><path d="M0 64 L0 108" stroke-width="9"/><path d="M-3 110 h13" stroke-width="4"/></g><text x="127" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B0C0E">Lado direito</text><rect x="176" y="4" width="72" height="112" rx="10" fill="#fff" stroke="#DFE2DA"/><g transform="translate(212,14) scale(0.78)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#0B0C0E" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-1 M7 110 h1" stroke-width="4"/><path d="M0 30 V58" stroke="#fff" stroke-width="1.6" opacity=".55"/></g><text x="212" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B0C0E">De costas</text><rect x="261" y="4" width="72" height="112" rx="10" fill="#fff" stroke="#DFE2DA"/><g transform="translate(297,14) scale(-0.78,0.78)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="1" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M6 6.5 L12.5 11 L6 13.5 Z" fill="#0B0C0E" stroke="none"/><path d="M-8 26 Q2 22 8 27 L8 62 Q0 66 -8 62 Z" fill="#0B0C0E" stroke="none"/><path d="M0 29 L2 58" stroke-width="6"/><path d="M0 64 L0 108" stroke-width="9"/><path d="M-3 110 h13" stroke-width="4"/></g><text x="297" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0B0C0E">Lado esquerdo</text></svg></div>
+
+      <div class="field-group">
+        <label>Quer mandar as fotos agora? <span class="req">*</span></label>
+        <div class="chips" data-single="q_postura">
+          <div class="chip" data-value="Agora">Tirar agora</div>
+          <div class="chip" data-value="Depois pelo app">Mandar depois pelo app</div>
+        </div>
+      </div>
+
+      <div id="pstFotos" class="pst-fotos" hidden>
+        <label class="pst-s" data-k="frente"><input type="file" accept="image/*"><span class="pst-i"></span><span class="pst-n">De frente</span></label>
+        <label class="pst-s" data-k="lado-direito"><input type="file" accept="image/*"><span class="pst-i"></span><span class="pst-n">Lado direito</span></label>
+        <label class="pst-s" data-k="costas"><input type="file" accept="image/*"><span class="pst-i"></span><span class="pst-n">De costas</span></label>
+        <label class="pst-s" data-k="lado-esquerdo"><input type="file" accept="image/*"><span class="pst-i"></span><span class="pst-n">Lado esquerdo</span></label>
+      </div>
+      <div id="pstDepois" class="hint-box" hidden>Sem problema. Quando o seu app estiver pronto, vai aparecer nele um lembrete com estas mesmas instruções para você mandar as fotos por lá.</div>
+    </div>
+
+    <!-- ========== STEP 13: OBSERVAÇÕES FINAIS ========== -->
+    <div class="step" data-step="13">
+      <span class="section-label">13 · Observações</span>
       <h2>Quase lá! 🎯</h2>
       <p class="subtitle">Tem algo mais que a equipe deveria saber?</p>
       
@@ -1389,7 +1437,7 @@ html.mk-esp .header-brand, html.mk-esp .welcome .logo-big, html.mk-esp .welcome 
     </div>
     
     <!-- ========== TELA FINAL: SUCESSO ========== -->
-    <div class="step" data-step="13">
+    <div class="step" data-step="14">
       <div class="success">
         <div class="check-circle">
           <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
@@ -1483,7 +1531,7 @@ if (C_AN) {
   setTimeout(() => { if (document.documentElement.classList.contains('mk-esp')) aplicarMarcaAnamnese(); }, 5000);
 }
 const STORAGE_KEY = 'mgcoach_anamnese_draft';
-const TOTAL_STEPS = 12; // Sem contar boas-vindas (0) e sucesso (13)
+const TOTAL_STEPS = 13; // Sem contar boas-vindas (0) e sucesso (14)
 
 // EmailJS — canal principal de envio (funciona em qualquer navegador,
 // inclusive dentro do Instagram/Facebook/TikTok, pois usa só fetch())
@@ -1589,6 +1637,7 @@ function initChipsAndCards() {
 // DEPENDÊNCIAS - Mostra/esconde campos condicionais
 // ============================================================
 function handleDependencies(key, value) {
+  if (key === 'q_postura') pstMostrar();
   // Local de treino
   if (key === 'q_localTreino') {
     $('grupoAcademiaRede').style.display = value === 'Academia de rede' ? 'block' : 'none';
@@ -1634,7 +1683,7 @@ function navegar(direcao) {
   if (direcao === 'next') {
     if (!validarStep(currentStep)) return;
     coletarRespostasParciais();
-    if (currentStep < 13) currentStep++;
+    if (currentStep < 14) currentStep++;
   } else if (direcao === 'prev') {
     if (currentStep > 0) currentStep--;
   }
@@ -1656,7 +1705,7 @@ function renderStep() {
   // Atualiza contador
   const counter = $('stepCounter');
   if (currentStep === 0) counter.textContent = 'Início';
-  else if (currentStep === 13) counter.textContent = '✓ Concluído';
+  else if (currentStep === 14) counter.textContent = '✓ Concluído';
   else counter.textContent = `${currentStep}/${TOTAL_STEPS}`;
   
   // Atualiza botões
@@ -1669,7 +1718,7 @@ function renderStep() {
     btnAvancar.textContent = 'Começar →';
     btnAvancar.style.display = 'inline-flex';
     navBtns.style.display = 'block';
-  } else if (currentStep === 13) {
+  } else if (currentStep === 14) {
     navBtns.style.display = 'none';
     construirResumoFinal();
   } else if (currentStep === TOTAL_STEPS) {
@@ -1685,6 +1734,7 @@ function renderStep() {
   }
   
   // Re-aplica dependências do estado atual
+  if (currentStep === 12) pstMostrar();
   if (currentStep === 1) {
     coletarRespostasParciais(); // pra disparar gestante se já marcou sexo
   }
@@ -1738,6 +1788,12 @@ function validarStep(step) {
     11: { keys: ['q_horasSono'], msg: 'Informe horas de sono' }
   };
   
+  /* postura: escolher agora ou depois; agora, com as quatro fotos */
+  if (step === 12) {
+    if (!respostas.q_postura) { toast('⚠️ Escolha se vai mandar as fotos agora ou depois'); return false; }
+    if (respostas.q_postura === 'Agora') { const f = PST_ORD.filter(([k]) => !PST[k]).length;
+      if (f) { toast(`⚠️ ${f === 1 ? 'Falta 1 foto' : 'Faltam ' + f + ' fotos'}. Se preferir, escolha "Mandar depois pelo app".`); return false; } }
+  }
   if (validacoesChip[step]) {
     for (const k of validacoesChip[step].keys) {
       const valor = respostas[k];
@@ -2747,6 +2803,47 @@ function montarSecoesAnamnese() {
   }
   return secoes;
 }
+/* ---------- avaliação postural: quatro fotos, juntas numa imagem só (grade 2×2) ---------- */
+const PST_ORD = [['frente', 'De frente'], ['lado-direito', 'Lado direito'], ['costas', 'De costas'], ['lado-esquerdo', 'Lado esquerdo']];
+const PST = {}; let PST_ENVIADA = null;
+function pstMostrar() {
+  const v = respostas.q_postura, f = $('pstFotos'), d = $('pstDepois'); if (!f) return;
+  f.hidden = v !== 'Agora'; d.hidden = v !== 'Depois pelo app';
+}
+(function () {
+  const box = $('pstFotos'); if (!box) return;
+  box.querySelectorAll('.pst-s').forEach(lab => {
+    const inp = lab.querySelector('input'), k = lab.dataset.k;
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      if (!/^image\//.test(f.type)) { toast('⚠️ Escolha uma foto'); return; }
+      PST[k] = f; PST_ENVIADA = null;
+      const u = URL.createObjectURL(f); lab.classList.add('tem'); lab.querySelector('.pst-i').innerHTML = `<img src="${u}" alt="">`;
+    });
+  });
+})();
+/* cada foto entra numa célula de 720×1280 (sem cortar nada); a ordem é a de PST_ORD, em duas linhas */
+async function pstMontar() {
+  const CW = 720, CH = 1280, c = document.createElement('canvas'); c.width = CW * 2; c.height = CH * 2;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  for (let n = 0; n < PST_ORD.length; n++) {
+    const f = PST[PST_ORD[n][0]], url = URL.createObjectURL(f);
+    try {
+      const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const s = Math.min(CW / im.naturalWidth, CH / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      g.drawImage(im, (n % 2) * CW + (CW - w) / 2, Math.floor(n / 2) * CH + (CH - h) / 2, w, h);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+async function pstEnviar(id) {
+  try {
+    const b64 = await pstMontar();
+    const corpo = Object.assign({ acao: 'anexo' }, C_AN ? { c: C_AN } : {}, { id, i: 7, tipo: 'image/jpeg', b64 });
+    const r = await fetch(APP_INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) }).then(x => x.json());
+    return r && r.ok && r.p ? { p: r.p, nome: 'postura-4-fotos.jpg', tipo: 'jpg', kb: Math.round(b64.length * 0.75 / 1024) } : null;
+  } catch (e) { return null; }
+}
 /* ---------- plano atual: PDF, prints ou texto do treino e da dieta que a pessoa segue ---------- */
 const ANX = [];
 function anxTam(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
@@ -2811,6 +2908,7 @@ function enviarParaApp() {
     });
     const pacote = { tipo: 'mgcoach_anamnese_v2', id: idDoEnvio(), enviadaEm: new Date().toISOString(), respostas: limpas, secoes: montarSecoesAnamnese() };
     if (ANX_ENVIADOS && ANX_ENVIADOS.ok.length) pacote.anexos = ANX_ENVIADOS.ok;
+    if (PST_ENVIADA) pacote.anexos = [PST_ENVIADA].concat(pacote.anexos || []).slice(0, 8);
     if (txAnx) pacote.planoTxt = txAnx.slice(0, 30000);
     if (C_AN) { pacote.c = C_AN;
       return fetch(APP_INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(pacote) }).then(r => r.text()).then(t => { t = String(t).trim(); if (t !== '201' && t !== '422') throw new Error('app ' + t); return true; }); }
@@ -2829,6 +2927,11 @@ async function handleEnviarEmail() {
   if (ANX.length && APP_INBOX_URL && !ANX_ENVIADOS) {
     btn.innerHTML = '⏳ Enviando arquivos...';
     ANX_ENVIADOS = await enviarAnexos(idDoEnvio(), (i, n) => { btn.innerHTML = n > 1 ? `⏳ Enviando arquivo ${i} de ${n}...` : '⏳ Enviando arquivo...'; });
+  }
+  if (respostas.q_postura === 'Agora' && APP_INBOX_URL && !PST_ENVIADA && PST_ORD.every(([k]) => PST[k])) {
+    btn.innerHTML = '⏳ Enviando as fotos da postura...';
+    PST_ENVIADA = await pstEnviar(idDoEnvio());
+    if (!PST_ENVIADA) respostas.q_postura = 'Depois pelo app (as fotos não chegaram)';
   }
   btn.innerHTML = '⏳ Enviando...';
   const noApp = enviarParaApp();
@@ -3026,7 +3129,7 @@ function init() {
   
   // Tentar carregar rascunho
   const rascunho = carregarRascunho();
-  if (rascunho && rascunho.step > 0 && rascunho.step < 13) {
+  if (rascunho && rascunho.step > 0 && rascunho.step < 14) {
     const continuar = confirm('Você tem uma anamnese em andamento. Quer continuar de onde parou?');
     if (continuar) {
       Object.assign(respostas, rascunho.respostas || {});

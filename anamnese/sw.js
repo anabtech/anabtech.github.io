@@ -1,5 +1,5 @@
 // Anamnese AnabTech - Service Worker
-const CACHE_NAME = 'anabtech-anamnese-v3';
+const CACHE_NAME = 'anabtech-anamnese-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
