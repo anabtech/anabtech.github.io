@@ -561,7 +561,7 @@ body.em-foco #tb-t:checked~main :is(#dreg,#mgAv,#lembAv,#pstAv,#nvAv,.bv,.ola,.w
 <script src="tec.js?v=1"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.14.0';
+const VERSAO_AL = '2.15.0';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2509,25 +2509,35 @@ function montarFeedback(sec) {
   const W = semanaSabida(), pD = W.prev ? W.fez / W.prev : 0, dSug = W.reg >= 3 ? (pD >= 0.9 ? 'Tudo' : pD >= 0.65 ? 'Quase tudo' : pD >= 0.35 ? 'Metade' : 'Quase nada') : '';
   const ult = LS.get('ultFb', '') > (SNAP.ultFeedback || '') ? LS.get('ultFb', '') : (SNAP.ultFeedback || '');
   const escala = (k, a, b) => `<div class="esc" data-k="${k}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div><div class="esc-l"><span>${a}</span><span>${b}</span></div>`;
+  const FQ = SNAP.fbq || {}, off = new Set(FQ.off || []), on = k => !off.has(k), PQ = (FQ.perg || []).slice(0, 30);
+  const extraH = PQ.map((q, i) => { const aj = q.aj ? `<span>${esc(q.aj)}</span>` : '';
+    if (q.tipo === 'esc') return `<div class="c"><label class="c">${esc(q.t)}${aj}</label><div class="esc" data-k="x${i}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div></div>`;
+    if (q.tipo === 'um' || q.tipo === 'var') return `<div class="c"><label class="c">${esc(q.t)}${aj || (q.tipo === 'var' ? '<span>Pode marcar mais de uma.</span>' : '')}</label><div class="ch${q.tipo === 'var' ? ' mu' : ''}" data-k="x${i}">${(q.ops || []).map(v => `<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`;
+    return `<label class="c">${esc(q.t)}${aj}<textarea data-x="${i}" maxlength="2000"></textarea></label>`; }).join('');
   sec.innerHTML = `<section class="head"><h1>Feedback da semana</h1><p class="foco">Conte como foi a sua semana. Leva 1 minuto e ajuda a equipe a ajustar o seu protocolo.</p></section>
     ${ult ? `<p class="fb-ult">Último feedback enviado em ${esc(dataBR(ult))}.</p>` : ''}
     <form class="fbf block" id="fbf">
-      <label class="c">Peso hoje (kg)<span>Em jejum, de preferência. Deixe em branco se não se pesou.</span><input type="text" inputmode="decimal" id="fPeso" placeholder="${(() => { const P = pesosTodos(); return P.length ? 'Último: ' + fmtN(P[P.length - 1][1], 1) : 'Ex.: 72,4'; })()}"></label>
-      <div class="c"><label class="c">Sono</label>${escala('sono', 'Muito ruim', 'Ótimo')}</div>
-      <div class="c"><label class="c">Energia nos treinos</label>${escala('energia', 'Sem energia', 'Muita energia')}</div>
-      <div class="c"><label class="c">Fome durante o dia</label>${escala('fome', 'Pouca fome', 'Muita fome')}</div>
-      <div class="c"><label class="c">Quanto da dieta você seguiu?</label><div class="ch" data-k="dieta">${['Quase nada', 'Metade', 'Quase tudo', 'Tudo'].map(v => `<button type="button" data-v="${v}" class="${v === dSug ? 'on' : ''}">${v}</button>`).join('')}</div>${dSug ? `<span class="fb-sabe">Pelos seus registros: ${W.fez} de ${W.prev} refeições marcadas em 7 dias. Mude se não for isso.</span>` : ''}</div>
-      <label class="c">Quantos treinos você fez nesta semana?<input type="number" inputmode="numeric" id="fTreinos" min="0" max="14" placeholder="Ex.: 4" value="${W.treinos || ''}">${W.treinos ? `<span class="fb-sabe">O app contou ${W.treinos} treino${W.treinos > 1 ? 's' : ''} salvo${W.treinos > 1 ? 's' : ''} nos últimos 7 dias. Corrija se fez algum sem anotar.</span>` : ''}</label>
-      <label class="c">Alguma dor ou desconforto?<span>Onde, em qual exercício e quando começou.</span><textarea id="fDores" placeholder="Se não teve, deixe em branco."></textarea></label>
-      <label class="c">Comentário para a equipe<textarea id="fCom" placeholder="Dificuldades, vitórias, dúvidas, mudanças na rotina…"></textarea></label>
+      ${on('peso') ? `<label class="c">Peso hoje (kg)<span>Em jejum, de preferência. Deixe em branco se não se pesou.</span><input type="text" inputmode="decimal" id="fPeso" placeholder="${(() => { const P = pesosTodos(); return P.length ? 'Último: ' + fmtN(P[P.length - 1][1], 1) : 'Ex.: 72,4'; })()}"></label>` : ''}
+      ${on('sono') ? `<div class="c"><label class="c">Sono</label>${escala('sono', 'Muito ruim', 'Ótimo')}</div>` : ''}
+      ${on('energia') ? `<div class="c"><label class="c">Energia nos treinos</label>${escala('energia', 'Sem energia', 'Muita energia')}</div>` : ''}
+      ${on('fome') ? `<div class="c"><label class="c">Fome durante o dia</label>${escala('fome', 'Pouca fome', 'Muita fome')}</div>` : ''}
+      ${on('dieta') ? `<div class="c"><label class="c">Quanto da dieta você seguiu?</label><div class="ch" data-k="dieta">${['Quase nada', 'Metade', 'Quase tudo', 'Tudo'].map(v => `<button type="button" data-v="${v}" class="${v === dSug ? 'on' : ''}">${v}</button>`).join('')}</div>${dSug ? `<span class="fb-sabe">Pelos seus registros: ${W.fez} de ${W.prev} refeições marcadas em 7 dias. Mude se não for isso.</span>` : ''}</div>` : ''}
+      ${on('treinos') ? `<label class="c">Quantos treinos você fez nesta semana?<input type="number" inputmode="numeric" id="fTreinos" min="0" max="14" placeholder="Ex.: 4" value="${W.treinos || ''}">${W.treinos ? `<span class="fb-sabe">O app contou ${W.treinos} treino${W.treinos > 1 ? 's' : ''} salvo${W.treinos > 1 ? 's' : ''} nos últimos 7 dias. Corrija se fez algum sem anotar.</span>` : ''}</label>` : ''}
+      ${on('dores') ? `<label class="c">Alguma dor ou desconforto?<span>Onde, em qual exercício e quando começou.</span><textarea id="fDores" placeholder="Se não teve, deixe em branco."></textarea></label>` : ''}
+      ${extraH}
+      ${on('comentario') ? `<label class="c">Comentário para a equipe<textarea id="fCom" placeholder="Dificuldades, vitórias, dúvidas, mudanças na rotina…"></textarea></label>` : ''}
       <button class="bt" type="submit">Enviar feedback</button><p class="erro" id="fe" style="text-align:center"></p>
     </form>`;
-  const val = {}; if (dSug) val.dieta = dSug;
-  sec.querySelectorAll('.esc,.ch').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; val[g.dataset.k] = b.dataset.v; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+  const val = {}; if (dSug && on('dieta')) val.dieta = dSug;
+  sec.querySelectorAll('.esc,.ch').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (g.classList.contains('mu')) { b.classList.toggle('on'); val[g.dataset.k] = [...g.querySelectorAll('button.on')].map(x => x.dataset.v).join(', '); return; }
+    val[g.dataset.k] = b.dataset.v; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+  const gv = id => { const e = $(id); return e ? e.value.trim() : ''; };
   $('fbf').onsubmit = e => {
     e.preventDefault();
-    const reg = { tipo: 'feedback', id: novoId(), _v: Date.now(), data: hojeISO(), peso: $('fPeso').value.trim().replace(',', '.'), sono: val.sono || '', energia: val.energia || '', fome: val.fome || '', dieta: val.dieta || '', treinos: $('fTreinos').value.trim(), dores: $('fDores').value.trim(), comentario: $('fCom').value.trim() };
-    if (!reg.peso && !reg.sono && !reg.energia && !reg.fome && !reg.dieta && !reg.treinos && !reg.dores && !reg.comentario) { $('fe').textContent = 'Preencha pelo menos uma resposta.'; return; }
+    const reg = { tipo: 'feedback', id: novoId(), _v: Date.now(), data: hojeISO(), peso: gv('fPeso').replace(',', '.'), sono: val.sono || '', energia: val.energia || '', fome: val.fome || '', dieta: val.dieta || '', treinos: gv('fTreinos'), dores: gv('fDores'), comentario: gv('fCom') };
+    const extra = PQ.map((q, i) => { const t = sec.querySelector(`textarea[data-x="${i}"]`), r = t ? t.value.trim() : (val['x' + i] || ''); return r ? { id: q.id, p: q.t, r: q.tipo === 'esc' ? r + ' de 5' : r } : null; }).filter(Boolean); if (extra.length) reg.extra = extra;
+    if (!reg.peso && !reg.sono && !reg.energia && !reg.fome && !reg.dieta && !reg.treinos && !reg.dores && !reg.comentario && !extra.length) { $('fe').textContent = 'Preencha pelo menos uma resposta.'; return; }
     LS.set('ultFb', reg.data); cardsMG();
     if (+reg.peso > 0) { const P = LS.get('pesos', []).filter(x => x[0] !== reg.data); P.push([reg.data, +reg.peso]); LS.set('pesos', P.slice(-60)); }
     enfileirar(reg).then(() => { if (fila().some(x => x.id === reg.id)) aviso('Feedback salvo. Vai para o seu coach quando tiver internet.', 4000); });

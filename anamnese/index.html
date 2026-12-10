@@ -1411,7 +1411,7 @@ html.mk-esp .header-brand, html.mk-esp .welcome .logo-big, html.mk-esp .welcome 
       <span class="section-label">13 · Observações</span>
       <h2>Quase lá! 🎯</h2>
       <p class="subtitle">Tem algo mais que a equipe deveria saber?</p>
-      
+      <div id="anExtra"></div>
       <div class="field-group">
         <label>Conte qualquer coisa importante que não foi perguntada</label>
         <textarea id="q_observacoes" rows="5" placeholder="Ex: Viajo a trabalho 1 semana por mês, tenho um casamento em 4 meses, como muito quando fico ansioso(a)..."></textarea>
@@ -1683,9 +1683,9 @@ function navegar(direcao) {
   if (direcao === 'next') {
     if (!validarStep(currentStep)) return;
     coletarRespostasParciais();
-    if (currentStep < 14) currentStep++;
+    if (currentStep < 14) currentStep = anPasso(currentStep, 1);
   } else if (direcao === 'prev') {
-    if (currentStep > 0) currentStep--;
+    if (currentStep > 0) currentStep = anPasso(currentStep, -1);
   }
   
   renderStep();
@@ -1699,14 +1699,14 @@ function renderStep() {
   if (step) step.classList.add('active');
   
   // Atualiza progresso
-  const pct = (currentStep / TOTAL_STEPS) * 100;
+  const pct = currentStep >= 14 ? 100 : (anPos(currentStep) / anVisiveis()) * 100;
   $('progressFill').style.width = Math.min(100, pct) + '%';
   
   // Atualiza contador
   const counter = $('stepCounter');
   if (currentStep === 0) counter.textContent = 'Início';
   else if (currentStep === 14) counter.textContent = '✓ Concluído';
-  else counter.textContent = `${currentStep}/${TOTAL_STEPS}`;
+  else counter.textContent = `${anPos(currentStep)}/${anVisiveis()}`;
   
   // Atualiza botões
   const btnVoltar = $('btnVoltar');
@@ -1937,6 +1937,8 @@ function construirMensagemWA() {
     msg += '\n';
   }
   
+  { const X = anExtraItens(); if (X.length) { msg += `🗂️ *PERGUNTAS DA EQUIPE*\n`; X.forEach(x => { msg += `${x[0]}: ${x[1]}\n`; }); msg += '\n'; } }
+  if (AN_CFG && (AN_CFG.off || []).length) { let ant; do { ant = msg; msg = msg.replace(/(^|\n)[^\n]*\*[^*\n]+\*\n\n/g, '$1'); } while (msg !== ant); } /* etapas desligadas: tira os títulos que ficaram vazios */
   msg += `_— Enviado pela anamnese ${MK.nome || ''}_`;
   return msg;
 }
@@ -2782,6 +2784,41 @@ function rotuloDoCampo(el) {
   });
   return rot.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
 }
+/* ---------- anamnese editada pelo treinador: etapas desligadas e perguntas próprias (script v15) ---------- */
+const AN_CHAVE = 'anam_cfg_' + (C_AN || 'dono');
+let AN_CFG = (() => { try { return JSON.parse(localStorage.getItem(AN_CHAVE)) || null; } catch (e) { return null; } })();
+const AN_FIXOS = [1, 2, 7, 13];
+function anOff(n) { return n >= 1 && n <= TOTAL_STEPS && AN_FIXOS.indexOf(n) < 0 && !!AN_CFG && Array.isArray(AN_CFG.off) && AN_CFG.off.indexOf(String(n)) >= 0; }
+function anPasso(n, d) { n += d; while (n > 0 && n < 14 && anOff(n)) n += d; return n; }
+function anVisiveis() { let c = 0; for (let i = 1; i <= TOTAL_STEPS; i++) if (!anOff(i)) c++; return c || 1; }
+function anPos(n) { let c = 0; for (let i = 1; i <= Math.min(n, TOTAL_STEPS); i++) if (!anOff(i)) c++; return c; }
+function anPerg() { return AN_CFG && Array.isArray(AN_CFG.perg) ? AN_CFG.perg.filter(q => q && q.t && /^[a-z0-9]{1,12}$/i.test(String(q.id || ''))).slice(0, 30) : []; }
+function anExtraItens() { return anPerg().map(q => { let v = valorResposta(respostas['q_x_' + q.id]); if (v && q.tipo === 'esc') v += ' de 5'; return v ? [String(q.t).replace(/\s+/g, ' ').trim(), v] : null; }).filter(Boolean); }
+function anExtraMontar() {
+  const box = document.getElementById('anExtra'); if (!box) return;
+  const e = esconderHTML;
+  box.innerHTML = anPerg().map(q => { const k = 'q_x_' + q.id, v = respostas[k], dica = q.aj ? `<div class="hint" style="margin:-4px 0 10px">${e(q.aj)}</div>` : '';
+    if (q.tipo === 'esc') return `<div class="field-group"><label>${e(q.t)}</label>${dica}<div class="scale" data-xs="${k}">${[1, 2, 3, 4, 5].map(n => `<div class="scale-item${String(v) === String(n) ? ' selected' : ''}" data-value="${n}">${n}</div>`).join('')}</div></div>`;
+    if (q.tipo === 'um' || q.tipo === 'var') { const multi = q.tipo === 'var', sel = multi ? (Array.isArray(v) ? v : []) : [v];
+      return `<div class="field-group"><label>${e(q.t)}</label>${dica || (multi ? '<div class="hint" style="margin:-4px 0 10px">Pode marcar mais de uma.</div>' : '')}<div class="chips" data-x${multi ? 'm' : 's'}="${k}">${(q.ops || []).map(o => `<div class="chip${sel.indexOf(o) >= 0 ? ' selected' : ''}" data-value="${e(o)}">${e(o)}</div>`).join('')}</div></div>`; }
+    return `<div class="field-group"><label>${e(q.t)}</label>${dica}<textarea id="${k}" rows="3" maxlength="2000">${e(typeof v === 'string' ? v : '')}</textarea></div>`; }).join('');
+  if (!box.dataset.on) { box.dataset.on = '1'; box.addEventListener('click', ev => { const c = ev.target.closest('.chip, .scale-item'); if (!c) return; const g = c.parentElement, k = g.dataset.xs || g.dataset.xm; if (!k) return;
+    if (g.dataset.xm) { c.classList.toggle('selected'); respostas[k] = Array.from(g.querySelectorAll('.selected')).map(x => x.dataset.value); }
+    else { g.querySelectorAll('.selected').forEach(x => x.classList.remove('selected')); c.classList.add('selected'); respostas[k] = c.dataset.value; }
+    salvarRascunho(); }); }
+}
+function anAplicar(cfg) {
+  if (cfg && typeof cfg === 'object') { AN_CFG = { off: Array.isArray(cfg.off) ? cfg.off.map(String) : [], perg: Array.isArray(cfg.perg) ? cfg.perg : [] }; try { localStorage.setItem(AN_CHAVE, JSON.stringify(AN_CFG)); } catch (e) {} }
+  if (document.readyState === 'loading') return;
+  try { coletarRespostasParciais(); } catch (e) {}
+  anExtraMontar();
+  /* numeração das etapas que ficaram */
+  document.querySelectorAll('.step .section-label').forEach(l => { const n = +l.closest('.step').dataset.step; if (!l.dataset.t) l.dataset.t = l.textContent.replace(/^\s*\d+\s*·\s*/, ''); if (n >= 1 && n <= TOTAL_STEPS) l.textContent = anPos(n) + ' · ' + l.dataset.t; });
+  if (currentStep >= 1 && currentStep <= TOTAL_STEPS && anOff(currentStep)) currentStep = anPasso(currentStep, 1);
+  if (currentStep < 14) try { renderStep(); } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => anAplicar(null), 0));
+if (!C_AN) fetch(APP_INBOX_URL + '?acao=marca', { cache: 'no-store' }).then(r => r.json()).then(j => { if (j && j.ok && j.anam) anAplicar(j.anam); }).catch(() => {});
 function montarSecoesAnamnese() {
   const secoes = [];
   for (let n = 1; n <= TOTAL_STEPS; n++) {
@@ -2792,7 +2829,7 @@ function montarSecoesAnamnese() {
     const vistos = new Set();
     step.querySelectorAll('[id^="q_"], [data-single^="q_"], [data-multi^="q_"]').forEach(el => {
       const k = el.id && el.id.startsWith('q_') ? el.id : (el.dataset.single || el.dataset.multi);
-      if (!k || vistos.has(k)) return;
+      if (!k || vistos.has(k) || k.indexOf('q_x_') === 0) return;
       vistos.add(k);
       let v = valorResposta(respostas[k]);
       if (!v) return;
@@ -2801,6 +2838,7 @@ function montarSecoesAnamnese() {
     });
     if (itens.length) secoes.push({ t: h2 ? h2.textContent.replace(/\s+/g, ' ').trim() : 'Etapa ' + n, itens });
   }
+  { const X = anExtraItens(); if (X.length) secoes.push({ t: 'Perguntas da equipe', itens: X }); }
   return secoes;
 }
 /* ---------- avaliação postural: quatro fotos, juntas numa imagem só (grade 2×2) ---------- */
@@ -3205,6 +3243,7 @@ function mostrarBannerInApp(nomeApp) {
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 if (C_AN) fetch(APP_INBOX_URL + '?acao=marca&tr=' + C_AN, { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (j && j.ok && j.anam) anAplicar(j.anam);
   if (j && j.ok && j.nome) { const p = String(j.coach || '').trim().split(/\s+/)[0]; let wa = String(j.wa || '').replace(/\D/g, ''); if (wa.length === 10 || wa.length === 11) wa = '55' + wa;
     MK = { nome: String(j.nome).slice(0, 40), quem: p || 'A equipe', wa }; try { localStorage.setItem('anam_mk_' + C_AN, JSON.stringify(MK)); } catch (e) {} }
   else if (j && j.erro) { MK = { nome: 'Link indisponível', quem: 'A equipe', wa: '' }; }

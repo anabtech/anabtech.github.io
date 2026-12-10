@@ -3,7 +3,7 @@
 // progresso e manda os avisos de registro (repositório privado __REPO__).
 const GITHUB_TOKEN = '__TOKEN__';
 const REPO = '__REPO__';
-const VERSAO = 14;
+const VERSAO = 15;
 
 // ---------- treinadores: cada um com o próprio repositório, a própria chave e os próprios alunos ----------
 // TN = treinador desta chamada. Vazio = o dono deste script (repositório e chave das linhas acima).
@@ -51,11 +51,13 @@ function semente(d) {
 }
 // nome que aparece para os alunos do treinador (página do aluno e anamnese): vem do config.json dele
 function marcaPublica() {
-  if (!TN) return { ok: true, dono: true };
-  const c = CacheService.getScriptCache(); let v = c.get(ch('mk'));
-  if (!v) { const j = lerGit('config.json', TN.repo, TN.token) || {};
-    v = JSON.stringify({ nome: String(j.marca || TN.nome || 'Consultoria').slice(0, 40), coach: String(j.coach || TN.coach || '').slice(0, 60), wa: String(j.wa || '').split('').filter(function (x) { return x >= '0' && x <= '9'; }).join('').slice(0, 15) });
-    c.put(ch('mk'), v, 300); }
+  const c = CacheService.getScriptCache(); let v = c.get(ch('mk2'));
+  if (!v) { const j = (TN ? lerGit('config.json', TN.repo, TN.token) : lerGit('config.json', REPO, GITHUB_TOKEN)) || {};
+    const o0 = TN ? { nome: String(j.marca || TN.nome || 'Consultoria').slice(0, 40), coach: String(j.coach || TN.coach || '').slice(0, 60), wa: String(j.wa || '').split('').filter(function (x) { return x >= '0' && x <= '9'; }).join('').slice(0, 15) } : { dono: true };
+    // anamnese editada pelo treinador: etapas desligadas e perguntas próprias
+    const a = j.anam || {}, txt = function (x, n) { return String(x == null ? '' : x).slice(0, n); };
+    o0.anam = { off: (a.off || []).slice(0, 20).map(function (x) { return txt(x, 4); }), perg: (a.perg || []).slice(0, 30).map(function (q) { return { id: txt(q.id, 12), t: txt(q.t, 200), tipo: txt(q.tipo, 4), aj: txt(q.aj, 200), ops: (q.ops || []).slice(0, 12).map(function (x) { return txt(x, 60); }) }; }) };
+    v = JSON.stringify(o0); if (v.length < 90000) c.put(ch('mk2'), v, 300); }
   const o = JSON.parse(v); o.ok = true; return o;
 }
 // só o dono: criar, listar e mudar os treinadores
