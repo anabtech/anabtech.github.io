@@ -3,7 +3,7 @@
 // progresso e manda os avisos de registro (repositório privado __REPO__).
 const GITHUB_TOKEN = '__TOKEN__';
 const REPO = '__REPO__';
-const VERSAO = 15;
+const VERSAO = 16;
 
 // ---------- treinadores: cada um com o próprio repositório, a própria chave e os próprios alunos ----------
 // TN = treinador desta chamada. Vazio = o dono deste script (repositório e chave das linhas acima).
@@ -551,7 +551,7 @@ function pushParaAluno(d) {
   if (!treinadorOk(d)) return { erro: 'auth' };
   const s = lerProp('ps_' + String(d.alvo || '')); if (!s || !s.tk || !s.tk.length || (s.c || '') !== (TN ? TN.id : '')) return { ok: true, sem: true };
   if (s.pr && s.pr.eq === false) return { ok: true, desligado: true };
-  const T = { resp: ['A equipe respondeu sua observação', 'Toque para ler a resposta.'], prot: ['Seu protocolo foi atualizado', 'Toque para ver o que mudou.'] }[d.tipo];
+  const T = { resp: ['A equipe respondeu sua observação', 'Toque para ler a resposta.'], prot: ['Seu protocolo foi atualizado', 'Toque para ver o que mudou.'], prop: ['A equipe preparou uma nova opção de dieta', 'Toque para ver e dizer o que achou.'] }[d.tipo];
   if (!T) return { erro: 'tipo' };
   const r = pushEnviar(s.tk, { t: T[0], b: T[1], u: linkAluno(s.t, s.c || ''), g: d.tipo });
   if (r.validos.length !== s.tk.length) { s.tk = r.validos; gravarProp('ps_' + String(d.alvo), s); }
@@ -595,7 +595,7 @@ function registrar(d) {
   const r = conferir(t, d.p);
   if (r.erro) return r.erro;
   const reg = d.reg;
-  if (!reg || ['treino', 'dieta', 'feedback', 'pagamento'].indexOf(reg.tipo) < 0 || JSON.stringify(reg).length > 40000) return 'invalido';
+  if (!reg || ['treino', 'dieta', 'feedback', 'pagamento', 'propDieta'].indexOf(reg.tipo) < 0 || JSON.stringify(reg).length > 40000) return 'invalido';
   const c = CacheService.getScriptCache(), kn = 'n_' + t, n = Number(c.get(kn) || 0);
   if (n >= 150) return 'limite';
   c.put(kn, String(n + 1), 3600);
@@ -616,6 +616,7 @@ function registrar(d) {
     const com = temTxt(reg.comentario) || (temTxt(reg.dores) && !/^(n[ãa]o|nenhum[ao]?|nada|sem)/i.test(String(reg.dores).trim()));
     avisar(t + 'fb', nome + (com ? ' mandou o feedback com um comentário' : ' mandou o feedback'), 'Abra o app para ler o feedback da semana.', com ? 'Feedback com comentário' : 'Feedback recebido', nome, 'feedback', alvo);
   }
+  else if (reg.tipo === 'propDieta') avisar(t + 'pd', nome + (reg.r === 'sim' ? ' quer mudar para a nova opção de dieta' : ' prefere continuar com a dieta atual'), 'Abra o app para ver a resposta e decidir.', 'Opção de dieta', nome, 'obs', alvo);
   else if (reg.tipo === 'pagamento') avisar(t + 'pg', nome + ' informou um pagamento', 'Confira no ' + (reg.forma === 'cartao' ? 'Mercado Pago' : 'banco') + ' e confirme no app.', 'Pagamento informado', nome, 'pag', alvo);
   else if (reg.tipo === 'dieta') {
     const dia = String(reg.data || ''), nf = Array.isArray(reg.feitas) ? reg.feitas.length : 0, tot = Number(reg.total) || 0;
