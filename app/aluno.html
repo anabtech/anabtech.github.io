@@ -561,7 +561,7 @@ body.em-foco #tb-t:checked~main :is(#dreg,#mgAv,#lembAv,#pstAv,#nvAv,.bv,.ola,.w
 <script src="tec.js?v=1"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.15.0';
+const VERSAO_AL = '2.15.2';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1259,7 +1259,9 @@ function pushResumo() {
 function abrirNotif() {
   const est = pushEstado(), P = LS.get('push', null), on = !!(P && P.on), p = pushPrefs(), refs = refsDoDia();
   const sw = (id, v, lbl) => `<button type="button" class="nt-sw" role="switch" id="${id}" aria-checked="${v ? 'true' : 'false'}" aria-label="${esc(lbl)}"><i></i></button>`;
-  const bloqueio = est === 'ios' ? `<div class="nt-aviso"><b>No iPhone, as notificações só funcionam pelo ícone do app na tela inicial.</b><span>No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Se aparecer a opção Abrir como App Web, deixe ligada. Depois feche o Safari, abra o app pelo ícone e ative aqui. O AnabTech só aparece em Ajustes, Notificações, depois que você permite por esse caminho.</span><span style="display:block;margin-top:6px">Se você já tem o ícone e mesmo assim está vendo este aviso, ele foi salvo como atalho do Safari: apague o ícone e adicione de novo com Abrir como App Web ligado.</span></div>`
+  const iconeVelho = ehIOS() && est !== 'ios' && !on && LS.get('migrou', false);
+  const bloqueio = iconeVelho ? `<div class="nt-aviso"><b>Este ícone é o do endereço antigo e não consegue receber notificações.</b><span>Apague o ícone MG COACH da tela inicial (os seus registros já estão salvos). Abra o link do app que a equipe mandou no Safari, toque em Compartilhar, Adicionar à Tela de Início, deixe Abrir como App Web ligado e abra pelo ícone novo. Depois ative aqui.</span></div>`
+    : est === 'ios' ? `<div class="nt-aviso"><b>No iPhone, as notificações só funcionam pelo ícone do app na tela inicial.</b><span>No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Se aparecer a opção Abrir como App Web, deixe ligada. Depois feche o Safari, abra o app pelo ícone e ative aqui. O AnabTech só aparece em Ajustes, Notificações, depois que você permite por esse caminho.</span><span style="display:block;margin-top:6px">Se você já tem o ícone e mesmo assim está vendo este aviso, ele foi salvo como atalho do Safari: apague o ícone e adicione de novo com Abrir como App Web ligado.</span></div>`
     : est === 'iosVelho' ? `<div class="nt-aviso"><b>Este iPhone precisa de atualização para receber notificações do app.</b><span>As notificações funcionam a partir do iOS 16.4. Atualize em Ajustes, Geral, Atualização de Software e abra o app de novo pelo ícone.</span></div>`
     : est === 'negado' ? `<div class="nt-aviso"><b>As notificações estão bloqueadas para o app.</b><span>${ehIOS() ? `Libere em Ajustes, Notificações, ${marcaTxt()} e volte aqui.` : 'Libere nos ajustes do celular (Notificações) ou nas permissões do site no navegador e volte aqui.'}</span></div>`
     : est === 'sem' ? `<div class="nt-aviso"><b>Este navegador não recebe notificações.</b><span>Abra o app no Chrome (Android) ou pela tela inicial (iPhone).</span></div>`
@@ -1291,12 +1293,16 @@ function abrirNotif() {
   $('ntOk').onclick = async () => {
     const bt = $('ntOk'), msg = $('ntM'); LS.set('pushPr', ler()); bt.disabled = true; bt.textContent = on ? 'Salvando…' : 'Ativando…'; msg.textContent = '';
     try {
-      if (Notification.permission !== 'granted') { const pm = await Notification.requestPermission(); if (pm !== 'granted') throw new Error('permissao'); }
+      if (est === 'ios' || iconeVelho) throw new Error('iosIcone');
+      if (Notification.permission !== 'granted') { const ant = Notification.permission, t0 = Date.now(), pm = await Notification.requestPermission();
+        /* no iPhone, recusa instantânea sem ter perguntado = a página não é o app da tela inicial (ícone antigo ou atalho do Safari) */
+        if (pm !== 'granted') throw new Error(ehIOS() && ant === 'default' && Date.now() - t0 < 600 ? 'iosIcone' : 'permissao'); }
       const tk = await pushToken(); if (!tk) throw new Error('token');
       await pushEnviarPrefs(tk, !on); fechar(); cardsMG(); aviso(on ? 'Notificações salvas' : 'Notificações ativadas. Chega um aviso de teste agora.', 3500);
     } catch (e) {
       bt.disabled = false; bt.textContent = on ? 'Salvar' : 'Ativar notificações';
-      msg.textContent = e.message === 'permissao' ? 'Você não permitiu as notificações. Para ativar depois, libere nos ajustes do celular.' : !navigator.onLine ? 'Sem internet agora. Tente de novo em instantes.' : 'Não deu para ativar agora. Tente de novo em instantes.';
+      msg.textContent = e.message === 'iosIcone' ? 'O iPhone não deixou este ícone pedir permissão. Apague o ícone do app da tela inicial (se for o MG COACH, é o endereço antigo), abra o link do app no Safari, toque em Compartilhar, Adicionar à Tela de Início, e ative pelo ícone novo.'
+        : e.message === 'permissao' ? (ehIOS() ? `Você não permitiu as notificações. Para ativar, libere em Ajustes, Notificações, ${marcaTxt()}.` : 'Você não permitiu as notificações. Para ativar depois, libere nos ajustes do celular.') : !navigator.onLine ? 'Sem internet agora. Tente de novo em instantes.' : 'Não deu para ativar agora. Tente de novo em instantes.';
     }
   };
   if ($('ntOff')) $('ntOff').onclick = async () => { const P2 = LS.get('push', null) || {};
