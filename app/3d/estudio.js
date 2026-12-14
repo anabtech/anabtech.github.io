@@ -111,10 +111,10 @@ function criarQuadro(api, K, cv, tema) {
     if (claro) { const gr = g.createRadialGradient(W / 2, 700, 60, W / 2, 760, 1250); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.5, '#f1f3f2'); gr.addColorStop(1, '#dfe3e1'); g.fillStyle = gr; }
     else if (noite) { const gr = g.createRadialGradient(W / 2, 760, 40, W / 2, 800, 1150); gr.addColorStop(0, '#1d2023'); gr.addColorStop(.5, '#0d0e10'); gr.addColorStop(1, '#040405'); g.fillStyle = gr; }
     else { const gr = g.createRadialGradient(W / 2, 720, 60, W / 2, 760, 1200); gr.addColorStop(0, '#3a3e44'); gr.addColorStop(.55, '#1b1d21'); gr.addColorStop(1, '#0b0c0e'); g.fillStyle = gr; }
-    g.fillRect(0, 0, W, H);
+    if (window.__soCamada) g.clearRect(0, 0, W, H); else g.fillRect(0, 0, W, H); /* __soCamada: só as instruções, sem fundo nem 3D (o 3D vem do Blender) */
     /* grade técnica discreta */
-    if (!noite) { g.save(); g.strokeStyle = claro ? 'rgba(11,12,14,.045)' : 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let x = 60; x < W; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, PY); g.stroke(); } for (let y = 80; y < PY; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore(); }
-    g.drawImage(IMG, 0, 0, W, H);
+    if (!noite && !window.__soCamada) { g.save(); g.strokeStyle = claro ? 'rgba(11,12,14,.045)' : 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let x = 60; x < W; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, PY); g.stroke(); } for (let y = 80; y < PY; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore(); }
+    if (!window.__soCamada) g.drawImage(IMG, 0, 0, W, H);
     { const v = g.createLinearGradient(0, 0, 0, 300); v.addColorStop(0, claro ? 'rgba(244,246,245,.97)' : 'rgba(11,12,14,.95)'); v.addColorStop(.62, claro ? 'rgba(244,246,245,.8)' : 'rgba(11,12,14,.7)'); v.addColorStop(1, claro ? 'rgba(244,246,245,0)' : 'rgba(11,12,14,0)'); g.fillStyle = v; g.fillRect(0, 0, W, 300); }
     const tinta = claro ? COR.ink : '#fff', tinta2 = claro ? 'rgba(11,12,14,.6)' : 'rgba(255,255,255,.62)';
     /* ----- topo: marca + capítulos ----- */
