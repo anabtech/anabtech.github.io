@@ -1,14 +1,15 @@
 # monta app/3d/viewer-pro.js = base + equipamentos v2
 import subprocess, sys
 import os; B=os.path.dirname(os.path.abspath(__file__))+'/'
-s=open(B+'viewer-pro.base.js').read(); eq=open(B+'equip2.js').read()+'\n'+open(B+'colisao2.js').read()+'\n'+open(B+'pele.js').read()+'\n'+open(B+'novos.js').read()
+s=open(B+'viewer-pro.base.js').read(); eq=open(B+'equip2.js').read()+'\n'+open(B+'colisao2.js').read()+'\n'+open(B+'pele.js').read()+'\n'+open(B+'novos.js').read()+'\n'+open(B+'noite.js').read()
 def rep(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:70]); s=s.replace(a,b)
 rep(';window.__EX=CE;', ';\n{'+eq+'\nwindow.__apura2=apura2;}\n;window.__EX=CE;')
 s=s.replace('var WL=', 'window.__GR=window.__GR||{gr0:.075,gd0:.022,gk:1,c1:1.15,c2:1.3,c3:1.3,th:.5};var WL=',1); assert 'window.__GR=window.__GR' in s
 rep("const arcs=(n.arcs||[]).map(()=>new o0(sc));", "const arcs=(n.arcs||[]).map(()=>new o0(sc));const ct2=window.__contato2(c,n,tl,sc);const cl2=window.__colisao2?window.__colisao2(c,n,tl,sc):null;const ap2=window.__apura2(sc,c,gl);window.__ap2=ap2;")
-rep("follow&&(cam.updateMatrixWorld(),follow(cam,T));", "follow&&(cam.updateMatrixWorld(),follow(cam,T));ap2&&ap2.antes(T);")
+rep("follow&&(cam.updateMatrixWorld(),follow(cam,T));", "follow&&(cam.updateMatrixWorld(),follow(cam,T));ap2&&ap2.antes(T);window.__lookAntes&&window.__lookAntes(api,T);")
+rep("return api};", "window.__lookIni&&window.__lookIni(api,hn);return api};")
 rep("o.isLight&&o.shadow&&o.shadow.map&&(o.shadow.map.dispose(),o.shadow.map=null)});", "o.isLight&&o.shadow&&o.shadow.map&&(o.shadow.map.dispose(),o.shadow.map=null)});ap2&&ap2.dispose();")
 # corpo novo (molde humano) e posição de repouso própria para as fibras
 rep('"models/Atleta.glb"', '(new URLSearchParams(location.search).get("corpo")==="0"?"models/Atleta.glb":"models/Atleta2.glb")')

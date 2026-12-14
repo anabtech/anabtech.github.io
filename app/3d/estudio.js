@@ -1,7 +1,7 @@
 /* AnabTech · estúdio de vídeos de execução
    Desenha cada quadro (3D + instruções) num canvas 1080×1920. O 3D vem de viewer-pro.js (window.__studio).
    Estrutura do vídeo: abertura → posicionamento passo a passo → execução por fases → erros → pontos-chave. */
-const W = 1080, H = 1920, PY = 1318, OFF = 205, DK = 1.2, FPS = 30;
+const W = 1080, H = 1920, PY = 1318, OFF = 205, DK = 1.2, FPS = window.__FPS || 30, MB = window.__MB || 1;
 const COR = { ink: '#0b0c0e', lime: '#c8ff3d', limeInk: '#4f6b00', paper: '#f2f3ef', w: '#fff', d1: 'rgba(255,255,255,.72)', d2: 'rgba(255,255,255,.46)', linha: 'rgba(255,255,255,.14)', erro: '#ff6b57' };
 const SG = '"Space Grotesk", sans-serif', IN = 'Inter, sans-serif';
 const UM = { cabeca: 1, olhos: 1, escapulas: 1 };
@@ -93,21 +93,28 @@ function camDe(api, K, seg, tt) {
 function trilhaDe(api, K) { if (!K.trilha) return null; const sg = api.tl.segs.find(s => s.s1 !== undefined && s.s1 !== s.s0); if (!sg) return null; const P = []; for (let i = 0; i <= 28; i++) { const M = sg.t0 + sg.d * i / 28; api.n.pose(api.c, api.tl.at(M), M); api.sc.updateMatrixWorld(true); const A = ancora(api, K.trilha); if (A) P.push(A.m.clone()); } return P; }
 function criarQuadro(api, K, cv, tema) {
   const g = cv.getContext('2d'), R = roteiro(api, K), n = api.n, nome = K.nome || n.title;
-  const claro = tema !== 'escuro';
+  const noite = tema === 'noite', claro = tema !== 'escuro' && !noite;
+  let acc = null; /* acumulador do desfoque de movimento */
   const TRILHA = trilhaDe(api, K); api._cs = (K.setup || []).map((p, i) => camPasso(api, K, i));
   const TR = .95; /* transição de câmera entre trechos, em segundos */
   function desenhar(t) {
     t = clamp(t, 0, R.dur - 1e-4); const si = R.S.findIndex(s => t < s.t1), seg = R.S[si], tt = t - seg.t0, ant = R.S[si - 1];
     let cam = camDe(api, K, seg, tt); if (ant && tt < TR) cam = camMix(camDe(api, K, ant, ant.d), cam, eio(tt / TR));
     const M = seg.tipo === 'exec' ? seg.m0 + tt : 0.02, arcOp = seg.tipo === 'exec' ? clamp(tt / .5) * clamp((seg.d - tt) / .4) : 0;
-    const F = api.frame(M, cam, OFF, arcOp);
+    /* desfoque de movimento: vários instantes dentro do mesmo quadro (meio quadro de obturador), na média; o último é o próprio M */
+    let F, IMG = api.gl.domElement;
+    if (MB > 1 && seg.tipo === 'exec') { if (!acc) { acc = document.createElement('canvas'); acc.width = W; acc.height = H; } const ag = acc.getContext('2d'); ag.clearRect(0, 0, W, H);
+      for (let k = MB - 1; k >= 0; k--) { const Fk = api.frame(M - k * (.5 / FPS) / (MB - 1), cam, OFF, arcOp); ag.globalAlpha = 1 / (MB - k); ag.drawImage(api.gl.domElement, 0, 0, W, H); if (!k) F = Fk; }
+      ag.globalAlpha = 1; IMG = acc; }
+    else F = api.frame(M, cam, OFF, arcOp);
     /* fundo */
     if (claro) { const gr = g.createRadialGradient(W / 2, 700, 60, W / 2, 760, 1250); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.5, '#f1f3f2'); gr.addColorStop(1, '#dfe3e1'); g.fillStyle = gr; }
+    else if (noite) { const gr = g.createRadialGradient(W / 2, 760, 40, W / 2, 800, 1150); gr.addColorStop(0, '#1d2023'); gr.addColorStop(.5, '#0d0e10'); gr.addColorStop(1, '#040405'); g.fillStyle = gr; }
     else { const gr = g.createRadialGradient(W / 2, 720, 60, W / 2, 760, 1200); gr.addColorStop(0, '#3a3e44'); gr.addColorStop(.55, '#1b1d21'); gr.addColorStop(1, '#0b0c0e'); g.fillStyle = gr; }
     g.fillRect(0, 0, W, H);
     /* grade técnica discreta */
-    g.save(); g.strokeStyle = claro ? 'rgba(11,12,14,.045)' : 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let x = 60; x < W; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, PY); g.stroke(); } for (let y = 80; y < PY; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore();
-    g.drawImage(api.gl.domElement, 0, 0, W, H);
+    if (!noite) { g.save(); g.strokeStyle = claro ? 'rgba(11,12,14,.045)' : 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let x = 60; x < W; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, PY); g.stroke(); } for (let y = 80; y < PY; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.restore(); }
+    g.drawImage(IMG, 0, 0, W, H);
     { const v = g.createLinearGradient(0, 0, 0, 300); v.addColorStop(0, claro ? 'rgba(244,246,245,.97)' : 'rgba(11,12,14,.95)'); v.addColorStop(.62, claro ? 'rgba(244,246,245,.8)' : 'rgba(11,12,14,.7)'); v.addColorStop(1, claro ? 'rgba(244,246,245,0)' : 'rgba(11,12,14,0)'); g.fillStyle = v; g.fillRect(0, 0, W, 300); }
     const tinta = claro ? COR.ink : '#fff', tinta2 = claro ? 'rgba(11,12,14,.6)' : 'rgba(255,255,255,.62)';
     /* ----- topo: marca + capítulos ----- */
@@ -132,7 +139,7 @@ function criarQuadro(api, K, cv, tema) {
     if (seg.tipo === 'exec') {
       let TLB = null;
       if (TRILHA && TRILHA.length > 2) { const a = clamp(tt / .8) * clamp((seg.d - tt) / .4), Pp = TRILHA.map(w => api.proj(w)); g.save(); g.globalAlpha = a; g.lineCap = 'round'; g.lineJoin = 'round';
-        g.strokeStyle = 'rgba(11,12,14,.85)'; g.lineWidth = 9; g.beginPath(); Pp.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.strokeStyle = COR.lime; g.lineWidth = 5; g.stroke();
+        g.strokeStyle = 'rgba(11,12,14,.85)'; g.lineWidth = 9; g.beginPath(); Pp.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.strokeStyle = COR.lime; g.lineWidth = 5; if (noite) { g.shadowColor = 'rgba(200,255,61,.9)'; g.shadowBlur = 26; g.stroke(); g.shadowBlur = 10; } g.stroke(); g.shadowColor = 'transparent'; g.shadowBlur = 0;
         const At = ancora(api, K.trilha); if (At) { const [x, y] = api.proj(At.m); g.fillStyle = COR.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.fillStyle = COR.lime; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
         if (K.trilhaNome) { const [x0, y0] = Pp[0]; g.font = `700 25px ${IN}`; const tw = g.measureText(K.trilhaNome).width + 34; g.fillStyle = COR.ink; const alto = y0 - 74 < 236, lx = clamp(alto ? x0 + 30 : x0 - tw / 2, 40, W - tw - 110), ly = alto ? Math.max(236, y0 - 23) : y0 - 74; /* não invade o cabeçalho */ TLB = { x: lx + tw / 2, y: ly + 23, bw: tw, bh: 46 }; rr(g, lx, ly, tw, 46, 23); g.fill(); g.fillStyle = COR.lime; g.fillText(K.trilhaNome, lx + 17, ly + 31); }
         g.restore(); }

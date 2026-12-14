@@ -25,6 +25,7 @@ body.lote #cv{height:46vh;margin-top:10px}body.lote #st{display:none}body.lote #
 <button id="ir" type="button">Escolher a pasta e começar</button>
 <div id="barra"><i></i></div><p id="prog">Aguardando.</p><pre id="log"></pre></div>
 <canvas id="cv" width="1080" height="1920"></canvas><div id="st">Carregando…</div>
+<script>{ const q = new URLSearchParams(location.search); window.__FPS = +(q.get('fps') || 30); window.__MB = +(q.get('mb') || 1); }</script>
 <script src="mp4-muxer.js"></script>
 <script src="conteudo.js?v=9"></script>
 <script src="estudio.js?v=9"></script>
@@ -36,7 +37,7 @@ const LOTE = q.get('lote') === '1';
 const ceder = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); /* não sofre o freio que o setTimeout leva em aba de fundo */
 async function gravar(slug, pasta, log) {
   const K = window.CONTEUDO[slug], api = await window.__studio(slug, { ss: +(q.get('ss') || 2), shadow: +(q.get('sombra') || 4096) });
-  const Q = window.Estudio.criarQuadro(api, K, cv, q.get('tema') || 'claro'), N = Q.R.frames, fps = 30, br = +(q.get('br') || 12000) * 1000;
+  const Q = window.Estudio.criarQuadro(api, K, cv, q.get('tema') || 'claro'), N = Q.R.frames, fps = window.__FPS, br = +(q.get('br') || 12000) * 1000;
   let cfg = null; for (const codec of ['avc1.640032', 'avc1.64002A', 'avc1.4D0032', 'avc1.42E032']) { const c = { codec, width: 1080, height: 1920, bitrate: br, framerate: fps, latencyMode: 'quality', avc: { format: 'avc' } }; try { const r = await VideoEncoder.isConfigSupported(c); if (r.supported) { cfg = c; break; } } catch (e) {} }
   if (!cfg) throw new Error('Este navegador não codifica H.264. Use o Chrome ou o Edge.');
   const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920, frameRate: fps }, fastStart: 'in-memory' });
