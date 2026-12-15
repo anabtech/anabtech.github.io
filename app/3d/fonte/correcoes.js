@@ -154,15 +154,21 @@ __maosEm('aducao-polia', n => { n.rigs[0].root.position.x += .22; n.rigs[0].root
     const setup0 = ex.setup, pose0 = ex.pose;
     ex.setup = async function (n) { await setup0.call(this, n);
       const g = new Ae(), c = Xg(.058, .11, A0.pad()), a1 = Xg(.0595, .012, A0.acc()), a2 = Xg(.0595, .012, A0.acc()); a1.position.y = .04; a2.position.y = -.04; g.add(c, a1, a2);
-      n.scene.add(yv(g)); n.caneleira = g; };
+      n.scene.add(yv(g)); n.caneleira = g;
+      /* colchonete sob o corpo */
+      const col = fn(2.1, .014, .8, A0.pad()); col.position.set(.32, .007, .1); n.scene.add(ir(col)); };
     ex.pose = function (n, e) {
       pose0.call(this, n, e); const t = n.rigs[0], spec = t.lastSpec; if (!spec) return;
       const s = spec.pelvis.pos, F = Object.assign({}, spec.feet), L = F.Left;
       F.Left = Object.assign({}, L, { ankle: s.clone().add(p(-.6, -.07, .3)), pole: p(0, 0, 1), fwd: p(0, 0, 1) });
       const H = Object.assign({}, typeof spec.hands === 'function' ? spec.hands(t) : spec.hands);
-      if (H.Right) H.Right = Object.assign({}, H.Right, { curl: .08, gripReach: .075, palm: p(0, -1, 0), fingers: p(.15, 0, 1) });
-      if (H.Left) H.Left = Object.assign({}, H.Left, { curl: .15 });
-      t.pose(Object.assign({}, spec, { feet: F, hands: () => H }));
+      /* braços como na execução real (deitado de lado no colchonete): o de baixo estendido acima da cabeça, no chão, e a cabeça
+         deitada sobre ele; o de cima com a mão sobre o quadril de cima */
+      const C = window.__ABD || { b: [.5, .0, .03], bf: [1, 0, .1], bp: [0, -.3, 1], be: [0, -1, -.2], nr: -.3, t: [.44, .43, .05], tf: [-1, .1, .35], tp: [0, -1, -.15], te: [.4, .8, -.9] };
+      const LA = t.P('LeftArm');
+      H.Left = { grip: t.P('LeftArm').add(p(...C.b)), fingers: p(...C.bf).normalize(), palm: p(...C.bp).normalize(), pole: p(...C.be).normalize(), gripReach: .07, curl: .2 };
+      H.Right = { grip: p(...C.t), fingers: p(...C.tf).normalize(), palm: p(...C.tp).normalize(), pole: p(...C.te).normalize(), gripReach: .07, curl: .15 };
+      t.pose(Object.assign({}, spec, { feet: F, hands: () => H, neckRoll: C.nr }));
       /* caneleira: acima do tornozelo, alinhada com a canela */
       const lg = t.legs.Right, an = t.toWorld(lg.ank.clone()), kn = t.toWorld(lg.kn.clone()), d = kn.clone().sub(an).normalize();
       n.caneleira.position.copy(an).addScaledVector(d, .075); n.caneleira.quaternion.setFromUnitVectors(p(0, 1, 0), d);
@@ -196,7 +202,10 @@ __maosEm('aducao-polia', n => { n.rigs[0].root.position.x += .22; n.rigs[0].root
     m.parent.add(S); rig._tenis = S;
   };
   const _p = W.prototype.pose;
-  W.prototype.pose = function (e) { const r = _p.call(this, e); if (this._tenis === undefined) calca(this); if (this._tenis) this._tenis.visible = window.__corpoDe(this).visible; return r; };
+  W.prototype.pose = function (e) { const r = _p.call(this, e);
+    /* inclinação lateral do pescoço (ex.: cabeça deitada sobre o braço) */
+    if (e && e.neckRoll) { this.rotW(this.B.Neck, Di(this.boneVec('Spine2', p(0, 0, 1)), e.neckRoll)); this.root.updateMatrixWorld(true); }
+    if (this._tenis === undefined) calca(this); if (this._tenis) this._tenis.visible = window.__corpoDe(this).visible; return r; };
 }
 
 /* ---------- agachamento pendular: as mãos fecham nas pegadas ao lado das almofadas ----------
@@ -293,47 +302,86 @@ window.__CD = window.__CD || { ad0: 15, ex0: 12, ab1: 30, ex1: 34, ro0: -4, ro1:
   }
 }
 
-/* ---------- hack reverso: na máquina de hack comum, de frente para o encosto ----------
-   Antes o encosto seguia o peito e girava junto com o tronco, sem estar preso a nada (ficava "flutuando" fora dos trilhos).
-   Agora é a máquina de hack de sempre (trilhos a 42° da vertical), usada de frente: o peito apoia no encosto, os ombros
-   ficam sob as almofadas e o encosto só desliza nos trilhos. O tronco acompanha a inclinação dos trilhos (quadril bem
-   flexionado, mais torque no quadril) e, a cada quadro, a canela se ajusta para o peito continuar encostado no encosto. */
-window.__HR = window.__HR || { ang: 42, k: .16, th0: 12, th1: 76, fz: -.16, fy: .07 };
+/* ---------- hack reverso (agachamento hack invertido) na máquina ARTICULADA ----------
+   Como se faz: de frente para o aparelho, peito no apoio, ombros encaixados sob as almofadas, mãos nas pegadas; pés mais
+   para trás na plataforma; o quadril vai para trás e o tronco inclina junto (mais flexão de quadril, mais glúteo) até as
+   coxas ficarem paralelas ao chão.
+   Máquina: eixo baixo, à frente da plataforma; dois braços (alavanca) sobem do eixo até o conjunto de apoio (peito +
+   ombros), onde ficam as pegadas e os pinos de anilha. O conjunto gira em volta do eixo e, ao descer, vai para baixo e para trás (como
+   o trenó de um hack): a cada quadro o corpo é resolvido para os ombros ficarem exatamente sobre o arco da alavanca. */
+window.__HR = window.__HR || { sh0: 6, sh1: 28, a0: 22, a1: 44, fz: .1, piv: [0, -.45, -1.15] };
 {
   const ex = CE['hack-reverso'];
-  if (ex && !ex._hr) { ex._hr = 1; const setup0 = ex.setup;
+  if (ex && !ex._hr) { ex._hr = 1;
     ex.setup = async function (n) {
-      const antes = new Set(n.scene.children); await setup0.call(this, n); const C = window.__HR;
-      for (const o of n.scene.children) { if (antes.has(o) || o === n.sled || (n.rigs[0] && o === n.rigs[0].root)) continue;
-        let tem = false; o.traverse(m => { if (m.isMesh && m.geometry && m.geometry.parameters && m.geometry.parameters.depth === 1.9) tem = true; }); if (tem) o.visible = false; }
-      const a = v(C.ang), R = p(0, Math.cos(a), Math.sin(a)), g = new Ae(), fr = bn.frame(), li = bn.light();
-      const base = fn(.9, .05, 2, fr); base.position.set(0, .025, .4); g.add(base);
-      const pl = fn(.7, .05, .5, fr); pl.position.set(0, .072, C.fz); g.add(pl);
-      const h0 = p(0, .2, .25);
-      for (const x of [.42, -.42]) { const t = Fo(.03, 1, li); Kl(t, h0.clone().add(p(x, 0, 0)), h0.clone().add(p(x, 0, 0)).addScaledVector(R, 2)); g.add(t);
-        const pe = fn(.06, .06, .06, fr); pe.position.copy(h0).add(p(x, -.15, 0)); pe.scale.y = 3; g.add(pe); }
-      n.scene.add(ir(g)); n._hrR = R; n._hrZ = p(0, -Math.sin(a), Math.cos(a)); n._hrA = h0; n._hrD = null;
-      /* encosto só do peito: o original descia até a barriga e, no fundo, entrava nas coxas */
-      n.sled.traverse(o => { if (o.isMesh && o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.height || 0) - .55) < 1e-6) { o.scale.y = .45; o.position.y = -.12 + .55 * (1 - .45) / 2; } });
+      const rig = new W(n.scene, n.gltf); n.rigs.push(rig); V(n.scene, 1.6, 2.4, 0, -.3);
+      n.chest = gt(rig, 'Spine2', p(0, 1.3, .19)); n.ombro = gt(rig, 'Spine2', p(0, 1.47, 0));
+      const fr = A0.frame(), pad = A0.pad(), ac = A0.acc(), G = new Ae();
+      /* base e plataforma (levemente inclinada, calcanhar mais baixo) */
+      const base = fn(.9, .05, 1.9, fr); base.position.set(0, .025, -.35); G.add(base);
+      const pl = fn(.72, .05, .55, fr); pl.position.set(0, .075, .12); pl.rotation.x = -v(6); G.add(pl);
+      const pis = fn(.7, .012, .5, pad); pis.position.set(0, .104, .12); pis.rotation.x = -v(6); G.add(pis);
+      n._hrG = G; n.scene.add(ir(G));
+      /* conjunto móvel: braços + apoio de peito + almofadas de ombro + pegadas + pinos de anilha */
+      const M = new Ae(); n._hrM = M;
+      const peito = fn(.34, .3, .075, pad); peito.position.set(0, .03, .045); M.add(peito);
+      const costa = fn(.35, .31, .012, ac); costa.position.set(0, .03, .088); M.add(costa);
+      for (const u of [1, -1]) { const o = fn(.12, .07, .25, pad); o.position.set(u * .15, .2, -.075); M.add(o); }
+      const trav = fn(.78, .05, .05, fr); trav.position.set(0, .08, .14); M.add(trav);
+      const trav2 = fn(.78, .05, .05, fr); trav2.position.set(0, -.13, .19); M.add(trav2);
+      n._hrPeg = [];
+      for (const u of [1, -1]) { const c = fn(.05, .27, .05, fr); c.position.set(u * .37, -.03, .16); M.add(c);
+        const h = Xg(.016, .16, fr); h.rotation.x = Math.PI / 2; h.position.set(u * .26, -.12, .07); M.add(h);
+        const g = Xg(.019, .1, pad); g.rotation.x = Math.PI / 2; g.position.set(u * .26, -.12, .05); M.add(g); n._hrPeg.push(g);
+        const sp = fn(.11, .03, .05, fr); sp.position.set(u * .31, -.12, .12); M.add(sp);
+        const pino = Xg(.025, .2, fr); pino.rotation.z = Math.PI / 2; pino.position.set(u * .49, -.07, .14); M.add(pino);
+        const an = Xg(.2, .045, pad); an.rotation.z = Math.PI / 2; an.position.set(u * .47, -.07, .14); M.add(an);
+        const cu = Xg(.045, .05, ac); cu.rotation.z = Math.PI / 2; cu.position.set(u * .47, -.07, .14); M.add(cu); }
+      n.scene.add(ir(M));
+      n._hrBr = [1, -1].map(u => { const b = Fo(.03, 1, fr); n.scene.add(ir(b)); return b; });
+      n._hrTo = null; n._hrL = null;
     };
     ex.pose = function (n, e) {
-      const C = window.__HR, t = n.rigs[0], i = e.s, a = v(C.ang), R = n._hrR, Z = n._hrZ;
-      const feet = { Left: { ankle: p(.16, t.ankleY + C.fy, C.fz), fwd: p(.25, 0, 1), pitch: 0, pole: p(.3, .3, 1) }, Right: { ankle: p(-.16, t.ankleY + C.fy, C.fz), fwd: p(-.25, 0, 1), pitch: 0, pole: p(-.3, .3, 1) } };
-      const spec = pel => ({ pelvis: { pos: pel, pitch: a * .85 }, spine: [a * .05, a * .05, a * .05], neck: -a * .6, head: 0, feet, shoulders: { Left: { elev: .1 }, Right: { elev: .1 } },
-        hands: r => { const l = r.trunkUp(), c = p(1, 0, 0).cross(l).normalize(), d = n.chest(), h = {};
-          for (const [u, f] of uo) h[u] = { grip: d.clone().add(l.clone().multiplyScalar(.24)).add(c.clone().multiplyScalar(.06)).add(p(f * .27, 0, 0)), fingers: l.clone().multiplyScalar(-.2).add(p(-f, 0, 0)).normalize(), palm: c.clone().negate(), pole: l.clone().negate().add(p(f * .4, 0, 0)), gripReach: .05, curl: .8 };
-          return h; } });
-      if (!n._hrD) { const P0 = p(0, 1, 0); t.pose(spec(P0)); n._hrD = t.toWorld(n.chest()).sub(t.toWorld(P0.clone())); }
-      /* o peito fica no plano do encosto: a k metros à frente do eixo dos trilhos */
-      const th = v(z(C.th0, C.th1, pe(i))), off = (e2) => { const pel = ge(t, e2, e2 + th, C.fz).add(p(0, C.fy, 0)); return t.toWorld(pel).add(n._hrD).sub(n._hrA).dot(Z) + C.k; };
-      const sh = un(off, -.3, 1.0), pel = ge(t, sh, sh + th, C.fz).add(p(0, C.fy, 0));
-      t.pose(spec(pel));
-      const s = t.toWorld(n.chest()); n.sled.position.copy(s); n.sled.quaternion.setFromUnitVectors(p(0, 1, 0), R);
-      t.update({ glute: .38 + .6 * Math.pow(i, 1.2), quad: .36 + .5 * i, ham: .34 + .2 * i, add: .32 + .35 * i, erect: .36, calf: .32, trapS: .36 });
+      const C = window.__HR, t = n.rigs[0], d = pe(e.s), sh = v(z(C.sh0, C.sh1, d)), al = v(z(C.a0, C.a1, d)), zf = C.fz;
+      const ay = .11 + t.ankleY - (zf - .12) * Math.tan(v(6));
+      const feet = { Left: { ankle: p(-.16, ay, zf), fwd: p(-.2, 0, -1), pitch: v(6), pole: p(-.3, .3, -1) }, Right: { ankle: p(.16, ay, zf), fwd: p(.2, 0, -1), pitch: v(6), pole: p(.3, .3, -1) } };
+      const pelDe = th => p(0, ay + t.Lsh * Math.cos(sh) + t.Lth * Math.cos(th), zf - t.Lsh * Math.sin(sh) + t.Lth * Math.sin(th));
+      const peg = (r) => { const H = {}; for (const [h, u] of [['Left', -1], ['Right', 1]]) { const g = n._hrPeg[u > 0 ? 0 : 1]; const w = g.getWorldPosition(p(0, 0, 0));
+          H[h] = { grip: r.toLocal(w), fingers: p(-u * .15, -1, .15).normalize(), palm: p(-u, 0, -.2).normalize(), pole: p(u * .35, -1, .35).normalize(), gripReach: .055, curl: 1 }; } return H; };
+      const spec = (pel, hands) => ({ pelvis: { pos: pel, yaw: Math.PI, pitch: al * .85 }, spine: [al * .05, al * .05, al * .05], neck: -al * .5, head: -al * .1, feet,
+        shoulders: { Left: { elev: .08 }, Right: { elev: .08 } }, hands });
+      /* deslocamento ombro/peito em relação ao quadril para esta inclinação do tronco */
+      const P0 = p(0, 1, 0); t.pose(spec(P0)); const dS = t.toWorld(n.ombro()).sub(t.toWorld(P0.clone())), dC = t.toWorld(n.chest()).sub(t.toWorld(P0.clone()));
+      const pv = p(...C.piv);
+      if (n._hrL == null) { /* comprimento da alavanca: definido na posição de pé (coxa quase vertical) */
+        const S0 = t.toWorld(pelDe(v(-4))).add(dS); n._hrPv = S0.clone().add(pv); n._hrL = S0.distanceTo(n._hrPv); }
+      const PV = n._hrPv, L = n._hrL;
+      const f = th => t.toWorld(pelDe(th)).add(dS).distanceTo(PV) - L;
+      /* o quadril vai para trás (coxa inclina) até os ombros voltarem ao arco da alavanca */
+      /* primeira raiz de f subindo a coxa (grade + bisseção); sem raiz, o ponto mais próximo do arco */
+      let th = null, best = [1e9, 0]; for (let k = 0, x0 = -.6, f0 = f(x0); k < 80; k++) { const x1 = -.6 + (k + 1) * 2.2 / 80, f1 = f(x1); if (Math.abs(f1) < best[0]) best = [Math.abs(f1), x1];
+        if (th == null && f0 <= 0 && f1 > 0) { let lo = x0, hi = x1; for (let j = 0; j < 30; j++) { const m = (lo + hi) / 2; f(m) <= 0 ? lo = m : hi = m; } th = (lo + hi) / 2; } x0 = x1; f0 = f1; }
+      if (th == null) th = best[1]; const pel = pelDe(th); n._hrTh = th; n._hrF = [f(-.6), f(.8), f(1.6), f(th)];
+      /* conjunto móvel: no peito, com a inclinação do tronco */
+      const Cw = t.toWorld(pel.clone()).add(dC), up = p(0, Math.cos(al), -Math.sin(al));
+      const M = n._hrM; M.position.copy(Cw); M.quaternion.setFromUnitVectors(p(0, 1, 0), up).premultiply(new (M.quaternion.constructor)().setFromAxisAngle(p(0, 1, 0), Math.PI));
+      M.quaternion.setFromEuler(new (M.rotation.constructor)(al, Math.PI, 0, 'YXZ')); M.updateMatrixWorld(true);
+      /* braços da alavanca: do eixo até as pontas da travessa */
+      [1, -1].forEach((u, k) => Kl(n._hrBr[k], PV.clone().add(p(u * .39, 0, 0)), M.localToWorld(p(u * .39, .08, .14))));
+      if (!n._hrTo) { /* suporte do eixo, baixo e à frente */
+        const fr = A0.frame(), T = new Ae();
+        for (const u of [1, -1]) { const c = fn(.07, PV.y + .06, .14, fr); c.position.set(u * .46, (PV.y + .06) / 2, PV.z); T.add(c);
+          const c2 = Fo(.03, 1, fr); Kl(c2, p(u * .46, 0, PV.z - .4), PV.clone().add(p(u * .46, 0, 0))); T.add(c2);
+          const c3 = Fo(.03, 1, fr); Kl(c3, p(u * .46, 0, PV.z + .4), PV.clone().add(p(u * .46, 0, 0))); T.add(c3); }
+        const ei = Xg(.045, 1.0, fr); ei.rotation.z = Math.PI / 2; ei.position.copy(PV); T.add(ei);
+        const tr = fn(.95, .05, .05, fr); tr.position.set(0, .025, PV.z); T.add(tr);
+        n.scene.add(ir(T)); n._hrTo = T; }
+      t.pose(spec(pel, peg));
+      t.update({ glute: .38 + .6 * Math.pow(e.s, 1.2), quad: .36 + .48 * e.s, ham: .34 + .22 * e.s, add: .32 + .35 * e.s, erect: .36, calf: .32, trapS: .36, forearm: .36 });
     };
+    ex.camera = [[0, { az: 55, el: 12, dist: 5.2, ty: .9, tz: -.35 }], [3.2, { az: 75, el: 10, dist: 4.8, ty: .85, tz: -.35 }], [12, { az: 95, el: 10, dist: 4.8, ty: .85, tz: -.35 }], [18.5, { az: 55, el: 12, dist: 5.2, ty: .9, tz: -.35 }]];
   }
 }
-
 
 /* ---------- remada cavalinho: anilhas menores (as de 20 kg entravam no peito no fim da puxada) ---------- */
 {
@@ -409,3 +457,26 @@ __maosEm('elevacao-lateral-deitado', null, (n, rig) => { const s = rig.lastSpec,
 window.__BG = window.__BG || .06;
 __maosEm('bulgaro-gluteos', null, (n, rig) => { const s = rig.lastSpec, H0 = typeof s.hands === 'function' ? s.hands(rig) : s.hands; if (!H0) return null; const H = {};
   for (const [h, u] of [['Left', 1], ['Right', -1]]) if (H0[h]) H[h] = Object.assign({}, H0[h], { grip: H0[h].grip.clone().add(p(u * window.__BG, 0, 0)) }); return H; });
+
+/* ---------- hack vertical (novo): máquina de hack com trilhos quase verticais, costas no encosto, pés mais à frente ----------
+   Mesma máquina do hack squat, com os trilhos a 16° da vertical em vez de 42°. Com o tronco quase em pé e os pés à frente na
+   plataforma, o quadril flexiona mais e o joelho avança menos: mais torque no quadril (glúteo) do que no hack comum. */
+{
+  const src = uv.toString().replace('t=v(e?25:42)', 't=v(e?25:16)').replace('c=p(0,s.ankleY+.07,.14)', 'c=p(0,s.ankleY+.07,.17)')
+    .replace('c.position.set(0,.072,.12)', 'c.position.set(0,.072,.16)').replace('l=v(z(10,e?118:108,r))', 'l=v(z(10,e?118:104,r))').replace('h=p(0,.2,-.25)', 'h=p(0,.2,.05)').replace('d=p(0,0,-.18)', 'd=p(0,0,.12)').replace('d.position.set(0,.025,-.4)', 'd.position.set(0,.025,-.15)');
+  const uvV = eval('(' + src + ')'), ex = uvV('vertical');
+  ex.title = 'Hack vertical';
+  ex.primary = 'Glúteo máximo e quadríceps'; ex.secondary = 'adutores e isquiotibiais';
+  ex.phases = [
+    { n: 'Posição inicial', t: 'Costas e quadril <b>colados ao encosto</b>, ombros sob os apoios. Pés <b>mais à frente</b> na plataforma, na largura dos ombros.' },
+    { n: 'Descida', t: 'Destrave e desça controlando: com os pés à frente, o <b>quadril flexiona mais</b> e o joelho avança menos.' },
+    { n: 'Fundo', t: 'Desça até as coxas passarem da <b>paralela</b>, sem tirar a lombar do encosto: o glúteo trabalha bem alongado.' },
+    { n: 'Subida', t: 'Empurre a plataforma com o <b>calcanhar e o pé inteiro</b> e suba sem travar os joelhos. Expire.' }];
+  ex.labels = (n, e) => { const t = Q(e, 2); return t ? { op: t, items: [['gluteoMax2', 'Glúteo máximo', 'ênfase com os pés à frente', -80], ['vastoLateral', 'Quadríceps', 'também trabalha', 100]] } : null; };
+  CE['hack-vertical'] = ex;
+  __maosEm('hack-vertical', n => __alcaHack(n, n.sled, .3, .64, .15), (n, rig) => {
+    const sh = n.sled.worldToLocal(rig.B.LeftArm.getWorldPosition(p(0, 0, 0)));
+    n._alcas.forEach((g, k) => { const u = k ? -1 : 1; g.position.set(u * (Math.abs(sh.x) + .1), sh.y - .2, sh.z + .14); g.userData.haste.position.copy(g.position).add(p(0, 0, -.025)); g.parent.updateMatrixWorld(true); });
+    const H = {}; for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => p(-u * .25, -1, 0), p: u => p(-u, -.2, 0), e: u => p(u * .12, -1, -.25) });
+    return H; });
+}
