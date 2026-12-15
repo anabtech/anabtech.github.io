@@ -5084,6 +5084,12 @@ window.__PELE_MOT = `float pnz(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f
     obj.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; const P = o.geometry.attributes.position;
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (Math.abs(v.x - c.x) < lx) r = Math.max(r, Math.hypot(v.y - c.y, v.z - c.z)); } });
     return r; };
+  /* perfil da carga: raio em volta do eixo (x do mundo) em faixas de 1 cm ao longo do eixo */
+  const perfilCarga = obj => { const V3 = THREE_V(), v = new V3(), c = new V3(), B = new Map(); obj.updateMatrixWorld(true); obj.getWorldPosition(c);
+    obj.traverse(o => { if (!o.isMesh || !o.visible || !o.geometry || !o.geometry.attributes.position) return; const P = o.geometry.attributes.position;
+      let k0 = 1e9, k1 = -1e9, rm = 0; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const k = Math.round((v.x - c.x) * 100), r = Math.hypot(v.y - c.y, v.z - c.z); k0 = Math.min(k0, k); k1 = Math.max(k1, k); rm = Math.max(rm, r); }
+      if (k1 - k0 < 400) for (let k = k0; k <= k1; k++) if (!(B.get(k) >= rm)) B.set(k, rm); });   /* cada peça ocupa toda a sua faixa (anilha, pegador) */
+    return dx => { const k = Math.round(dx * 100); return Math.max(B.get(k) || 0, B.get(k - 1) || 0, B.get(k + 1) || 0); }; };
   /* ---------- elevação pélvica: a carga fica apoiada sobre o quadril, encostando na pele ----------
      O ponto de apoio original era fixo no osso do quadril do corpo antigo: no corpo novo a barra afundava na coxa embaixo
      e flutuava 8 cm acima no topo. Agora, a cada quadro, mede a superfície do quadril/coxa sob a carga e encosta nela. */
@@ -5094,25 +5100,39 @@ window.__PELE_MOT = `float pnz(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f
     ex.pose = function (n, e) {
       const rig = n.rigs[0]; n._dCarga.set(0, 0, 0); pose0.call(this, n, e);
       const body = corpoDe(rig); if (!body || !n.load) return;
-      if (n._rCarga == null) { n._rCarga = raioCarga(n.load, lx); n._cand = candidatos(rig, [/hips/i, /upleg|thigh/i, /^spine$|spine1?$/i], .17); }
+      if (n._rCarga == null) { n._rCarga = raioCarga(n.load, lx); n._perfil = perfilCarga(n.load); n._cand = candidatos(rig, [/hips/i, /upleg|thigh/i, /^spine$|spine1?$/i], .17); }
       rig.root.updateMatrixWorld(true); body.skeleton.update && body.skeleton.update();
-      const V3 = THREE_V(), hip = rig.B.Hips.getWorldPosition(new V3()), L = rig.toWorld(n.loadPos.clone()), kn = rig.toWorld(rig.legs.Left.kn.clone()).add(rig.toWorld(rig.legs.Right.kn.clone())).multiplyScalar(.5);
-      /* a carga fica na dobra entre coxa e abdômen: segue a bissetriz entre a coxa (quadril -> joelhos) e o tronco (quadril -> peito);
-         com o quadril estendido (coxa e tronco alinhados), segue a normal da coxa para cima */
-      const tt = kn.clone().sub(hip); tt.x = 0; tt.normalize(); const ch = rig.B.Spine2 || rig.B.Spine1 || rig.B.Spine, cw = ch.getWorldPosition(new V3()), uu = cw.sub(hip); uu.x = 0; uu.normalize();
-      let nn = tt.clone().add(uu); if (nn.length() > .35 && nn.y / nn.length() > .3) nn.normalize(); else { nn = p(0, tt.z, -tt.y); if (nn.y < 0) nn.negate(); }
-      const P0 = hip.clone(); P0.x = 0;
-      /* encosta: menor avanço t ao longo de nn em que a carga (raio r) não entra em nenhum ponto da pele */
-      const r = Math.max(n._rCarga, .04) + .004; let s = -1; const v = new V3(), w = new V3();
-      for (const i of n._cand) { body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld); if (Math.abs(v.x - L.x) > .16) continue; w.copy(v).sub(P0); w.x = 0;
-        const d = w.dot(nn), q = w.lengthSq() - d * d; if (q < r * r && d > -r) { const t = d + Math.sqrt(r * r - q); if (t > s) s = t; } }
-      const hipW = P0;
-      if (s < 0) return;
-      const alvo = hipW.clone().addScaledVector(nn, s); alvo.x = L.x;
+      const V3 = THREE_V(), hip = rig.B.Hips.getWorldPosition(new V3()), L = rig.toWorld(n.loadPos.clone());
+      /* a carga desce (gravidade) até encostar na pele: para cada posição z perto do quadril, a menor altura em que o círculo da carga
+         (raio da carga na mesma posição lateral: pegador fino no meio, anilhas nas pontas) não entra em nenhum ponto; fica no vale entre
+         coxa e abdômen, com leve preferência pelo ponto logo acima do quadril */
+      const v = new V3(), pts = [];
+      for (const i of n._cand) { body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld); const rr = n._perfil(v.x - L.x); if (!rr) continue; pts.push(v.y, v.z, Math.max(rr, .016) + .004); }
+      if (!pts.length) return;
+      let best = null; const JZ = n._janelaZ ?? .07;
+      for (let dz = -JZ; dz <= JZ + 1e-9; dz += .005) { const z = hip.z + dz; let y = -9;
+        for (let k = 0; k < pts.length; k += 3) { const ez = pts[k + 1] - z, r = pts[k + 2]; if (Math.abs(ez) < r) { const yy = pts[k] + Math.sqrt(r * r - ez * ez); if (yy > y) y = yy; } }
+        const custo = y + .25 * Math.abs(dz); if (!best || custo < best[0]) best = [custo, y, z]; }
+      if (!best || best[1] < -1) return;
+      const alvo = p(L.x, best[1], best[2]);
       const d = rig.toLocal(alvo).sub(rig.toLocal(L)); if (d.length() < .002) return;
       n._dCarga.copy(d); pose0.call(this, n, e);
     };
   };
+  /* elevação pélvica com halter, versão "Errado": a parte alta das costas continua no banco.
+     O arco da lombar girava o tronco inteiro em volta do quadril: os ombros caíam para fora do banco e a cabeça entrava no assento.
+     Agora o arco é feito com a parte alta das costas parada na borda do banco (o quadril é que sobe), e a cabeça vai para trás sem cair. */
+  { const ex = CE['hip-thrust-halter'];
+    if (ex && !ex._arco) { ex._arco = 1;
+      ex.pose = function (n, e) { const t = e.seg ? e.seg.v || 0 : 0, i = n.rigs[0], s = e.s;
+        const o = p(0, .5, bv + .06), a = v(z(46, -4, s)) + t * v(4), pel = o.clone().add(p(0, -.47 * Math.sin(a), .47 * Math.cos(a))), r = o.z + .47 + .46, l = a - Math.PI / 2, c = t * v(15) * N(.5, 1, s);
+        const spec = (pos, cc, tv) => ({ pelvis: { pos, pitch: l - cc * .5 }, spine: [-cc * .5, -cc * .35, -cc * .15 + v(4)], neck: z(.55, .75, s) * (1 - tv) - tv * .12, head: (1 - tv) * .15 - tv * .25,
+          feet: { Left: { ankle: p(.15, i.ankleY, r), fwd: p(.15, 0, 1), pole: p(.05, 1, .2) }, Right: { ankle: p(-.15, i.ankleY, r), fwd: p(-.15, 0, 1), pole: p(-.05, 1, .2) } },
+          hands: d => { const h = n.loadAnchor(); n.loadPos = h; const u = {}, f = n.kind === 'bar' ? .33 : .1; for (const [m, b] of [['Left', 1], ['Right', -1]]) u[m] = { grip: h.clone().add(p(b * f, 0, 0)), fingers: p(0, .2, 1), palm: p(0, -1, .1), pole: p(b * .8, -.3, -.5), gripReach: .06 }; return u; } });
+        if (c > .001) { const ref = () => i.toLocal((i.B.Neck || i.B.Spine2).getWorldPosition(p(0, 0, 0)));
+          i.pose(spec(pel, 0, 0)); const N0 = ref(); i.pose(spec(pel, c, t)); pel.add(N0.sub(ref())); }
+        i.pose(spec(pel, c, t)); tt(n.load, i, n.loadPos, p(1, 0, 0)); n.arch = c; i.update(jl(s, e.ph, t)); };
+    } }
   apoiaNoQuadril('hip-thrust-barra', .15);
   apoiaNoQuadril('hip-thrust-smith', .15);
   apoiaNoQuadril('hip-thrust-halter', .2);
@@ -5176,10 +5196,10 @@ const __segura = (rig, g, u, dirs) => { const w = g.getWorldPosition(p(0, 0, 0))
 __maosEm('hack-squat', n => __alcaHack(n, n.sled, .3, .64, .15), (n, rig) => {
   /* as alças ficam presas ao trenó, ao lado do ombro: 20 cm abaixo da articulação, 12 cm à frente do encosto, fora do braço */
   const sh = n.sled.worldToLocal(rig.B.LeftArm.getWorldPosition(p(0, 0, 0)));
-  n._alcas.forEach((g, k) => { const u = k ? -1 : 1; g.position.set(u * (Math.abs(sh.x) + .13), sh.y - .2, sh.z + .14); g.userData.haste.position.copy(g.position).add(p(0, 0, -.025)); g.parent.updateMatrixWorld(true); });
+  n._alcas.forEach((g, k) => { const u = k ? -1 : 1; g.position.set(u * (Math.abs(sh.x) + .1), sh.y - .2, sh.z + .14); g.userData.haste.position.copy(g.position).add(p(0, 0, -.025)); g.parent.updateMatrixWorld(true); });
   /* a haste acompanha a manopla */
   const H = {};
-  for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => p(-u * .25, -1, 0), p: u => p(-u, -.2, 0), e: u => p(u, -1, -.4) });
+  for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => p(-u * .25, -1, 0), p: u => p(-u, -.2, 0), e: u => p(u * .12, -1, -.25) });
   return H; });
 /* adução na polia: a mão de apoio segura de verdade a barra horizontal da torre (antes ficava 22 cm longe dela, no ar)
    e a outra mão descansa na lateral do quadril, com os dedos soltos */
@@ -5342,7 +5362,7 @@ window.__CD = window.__CD || { ad0: 15, ex0: 12, ab1: 30, ex1: 34, ro0: -4, ro1:
    Agora é a máquina de hack de sempre (trilhos a 42° da vertical), usada de frente: o peito apoia no encosto, os ombros
    ficam sob as almofadas e o encosto só desliza nos trilhos. O tronco acompanha a inclinação dos trilhos (quadril bem
    flexionado, mais torque no quadril) e, a cada quadro, a canela se ajusta para o peito continuar encostado no encosto. */
-window.__HR = window.__HR || { ang: 42, k: .16, th0: 12, th1: 96, fz: -.16, fy: .07 };
+window.__HR = window.__HR || { ang: 42, k: .16, th0: 12, th1: 76, fz: -.16, fy: .07 };
 {
   const ex = CE['hack-reverso'];
   if (ex && !ex._hr) { ex._hr = 1; const setup0 = ex.setup;
@@ -5357,6 +5377,8 @@ window.__HR = window.__HR || { ang: 42, k: .16, th0: 12, th1: 96, fz: -.16, fy: 
       for (const x of [.42, -.42]) { const t = Fo(.03, 1, li); Kl(t, h0.clone().add(p(x, 0, 0)), h0.clone().add(p(x, 0, 0)).addScaledVector(R, 2)); g.add(t);
         const pe = fn(.06, .06, .06, fr); pe.position.copy(h0).add(p(x, -.15, 0)); pe.scale.y = 3; g.add(pe); }
       n.scene.add(ir(g)); n._hrR = R; n._hrZ = p(0, -Math.sin(a), Math.cos(a)); n._hrA = h0; n._hrD = null;
+      /* encosto só do peito: o original descia até a barriga e, no fundo, entrava nas coxas */
+      n.sled.traverse(o => { if (o.isMesh && o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.height || 0) - .55) < 1e-6) { o.scale.y = .45; o.position.y = -.12 + .55 * (1 - .45) / 2; } });
     };
     ex.pose = function (n, e) {
       const C = window.__HR, t = n.rigs[0], i = e.s, a = v(C.ang), R = n._hrR, Z = n._hrZ;
@@ -5375,6 +5397,82 @@ window.__HR = window.__HR || { ang: 42, k: .16, th0: 12, th1: 96, fz: -.16, fy: 
     };
   }
 }
+
+
+/* ---------- remada cavalinho: anilhas menores (as de 20 kg entravam no peito no fim da puxada) ---------- */
+{
+  const ex = CE['remada-cavalinho'];
+  if (ex && !ex._an) { ex._an = 1; const setup0 = ex.setup;
+    ex.setup = async function (n) { await setup0.call(this, n);
+      if (n.t) n.t.children.forEach(g => { if (g.isGroup && g.children.some(m => m.geometry && m.geometry.type === 'TorusGeometry')) g.scale.set(.68, 1, .68); });
+      const alvo0 = n.target; window.__RC = window.__RC || [0, -.02, .08]; n.target = () => alvo0().add(p(...window.__RC)); };   /* a puxada termina com as anilhas encostando no peito, sem entrar */
+  }
+}
+
+/* ---------- cadeiras abdutora e adutora: almofada encostada no joelho, do lado certo ----------
+   Abdutora: almofada por fora do joelho, sem folga. Adutora: almofada por DENTRO do joelho (no original ficava por fora,
+   como na abdutora, e as pernas não tinham onde empurrar). A peça que liga a almofada ao braço da máquina fica do lado de
+   fora da almofada (antes atravessava a perna). */
+{
+  const ajusta = (slug, dentro) => { const ex = CE[slug]; if (!ex || ex._alm) return; ex._alm = 1; const setup0 = ex.setup;
+    ex.setup = async function (n) { await setup0.call(this, n); const M = n.mach; if (!M || !M.userData.arms) return; const Lth = n.rigs[0].Lth || .42;
+      M.userData.arms.forEach((b, k) => { const m = k ? -1 : 1, s = dentro ? -1 : 1;
+        const pad = b.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && Math.abs(o.geometry.parameters.radiusTop - .06) < 1e-3);
+        const con = b.children.find(o => o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.width || 0) - .04) < 1e-3 && Math.abs((o.geometry.parameters.height || 0) - .12) < 1e-3);
+        if (!pad) return; pad.position.x = m * (-.018 + s * (dentro ? .122 : .15)); pad.position.z = Lth - .03;
+        if (con) { con.position.x = pad.position.x + m * s * .06; con.position.z = pad.position.z; } }); };
+  };
+  /* regulagem, uma vez, com as pernas no ponto de maior abertura (abdutora) ou de maior fechamento (adutora):
+     a almofada se afasta da perna até não tocar mais em nenhum ponto da pele */
+  const regula = (slug, dentro) => { const ex = CE[slug]; if (!ex || ex._reg) return; ex._reg = 1; const pose0 = ex.pose;
+    ex.pose = function (n, e) {
+      if (!n._regOk && n.mach && n.mach.userData.arms) { n._regOk = 1; pose0.call(this, n, Object.assign({}, e, { s: dentro ? 0 : 1 }));
+        const rig = n.rigs[0], body = window.__corpoDe(rig); rig.root.updateMatrixWorld(true); body.skeleton.update(); n.mach.updateMatrixWorld(true);
+        const cand = window.__candidatos(rig, [/UpLeg/, /Leg$/], 9), v = p(0, 0, 0);
+        n.mach.userData.arms.forEach((b, k) => { const m = k ? -1 : 1, sg = dentro ? -1 : 1;
+          const pad = b.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && Math.abs(o.geometry.parameters.radiusTop - .06) < 1e-3); if (!pad) return;
+          const con = b.children.find(o => o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.width || 0) - .04) < 1e-3 && Math.abs((o.geometry.parameters.height || 0) - .12) < 1e-3);
+          const P = []; for (const i of cand) { body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld); const l = b.worldToLocal(v.clone()); if (Math.abs(l.y - pad.position.y) < .11) P.push(l.x, l.z); }
+          for (let it = 0; it < 40; it++) { let pen = false; for (let q = 0; q < P.length; q += 2) if ((P[q] - pad.position.x) ** 2 + (P[q + 1] - pad.position.z) ** 2 < .064 ** 2) { pen = true; break; }
+            if (!pen) break; pad.position.x += m * sg * .005; }
+          if (con) con.position.x = pad.position.x + m * sg * .06; }); }
+      return pose0.call(this, n, e); };
+  };
+  ['abdutora-frente', 'abdutora-reclinado', 'abdutora-bem-reclinado'].forEach(s => regula(s, false)); regula('cadeira-adutora', true);
+  ajusta('abdutora-frente', false); ajusta('abdutora-reclinado', false); ajusta('abdutora-bem-reclinado', false); ajusta('cadeira-adutora', true);
+}
+
+/* ---------- bancos declinados: rolo das pernas na dobra do joelho, sem entrar na panturrilha ----------
+   As pernas ficam paradas nesses exercícios: na primeira pose, o rolo desce pela bissetriz da dobra do joelho até
+   o primeiro ponto em que cabe sem tocar coxa nem panturrilha. */
+{
+  const rolo = slug => { const ex = CE[slug]; if (!ex || ex._rolo) return; ex._rolo = 1; const pose0 = ex.pose;
+    ex.pose = function (n, e) { const r0 = pose0.call(this, n, e); if (n._roloOk) return r0; n._roloOk = 1;
+      const rig = n.rigs[0], body = window.__corpoDe(rig); let R = null;
+      n.scene.traverse(o => { if (!R && o.isMesh && o.geometry && o.geometry.type === 'CylinderGeometry') { const q = o.geometry.parameters; if (Math.abs(q.radiusTop - .05) < 1e-3 && Math.abs(q.height - .46) < 1e-3) R = o; } });
+      if (!R || !body) return r0; rig.root.updateMatrixWorld(true); body.skeleton.update();
+      const W = o => rig.toWorld(o.clone()), kn = W(rig.legs.Left.kn), hp = W(rig.legs.Left.hp), an = W(rig.legs.Left.ank); kn.x = hp.x = an.x = 0;
+      const b = hp.clone().sub(kn).normalize().add(an.clone().sub(kn).normalize()).normalize();
+      const cand = window.__candidatos(rig, [/UpLeg/, /Leg$/], 9), v = p(0, 0, 0), P = [];
+      for (const i of cand) { body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld); if (Math.abs(v.x) < .25) P.push(v.y, v.z); }
+      const c0 = R.getWorldPosition(p(0, 0, 0)), r = .052;
+      for (let t = .04; t < .45; t += .004) { const y = kn.y + b.y * t, z = kn.z + b.z * t; let ok = true;
+        for (let k = 0; k < P.length; k += 2) if ((P[k] - y) ** 2 + (P[k + 1] - z) ** 2 < r * r) { ok = false; break; }
+        if (ok) { const d = p(0, y - c0.y, z - c0.z); R.position.add(R.parent.worldToLocal(c0.clone().add(d)).sub(R.parent.worldToLocal(c0.clone()))); break; } }
+      return r0; };
+  };
+  ['abdominal-declinado', 'supino-declinado-barra', 'supino-declinado-halteres', 'crucifixo-declinado', 'triceps-testa-declinado'].forEach(rolo);
+}
+
+/* ---------- elevação lateral deitado: o braço de baixo apoia no banco, à frente do rosto (antes pendia pela borda e atravessava o banco) ---------- */
+window.__ELD = window.__ELD || { g: [1.0, .39, .02], f: [.6, 0, 1], pa: [0, -1, 0], e: [1, .3, -.6] };
+__maosEm('elevacao-lateral-deitado', null, (n, rig) => { const s = rig.lastSpec, H0 = typeof s.hands === 'function' ? s.hands(rig) : s.hands; if (!H0 || !H0.Left) return null;
+  const C = window.__ELD; return Object.assign({}, H0, { Left: { grip: rig.toLocal(p(...C.g)), fingers: p(...C.f).normalize(), palm: p(...C.pa), pole: p(...C.e).normalize(), gripReach: .07, curl: .15 } }); });
+
+/* ---------- búlgaro (ênfase em glúteos): halteres um pouco mais para fora, sem bater na coxa e no joelho da frente ---------- */
+window.__BG = window.__BG || .06;
+__maosEm('bulgaro-gluteos', null, (n, rig) => { const s = rig.lastSpec, H0 = typeof s.hands === 'function' ? s.hands(rig) : s.hands; if (!H0) return null; const H = {};
+  for (const [h, u] of [['Left', 1], ['Right', -1]]) if (H0[h]) H[h] = Object.assign({}, H0[h], { grip: H0[h].grip.clone().add(p(u * window.__BG, 0, 0)) }); return H; });
 
 /* ====================================================================================
    look "noite" (?look=noite): estúdio escuro, corpo em gesso polido, roupa da marca e piso com reflexo.
