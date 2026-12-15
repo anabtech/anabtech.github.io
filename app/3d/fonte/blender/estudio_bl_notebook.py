@@ -42,6 +42,11 @@ C=np.array([[1,0,0,0],[0,0,-1,0],[0,1,0,0],[0,0,0,1]],dtype=np.float64)   # thre
 # ---------- corpo ----------
 d=np.load(CORPO); V=d['V'].astype(np.float64); T=d['T']; R=d['R']; J=d['J'].astype(int); Wt=d['W'].astype(np.float64)
 MI=d['MI'].astype(int); MW=d['MW'].astype(np.float64)
+# tênis: casca lisa em volta de cada pé (fecho convexo dos vértices do pé, 1,9 mm para fora), com os pesos dos próprios vértices
+TEN=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tenis.npz')
+if os.path.exists(TEN) and len(V)==371103:
+    tn=np.load(TEN); U=tn['U']; n0=len(V)
+    V=np.r_[V,V[U]+tn['N']*float(tn['off'])]; T=np.r_[T,tn['F']+n0]; R=np.r_[R,R[U]]; J=np.r_[J,J[U]]; Wt=np.r_[Wt,Wt[U]]; MI=np.r_[MI,MI[U]]; MW=np.r_[MW,MW[U]]
 INV=np.array([M4(m) for m in cena['inv']]); B=M4(cena['bind']); Bi=M4(cena['bindInv'])
 Vb=np.c_[V,np.ones(len(V))]@B.T
 y,ax,z=R[:,1],np.abs(R[:,0]),R[:,2]; top=1.015-.018*np.clip(z/.1,0,1)
