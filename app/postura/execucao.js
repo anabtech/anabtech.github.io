@@ -145,7 +145,7 @@
   function fasesDe(fam, f1con) { /* [descanso, 1ª metade, pico, 2ª metade] */
     if (fam === 'agach' || fam === 'quadril' || fam === 'empurrar') return f1con ? ['Fundo', 'Subida', 'Topo', 'Descida'] : FASES.agach;
     const F = fam === 'puxar' ? FASES.puxar : FASES.outros; return f1con ? F : [F[2], F[3], F[0], F[1]]; }
-  const VER = 4, LEITURA = 3; /* VER: cálculo das medidas; LEITURA: pontos lidos do vídeo. Só a mudança da leitura obriga a ler o vídeo de novo */
+  const VER = 5, LEITURA = 3; /* VER: cálculo das medidas; LEITURA: pontos lidos do vídeo. Só a mudança da leitura obriga a ler o vídeo de novo */
 
   function medir(dados, fam, vista, nomeEx) {
     const F = (window.Familias || {}).FAM || {}, cfg = F[fam] || F.agach, Q = dados.q.filter(q => q.f > .3);
@@ -167,7 +167,7 @@
     const corpo = /barra fixa|gravitron|graviton|paralela|mergulho/.test(nx), maoFixa = corpo || /flexao|push.?up|apoio/.test(nx), gt = giroTip(Q), diag = gt > 24 && gt < 58;
     /* em que sentido do ângulo está a fase concêntrica (a de fazer força): subindo = estendendo */
     const conSobe = { agach: true, joelho: !/flexora/.test(nx), quadril: true, empurrar: true, puxar: false, braco: /triceps|frances|testa/.test(nx), ombro: true, gluteo: !/aducao|adutora/.test(nx), core: false }[fam] !== false;
-    const out = { fam, vista, mao: corpo ? -2 : vista === 'frente' ? -1 : 15 + l, corpo, diag, alt, maoFixa, lado: l ? 'direito' : 'esquerdo', visib, ver: VER, plano, nome: nomeEx || '', fps: dados.fps || 10, serie: { t, v: x.map(r1), nome }, reps: [], cols: [], achados: [] };
+    const out = { fam, vista, mao: corpo ? -2 : vista === 'frente' ? -1 : 15 + l, corpo, diag, alt, maoFixa, costas: vista === 'frente' && med(Q.map(q => q.k[11][0] - q.k[12][0])) < 0, /* de costas, o ombro esquerdo aparece à esquerda */ lado: l ? 'direito' : 'esquerdo', visib, ver: VER, plano, nome: nomeEx || '', fps: dados.fps || 10, serie: { t, v: x.map(r1), nome }, reps: [], cols: [], achados: [] };
     const ach = (nivel, txt) => out.achados.push({ nivel, txt });
     { const n = val.filter(v => !v).length; if (n) out.fora = r1(n / (dados.fps || 10)); }
     if (visib < 70) ach('atencao', 'Pontos do corpo pouco visíveis neste vídeo (' + visib + '%). As medidas abaixo podem estar erradas: peça um vídeo de perto, com mais luz e sem nada na frente do corpo.');
