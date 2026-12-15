@@ -406,21 +406,35 @@ window.__HR = window.__HR || { sh0: 6, sh1: 28, a0: 22, a1: 44, fz: .1, piv: [0,
         if (!pad) return; pad.position.x = m * (-.018 + s * (dentro ? .122 : .15)); pad.position.z = Lth - .03;
         if (con) { con.position.x = pad.position.x + m * s * .06; con.position.z = pad.position.z; } }); };
   };
-  /* regulagem, uma vez, com as pernas no ponto de maior abertura (abdutora) ou de maior fechamento (adutora):
-     a almofada se afasta da perna até não tocar mais em nenhum ponto da pele */
+  /* a cada quadro, a almofada encosta no joelho de verdade (por fora na abdutora, por dentro na adutora) e o apoio do pé
+     fica sob o pé: o braço da máquina gira num eixo diferente do quadril, então a posição é medida na própria pele */
   const regula = (slug, dentro) => { const ex = CE[slug]; if (!ex || ex._reg) return; ex._reg = 1; const pose0 = ex.pose;
-    ex.pose = function (n, e) {
-      if (!n._regOk && n.mach && n.mach.userData.arms) { n._regOk = 1; pose0.call(this, n, Object.assign({}, e, { s: dentro ? 0 : 1 }));
-        const rig = n.rigs[0], body = window.__corpoDe(rig); rig.root.updateMatrixWorld(true); body.skeleton.update(); n.mach.updateMatrixWorld(true);
-        const cand = window.__candidatos(rig, [/UpLeg/, /Leg$/], 9), v = p(0, 0, 0);
-        n.mach.userData.arms.forEach((b, k) => { const m = k ? -1 : 1, sg = dentro ? -1 : 1;
-          const pad = b.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && Math.abs(o.geometry.parameters.radiusTop - .06) < 1e-3); if (!pad) return;
-          const con = b.children.find(o => o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.width || 0) - .04) < 1e-3 && Math.abs((o.geometry.parameters.height || 0) - .12) < 1e-3);
-          const P = []; for (const i of cand) { body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld); const l = b.worldToLocal(v.clone()); if (Math.abs(l.y - pad.position.y) < .11) P.push(l.x, l.z); }
-          for (let it = 0; it < 40; it++) { let pen = false; for (let q = 0; q < P.length; q += 2) if ((P[q] - pad.position.x) ** 2 + (P[q + 1] - pad.position.z) ** 2 < .064 ** 2) { pen = true; break; }
-            if (!pen) break; pad.position.x += m * sg * .005; }
-          if (con) con.position.x = pad.position.x + m * sg * .06; }); }
-      return pose0.call(this, n, e); };
+    ex.pose = function (n, e) { const r0 = pose0.call(this, n, e); if (!n.mach || !n.mach.userData.arms) return r0;
+      const rig = n.rigs[0], body = window.__corpoDe(rig); rig.root.updateMatrixWorld(true); body.skeleton.update(); n.mach.updateMatrixWorld(true);
+      if (!n._pernas) n._pernas = { Left: window.__candidatos(rig, [/LeftUpLeg/, /LeftLeg/], 9), Right: window.__candidatos(rig, [/RightUpLeg/, /RightLeg/], 9) };
+      const v = p(0, 0, 0);
+      n.mach.userData.arms.forEach((b, k) => { const m = k ? -1 : 1, sg = dentro ? -1 : 1, lado = k ? 'Right' : 'Left';
+        const ch = b.children, pad = ch.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && Math.abs(o.geometry.parameters.radiusTop - .06) < 1e-3); if (!pad) return;
+        const con = ch.find(o => o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.width || 0) - .04) < 1e-3 && Math.abs((o.geometry.parameters.height || 0) - .12) < 1e-3);
+        const pe = ch.find(o => o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.width || 0) - .12) < 1e-3 && Math.abs((o.geometry.parameters.depth || 0) - .18) < 1e-3);
+        const po = ch.find(o => o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.height || 0) - .36) < 1e-3);
+        const kn = b.worldToLocal(rig.toWorld(rig.legs[lado].kn.clone())), an = b.worldToLocal(rig.toWorld(rig.legs[lado].ank.clone()));
+        /* a almofada vai para o lado de fora (ou de dentro) da coxa, na perpendicular da coxa no plano horizontal, à altura do joelho */
+        const hp = b.worldToLocal(rig.toWorld(rig.legs[lado].hp.clone())), th = kn.clone().sub(hp); th.y = 0; th.normalize();
+        const nr = p(th.z, 0, -th.x); if (Math.sign(nr.x) !== m * sg) nr.negate();
+        const py = Math.min(.2, Math.max(.08, kn.y - .05)), c0 = kn.clone().addScaledVector(th, -.03); c0.y = py;
+        let ext = null; for (const i of n._pernas[lado]) { body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld); const l = b.worldToLocal(v).sub(c0);
+          if (Math.abs(l.y) < .08 && Math.abs(l.dot(th)) < .05) { const x = l.dot(nr); if (ext == null || x > ext) ext = x; } }
+        if (ext != null) { pad.position.copy(c0).addScaledVector(nr, ext + .061); }
+        if (con) { con.position.copy(pad.position).addScaledVector(nr, .055); con.position.y = pad.position.y - .08; }
+        if (pe) { pe.position.x = an.x; pe.position.z = an.z + .05; }
+        if (po && pe) { po.position.x = pe.position.x + m * .08; po.position.z = pe.position.z; }
+        /* a viga do braço da máquina passa por baixo da perna (antes atravessava a panturrilha ~3 cm) */
+        const vg = ch.find(o => o.geometry && o.geometry.parameters && Math.abs((o.geometry.parameters.depth || 0) - .42) < 1e-3);
+        if (vg) { if (vg.userData.y0 === undefined) vg.userData.y0 = vg.position.y; let mn = 9;
+          for (const i of n._pernas[lado]) { body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld); const l = b.worldToLocal(v); if (Math.abs(l.x - vg.position.x) < .045 && Math.abs(l.z - vg.position.z) < .21 && l.y < mn) mn = l.y; }
+          vg.position.y = Math.min(vg.userData.y0, mn - .03); if (con) con.position.y = Math.min(con.position.y, vg.position.y + .06); } });
+      n.mach.updateMatrixWorld(true); return r0; };
   };
   ['abdutora-frente', 'abdutora-reclinado', 'abdutora-bem-reclinado'].forEach(s => regula(s, false)); regula('cadeira-adutora', true);
   ajusta('abdutora-frente', false); ajusta('abdutora-reclinado', false); ajusta('abdutora-bem-reclinado', false); ajusta('cadeira-adutora', true);
@@ -453,10 +467,13 @@ window.__ELD = window.__ELD || { g: [1.0, .39, .02], f: [.6, 0, 1], pa: [0, -1, 
 __maosEm('elevacao-lateral-deitado', null, (n, rig) => { const s = rig.lastSpec, H0 = typeof s.hands === 'function' ? s.hands(rig) : s.hands; if (!H0 || !H0.Left) return null;
   const C = window.__ELD; return Object.assign({}, H0, { Left: { grip: rig.toLocal(p(...C.g)), fingers: p(...C.f).normalize(), palm: p(...C.pa), pole: p(...C.e).normalize(), gripReach: .07, curl: .15 } }); });
 
-/* ---------- búlgaro (ênfase em glúteos): halteres um pouco mais para fora, sem bater na coxa e no joelho da frente ---------- */
-window.__BG = window.__BG || .06;
-__maosEm('bulgaro-gluteos', null, (n, rig) => { const s = rig.lastSpec, H0 = typeof s.hands === 'function' ? s.hands(rig) : s.hands; if (!H0) return null; const H = {};
-  for (const [h, u] of [['Left', 1], ['Right', -1]]) if (H0[h]) H[h] = Object.assign({}, H0[h], { grip: H0[h].grip.clone().add(p(u * window.__BG, 0, 0)) }); return H; });
+/* ---------- búlgaro (ênfase em glúteos): halteres mais para fora, sem bater na coxa e no joelho ----------
+   A largura das mãos vinha fixa (27 cm do centro) para todas as variações; com o tronco inclinado da ênfase em glúteos,
+   o halter de trás encostava no joelho de trás. Aqui a largura vira um parâmetro, e essa variação usa 34 cm. */
+ec = eval('(' + ec.toString().replace('xTo:u*.27', 'xTo:u*(window.__BGX||.27)') + ')');
+window.__BGW = window.__BGW || .34;
+{ const ex = CE['bulgaro-gluteos']; if (ex && !ex._bgx) { ex._bgx = 1; const p0 = ex.pose;
+  ex.pose = function (n, e) { window.__BGX = window.__BGW; try { return p0.call(this, n, e); } finally { window.__BGX = 0; } }; } }
 
 /* ---------- hack vertical (novo): máquina de hack com trilhos quase verticais, costas no encosto, pés mais à frente ----------
    Mesma máquina do hack squat, com os trilhos a 16° da vertical em vez de 42°. Com o tronco quase em pé e os pés à frente na
@@ -474,9 +491,83 @@ __maosEm('bulgaro-gluteos', null, (n, rig) => { const s = rig.lastSpec, H0 = typ
     { n: 'Subida', t: 'Empurre a plataforma com o <b>calcanhar e o pé inteiro</b> e suba sem travar os joelhos. Expire.' }];
   ex.labels = (n, e) => { const t = Q(e, 2); return t ? { op: t, items: [['gluteoMax2', 'Glúteo máximo', 'ênfase com os pés à frente', -80], ['vastoLateral', 'Quadríceps', 'também trabalha', 100]] } : null; };
   CE['hack-vertical'] = ex;
+  /* pegada neutra nas manoplas (que apontam para a frente): antebraço subindo, a manopla atravessa o punho fechado */
+  window.__HVF = [-.3, 1, 0]; window.__HVP = [-1, -.3, 0]; window.__HVE = [.4, -1, -.3]; window.__HVA = [.12, -.12, .12];
   __maosEm('hack-vertical', n => __alcaHack(n, n.sled, .3, .64, .15), (n, rig) => {
     const sh = n.sled.worldToLocal(rig.B.LeftArm.getWorldPosition(p(0, 0, 0)));
-    n._alcas.forEach((g, k) => { const u = k ? -1 : 1; g.position.set(u * (Math.abs(sh.x) + .1), sh.y - .2, sh.z + .14); g.userData.haste.position.copy(g.position).add(p(0, 0, -.025)); g.parent.updateMatrixWorld(true); });
-    const H = {}; for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => p(-u * .25, -1, 0), p: u => p(-u, -.2, 0), e: u => p(u * .12, -1, -.25) });
+    n._alcas.forEach((g, k) => { const u = k ? -1 : 1; g.position.set(u * (Math.abs(sh.x) + window.__HVA[0]), sh.y + window.__HVA[1], sh.z + window.__HVA[2]); g.userData.haste.position.copy(g.position).add(p(0, 0, -.025)); g.parent.updateMatrixWorld(true); });
+    const H = {}; for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => p(...window.__HVF).multiply(p(u, 1, 1)).normalize(), p: u => p(...window.__HVP).multiply(p(u, 1, 1)).normalize(), e: u => p(...window.__HVE).multiply(p(u, 1, 1)).normalize() });
     return H; });
 }
+
+/* ---------- swing com kettlebell: na puxada para trás o kettlebell passa entre as coxas ----------
+   Antes os braços iam só 25° para trás e, com o tronco inclinado, o kettlebell parava na frente dos joelhos. Agora a base é um
+   pouco mais larga e os braços vão até ~50° para trás: antebraços junto à parte interna das coxas, kettlebell atrás da linha dos joelhos. */
+window.__SW = { a: 50, st: .22, r: .21 };
+{
+  const ex = CE['swing-kettlebell'];
+  if (ex && !ex._sw) { ex._sw = 1;
+    const src = ex.pose.toString().replace(/^pose\(/, 'function(').replace('z(-v(25),v(88)', 'z(-v(window.__SW.a),v(88)').replace('feet:at(t,.18,v(14))', 'feet:at(t,window.__SW.st,v(14))').replace('n.kd.clone().multiplyScalar(.12)', 'n.kd.clone().multiplyScalar(window.__SW.r)');
+    ex.pose = eval('(' + src + ')');
+  }
+}
+
+/* ---------- mãos espalmadas nos apoios ----------
+   Sem "curl" definido, a mão fechava por padrão (punho). Em quem se apoia no chão ou no banco (prancha, flexão, quatro apoios,
+   ponte, serrote...) isso deixava a mão em garra. Nesses exercícios, toda mão com a palma virada para baixo e sem "curl" fica aberta. */
+window.__PLANAS = ['abdominal-reverso', 'bird-dog', 'flexao-braco', 'gluteo-coice-polia-banco', 'gluteo-coice-solo', 'maior-alongamento',
+  'ponte-gluteo', 'ponte-unilateral', 'postura-crianca', 'prancha-lateral', 'remada-serrote', 'spider-crawl'];
+{
+  const abre = H => { if (!H) return H; const o = {}; for (const k in H) { let x = H[k];
+    /* mão apoiada com os dedos apontando para o chão (garra): vira a palma para o chão, dedos à frente */
+    if (x && x.curl == null && x.fingers && x.grip && x.grip.y < .12 && x.fingers.clone().normalize().y < -.7) x = Object.assign({}, x, { fingers: p(k === 'Left' ? .12 : -.12, 0, 1).normalize(), palm: p(0, -1, 0), grip: p(x.grip.x, Math.max(x.grip.y, .025), x.grip.z + .05) });
+    o[k] = x && x.curl == null && x.palm && x.palm.clone().normalize().y < -.75 ? Object.assign({}, x, { curl: .06 }) : x; } return o; };
+  const _p2 = W.prototype.pose;
+  W.prototype.pose = function (e) {
+    if (window.__apoioPlano && e && e.hands) { const h = e.hands; e = Object.assign({}, e, { hands: typeof h === 'function' ? r => abre(h(r)) : abre(h) }); }
+    return _p2.call(this, e);
+  };
+  for (const s of window.__PLANAS) { const ex = CE[s]; if (!ex || ex._pl) continue; ex._pl = 1; const p0 = ex.pose;
+    ex.pose = function (n, e) { window.__apoioPlano = true; try { return p0.call(this, n, e); } finally { window.__apoioPlano = false; } }; }
+}
+
+/* ---------- mesa flexora: mãos fechadas nas pegadas verticais da frente do banco ----------
+   Antes a mão ficava caída por cima da borda do banco, com os dedos soltos. Agora cada mão envolve a pegada vertical
+   (como quem segura um copo): punho alinhado ao antebraço, palma voltada para dentro, cotovelo para fora. */
+window.__MF = { x: .24, dy: -.17, z: .82, f: [-.25, -.45, 1], e: [1, .6, -.4] };
+__maosEm('mesa-flexora', null, (n, rig) => { const C = window.__MF, o = n.h, H = {};
+  for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = { grip: p(u * C.x, o + C.dy, C.z), fingers: p(u * C.f[0], C.f[1], C.f[2]).normalize(), palm: p(-u, 0, 0), pole: p(u * C.e[0], C.e[1], C.e[2]).normalize(), gripReach: .055, curl: 1 };
+  return H; });
+
+/* ---------- battle rope: cordas grossas de verdade ----------
+   As cordas eram linhas de 1 pixel, escuras, quase invisíveis no fundo preto. Agora são tubos com 3,8 cm de diâmetro
+   (a medida comum das cordas de academia), em cinza grafite, com a empunhadura emborrachada preta e a ponteira verde. */
+{
+  const ex = CE['battle-rope'];
+  if (ex && !ex._br) { ex._br = 1;
+    const s0 = ex.setup, p0 = ex.pose;
+    ex.setup = async function (n) { await s0.call(this, n); const T = n.THREE;
+      const mc = new T.MeshStandardMaterial({ color: 0x4a4f55, roughness: .92, metalness: 0 }), mh = new T.MeshStandardMaterial({ color: 0x111214, roughness: .6 }), mg = new T.MeshStandardMaterial({ color: 0x9be22d, roughness: .5 });
+      n._tubos = n.ropes.map(l => { l.visible = false; const m = new T.Mesh(new T.CylinderGeometry(.019, .019, .1, 8), mc); m.castShadow = true; n.scene.add(m);
+        const h = new T.Mesh(new T.CylinderGeometry(.024, .024, .2, 14), mh), c = new T.Mesh(new T.CylinderGeometry(.026, .026, .03, 14), mg); h.castShadow = true; n.scene.add(h); n.scene.add(c); return { m, h, c }; });
+    };
+    ex.pose = function (n, e) { const r = p0.call(this, n, e); if (!n._tubos) return r; const T = n.THREE;
+      n.ropes.forEach((l, k) => { const a = l.geometry.attributes.position, pts = []; for (let i = 0; i < a.count; i++) pts.push(new T.Vector3(a.getX(i), a.getY(i), a.getZ(i)));
+        /* a corda sai do meio do punho fechado (entre o punho e os nós dos dedos, do lado da palma), não da ponta do "grip" */
+        { const rig = n.rigs[0], sd = k ? 'Right' : 'Left', A = rig.arms[sd], hb = rig.B[sd + 'Hand'].getWorldPosition(new T.Vector3()), mb = rig.B[sd + 'HandMiddle1'].getWorldPosition(new T.Vector3());
+          const fc = hb.lerp(mb, .75).addScaledVector(rig.dirToWorld(A.palm.clone()).normalize(), window.__BRP || .028), dl = fc.sub(pts[0]);
+          pts.forEach((q, i) => { const w = Math.max(0, 1 - i / 14); q.addScaledVector(dl, w * w * (3 - 2 * w)); }); }
+        const t = n._tubos[k], cv = new T.CatmullRomCurve3(pts); t.m.geometry.dispose(); t.m.geometry = new T.TubeGeometry(cv, 90, .019, 10, false); t.m.geometry.computeBoundingBox(); t.m.geometry.computeBoundingSphere();
+        /* empunhadura: os primeiros 20 cm da corda, a partir da mão (um pouco atrás dela, para a ponteira sair do punho) */
+        const d = pts[1].clone().sub(pts[0]).normalize(), c0 = pts[0].clone().addScaledVector(d, .03), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d);
+        t.h.position.copy(c0); t.h.quaternion.copy(q); t.c.position.copy(c0).addScaledVector(d, -.105); t.c.quaternion.copy(q); });
+      return r; };
+  }
+}
+
+
+/* ---------- elevação lateral na polia: a mão livre segura a coluna da torre ----------
+   Antes ela ficava fechada no ar, a 8 cm da coluna. Agora envolve a coluna da frente, palma para fora, como apoio. */
+window.__ELP = { g: [-.6, 1.15, .1], f: [-.3, .1, 1], e: [.3, -1, -.3], c: .8 };
+__maosEm('elevacao-lateral-polia', null, (n, rig) => { const s = rig.lastSpec, H0 = typeof s.hands === 'function' ? s.hands(rig) : s.hands; if (!H0) return null; const C = window.__ELP;
+  return Object.assign({}, H0, { Right: { grip: rig.toLocal(p(...C.g)), fingers: p(...C.f).normalize(), palm: p(-1, 0, 0), pole: p(...C.e).normalize(), gripReach: .055, curl: C.c } }); });
