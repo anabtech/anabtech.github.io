@@ -1,19 +1,53 @@
 # Renderiza no Blender os quadros exportados do app: corpo esculpido + aparelhos + câmera igual à do app
 import bpy, numpy as np, json, sys, os, math, time, base64, bmesh
 from mathutils import Matrix, Vector
-from scipy.spatial import cKDTree
 args=dict(a.split('=',1) for a in sys.argv[sys.argv.index('--')+1:]) if '--' in sys.argv else dict(a.split('=',1) for a in sys.argv[1:])
 DIR=args['dir']; OUT=args.get('out',DIR+'/bl'); os.makedirs(OUT,exist_ok=True)
+import atexit
+_lf=open(OUT+'/log.txt','w',buffering=1); sys.stdout=_lf; sys.stderr=_lf
+atexit.register(lambda: open(OUT+'/pronto.txt','w').write('ok'))
+if args.get('modo')=='zip':
+    # junta os quadros num arquivo só, para buscar de uma vez
+    import zipfile, glob
+    with zipfile.ZipFile(os.path.join(OUT,'quadros.zip'),'w',zipfile.ZIP_STORED) as z:
+        for f in sorted(glob.glob(DIR+'/[0-9]*.jpg')): z.write(f, os.path.basename(f))
+    print('zip pronto'); sys.exit(0)
+if args.get('modo')=='compor':
+    # junta os quadros renderizados (dir) com a camada de instruções (zip) num MP4, no editor de vídeo do Blender
+    import zipfile, glob
+    AQ=os.path.dirname(os.path.abspath(__file__)); FPS=int(args.get('fps','60'))
+    cam_dir=os.path.join(AQ,'camada_'+os.path.basename(DIR)); os.makedirs(cam_dir,exist_ok=True)
+    for z in sorted(glob.glob(os.path.join(AQ,args.get('camada','__nada__')+'*.zip'))):
+        zipfile.ZipFile(z).extractall(cam_dir)
+    base=sorted(os.path.basename(p) for p in glob.glob(DIR+'/[0-9]*.jpg')+glob.glob(DIR+'/[0-9]*.png'))
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
+    sc.render.resolution_x=1080; sc.render.resolution_y=1920; sc.render.resolution_percentage=100; sc.render.fps=FPS
+    sc.frame_start=1; sc.frame_end=len(base)
+    se=sc.sequence_editor_create(); col=se.strips if hasattr(se,'strips') else se.sequences
+    def faixa(nome,pasta,nomes,canal):
+        s=col.new_image(name=nome,filepath=os.path.join(pasta,nomes[0]),channel=canal,frame_start=1)
+        for n in nomes[1:]: s.elements.append(n)
+        return s
+    s1=faixa('base',DIR,base,1)
+    cam=[n for n in (f"{os.path.splitext(b)[0]}.png" for b in base) if os.path.exists(os.path.join(cam_dir,n))]
+    if len(cam)==len(base): s2=faixa('camada',cam_dir,cam,2); s2.blend_type='ALPHA_OVER'
+    else: print('camada incompleta',len(cam),len(base))
+    sc.view_settings.view_transform='Standard'
+    ims=sc.render.image_settings
+    try: ims.media_type='VIDEO'
+    except Exception: pass
+    ims.file_format='FFMPEG'; ff=sc.render.ffmpeg; ff.format='MPEG4'; ff.codec='H264'; ff.constant_rate_factor='HIGH'; ff.ffmpeg_preset='GOOD'
+    sc.render.filepath=os.path.join(OUT,'video.mp4'); t0=time.time(); bpy.ops.render.render(animation=True)
+    print('video pronto',round(time.time()-t0,1),'s'); sys.exit(0)
 SPP=int(args.get('spp','48')); ESC=float(args.get('esc','1')); I0=int(args.get('i0','0')); I1=int(args.get('i1','999999')); PASSO=int(args.get('passo','1'))
-CORPO=args.get('corpo','/home/claude/esc/corpo_rm.npz'); BASE=args.get('base','/home/claude/esc/a2')
+CORPO=args.get('corpo',os.path.join(os.path.dirname(os.path.abspath(__file__)),'corpo.npz'))
 cena=json.load(open(DIR+'/cena.json')); Q=[json.loads(l) for l in open(DIR+'/quadros.jsonl')]
 Q=[q for q in Q if I0<=q['i']<=I1 and (q['i']-I0)%PASSO==0]
 M4=lambda e: np.array(e,dtype=np.float64).reshape(4,4).T
 C=np.array([[1,0,0,0],[0,0,-1,0],[0,1,0,0],[0,0,0,1]],dtype=np.float64)   # three (y para cima) -> blender (z para cima)
 # ---------- corpo ----------
 d=np.load(CORPO); V=d['V'].astype(np.float64); T=d['T']; R=d['R']; J=d['J'].astype(int); Wt=d['W'].astype(np.float64)
-f=lambda nm,k: np.fromfile(f'{BASE}/{nm}.f32',dtype=np.float32).reshape(-1,k)
-_,ii=cKDTree(f('_REST',3)).query(R); MI=f('_MUSI',4).astype(int)[ii]; MW=f('_MUSW',4)[ii]
+MI=d['MI'].astype(int); MW=d['MW'].astype(np.float64)
 INV=np.array([M4(m) for m in cena['inv']]); B=M4(cena['bind']); Bi=M4(cena['bindInv'])
 Vb=np.c_[V,np.ones(len(V))]@B.T
 y,ax,z=R[:,1],np.abs(R[:,0]),R[:,2]; top=1.015-.018*np.clip(z/.1,0,1)
@@ -94,16 +128,41 @@ luz('principal',(-2.6,-2.2,3.6),(0,0,1.0),420,1.2,(1,.97,.93)); luz('contra1',(-
 sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value=0
 cam=bpy.data.cameras.new('c'); cam.sensor_fit='VERTICAL'; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 W,H=1080,1920; sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=int(100*ESC)
-sc.render.engine='CYCLES'; sc.cycles.device=args.get('dev','CPU'); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
+ENG=args.get('eng','CYCLES')
+if ENG=='EEVEE':
+    sc.render.engine='BLENDER_EEVEE' if 'BLENDER_EEVEE' in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE_NEXT'
+    ee=sc.eevee; ee.taa_render_samples=SPP
+    for k_,v_ in (('use_raytracing',True),('use_shadows',True),('use_gtao',True),('shadow_ray_count',2),('shadow_step_count',8)):
+        try: setattr(ee,k_,v_)
+        except Exception: pass
+    try: ee.ray_tracing_options.resolution_scale='1'; ee.ray_tracing_method='SCREEN'
+    except Exception: pass
+sc.cycles.device=args.get('dev','CPU'); sc.cycles.samples=SPP; sc.cycles.adaptive_threshold=float(args.get('limiar','0.02')); sc.cycles.use_denoising=True
+if ENG!='EEVEE': sc.render.engine='CYCLES'
 try: sc.cycles.denoiser='OPENIMAGEDENOISE'
 except Exception: pass
-sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.render.image_settings.file_format='PNG'
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; CORTE=int(args.get('corte','0'))
+if CORTE:   # renderiza só a faixa de cima (o cartão de texto cobre o resto)
+    sc.render.use_border=True; sc.render.use_crop_to_border=True
+    sc.render.border_min_x=0; sc.render.border_max_x=1; sc.render.border_max_y=1; sc.render.border_min_y=1-CORTE/1920
+FMT=args.get('fmt','PNG'); EXT='.jpg' if FMT=='JPEG' else '.png'; sc.render.image_settings.file_format=FMT;
+if FMT=='JPEG': sc.render.image_settings.quality=93
+sc.render.use_persistent_data=True
 if args.get('dev','CPU')=='CPU': sc.render.threads_mode='FIXED'; sc.render.threads=int(args.get('thr','2'))
 else:
-    pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type=args.get('gpu','OPTIX'); pr.get_devices(); [setattr(d_,'use',True) for d_ in pr.devices]
+    pr=bpy.context.preferences.addons['cycles'].preferences
+    for tipo in ('OPTIX','CUDA'):
+        try: pr.compute_device_type=tipo; pr.get_devices(); ds=[d_ for d_ in pr.devices if d_.type==tipo]
+        except Exception: ds=[]
+        if ds:
+            for d_ in pr.devices: d_.use=(d_.type==tipo)
+            print('placa:',tipo,[d_.name for d_ in ds],flush=True); break
+    try: sc.cycles.denoiser='OPTIX'
+    except Exception: pass
 def smooth(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
 pts=[]
 for q in Q:
+    if os.path.exists(f"{OUT}/{q['i']:05d}{EXT}"): continue   # retoma de onde parou
     t0=time.time(); MW_=M4(q['mw']); S=np.array([M4(b) for b in q['ossos']])@INV; K=(MW_@Bi)[None]@S
     pw=np.zeros((len(Vb),4))
     for k in range(4): pw+=Wt[:,k:k+1]*np.einsum('nij,nj->ni',K[J[:,k]],Vb)
@@ -117,5 +176,6 @@ for q in Q:
         else: o.hide_render=True
     Mc=C@M4(q['cam']['m']); co.matrix_world=Matrix(Mc.tolist()); cam.angle_y=math.radians(q['cam']['fov']); cam.shift_y=-q['cam']['off']/H; cam.clip_start=.05; cam.clip_end=60
     yaw=math.atan2(Mc[0,2],-Mc[1,2]); rig.rotation_euler=(0,0,yaw)   # luzes giram com a câmera (como no app)
-    sc.render.filepath=f"{OUT}/{q['i']:05d}.png"; bpy.ops.render.render(write_still=True)
+    tp=time.time()-t0; sc.render.filepath=f"{OUT}/{q['i']:05d}{EXT}"; bpy.ops.render.render(write_still=True)
     print('quadro',q['i'],round(time.time()-t0,1),'s',flush=True)
+    open(OUT+'/progresso.txt','a').write(f"{q['i']} {time.time()-t0:.1f} prep {tp:.1f}\n")
