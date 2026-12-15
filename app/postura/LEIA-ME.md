@@ -11,7 +11,9 @@ Limiares (leve / acentuado) foram calibrados para ficar acima do ruído da leitu
 # Análise de execução por vídeo
 
 - `familias.js`: agrupa os exercícios em famílias de movimento e traz a orientação de filmagem de cada uma (usado pelo app do aluno e pelo do treinador).
-- `execucao.js`: lê o vídeo quadro a quadro (10 por segundo), conta as repetições e calcula as medidas de cada família. Os ângulos das articulações vêm dos pontos em 3D do modelo.
+- `execucao.js`: lê o vídeo quadro a quadro (de 10 a 30 por segundo, conforme o aparelho), segue uma pessoa só, conta as repetições, calcula as medidas e faz as checagens de cada uma. De perfil, os ângulos vêm da imagem; no resto, dos pontos em 3D do modelo. O recorte gira junto com o corpo, como no MediaPipe.
 - `blazepose-heavy.json` e `.bin`: modelo BlazePose GHUM Heavy, do Google (MediaPipe), 33 pontos do corpo, convertido para TensorFlow.js por Vladimir Mandic (`@vladmandic/human-models`). Licença Apache 2.0.
 
 Os limites dos achados ainda precisam ser calibrados com vídeos reais de alunos.
+
+Conferência com o boneco 3D do estúdio (ângulos conhecidos, vídeo de lado, v3): contagem de repetições certa em terra romeno (5), agachamento (4, uma delas rasa) e rosca (3); inclinação do tronco com erro de até 2° nas repetições completas; cotovelo na rosca com erro de até 2° embaixo; flexão do quadril e do joelho no ponto mais fundo saem de 10° a 27° menores que o real.
