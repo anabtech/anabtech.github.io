@@ -5201,6 +5201,10 @@ __maosEm('hack-squat', n => __alcaHack(n, n.sled, .3, .64, .15), (n, rig) => {
   const H = {};
   for (const [h, u] of [['Left', 1], ['Right', -1]]) H[h] = __segura(rig, n._alcas[u > 0 ? 0 : 1], u, { f: u => p(-u * .25, -1, 0), p: u => p(-u, -.2, 0), e: u => p(u * .12, -1, -.25) });
   return H; });
+/* ---------- adução na polia: o pé que trabalha cruza À FRENTE do pé de apoio ----------
+   Antes ele cruzava só 10 cm à frente e os tênis se atravessavam no fim do movimento. */
+{ const ex = Object.values(CE).find(x => x && x.title === 'Adução de quadril na polia');
+  if (ex && !ex._adp) { ex._adp = 1; const s = ex.pose.toString().replace(/^pose\(/, 'function(').replace('l=p(Math.sin(o),-Math.cos(o),.12*i)', 'l=p(Math.sin(o),-Math.cos(o),(window.__ADZ||.34)*i)'); ex.pose = eval('(' + s + ')'); } }
 /* adução na polia: a mão de apoio segura de verdade a barra horizontal da torre (antes ficava 22 cm longe dela, no ar)
    e a outra mão descansa na lateral do quadril, com os dedos soltos */
 __maosEm('aducao-polia', n => { n.rigs[0].root.position.x += .22; n.rigs[0].root.updateMatrixWorld(true); }, (n, rig) => ({
@@ -5567,11 +5571,14 @@ window.__BGW = window.__BGW || .34;
 /* ---------- swing com kettlebell: na puxada para trás o kettlebell passa entre as coxas ----------
    Antes os braços iam só 25° para trás e, com o tronco inclinado, o kettlebell parava na frente dos joelhos. Agora a base é um
    pouco mais larga e os braços vão até ~50° para trás: antebraços junto à parte interna das coxas, kettlebell atrás da linha dos joelhos. */
-window.__SW = { a: 50, st: .22, r: .21 };
+window.__SW = { a: 25, st: .31, r: .21, k: [-.02, -.12] };
+/* na puxada para trás os braços miram um ponto entre as coxas, abaixo da virilha e atrás da linha dos joelhos (antes passavam pela pelve) */
+window.__swDir = (l, c, f, i, d) => { const C = window.__SW, w = 1 - N(.0, .45, i); if (w <= 0) return f;
+  const kn = l.legs.Left.kn.clone().add(l.legs.Right.kn).multiplyScalar(.5), T = p(0, kn.y + C.k[0], kn.z + C.k[1]), g = T.sub(c).normalize(); return f.clone().lerp(g, w).normalize(); };
 {
   const ex = CE['swing-kettlebell'];
   if (ex && !ex._sw) { ex._sw = 1;
-    const src = ex.pose.toString().replace(/^pose\(/, 'function(').replace('z(-v(25),v(88)', 'z(-v(window.__SW.a),v(88)').replace('feet:at(t,.18,v(14))', 'feet:at(t,window.__SW.st,v(14))').replace('n.kd.clone().multiplyScalar(.12)', 'n.kd.clone().multiplyScalar(window.__SW.r)');
+    const src = ex.pose.toString().replace(/^pose\(/, 'function(').replace('z(-v(25),v(88)', 'z(-v(window.__SW.a),v(88)').replace('feet:at(t,.18,v(14))', 'feet:at(t,window.__SW.st,v(22))').replace('n.kd.clone().multiplyScalar(.12)', 'n.kd.clone().multiplyScalar(window.__SW.r)').replace('f=p(0,-Math.cos(s),Math.sin(s)),m=c.clone()', 'f=window.__swDir(l,c,p(0,-Math.cos(s),Math.sin(s)),i,d),m=c.clone()');
     ex.pose = eval('(' + src + ')');
   }
 }
@@ -5635,6 +5642,106 @@ __maosEm('mesa-flexora', null, (n, rig) => { const C = window.__MF, o = n.h, H =
 window.__ELP = { g: [-.6, 1.15, .1], f: [-.3, .1, 1], e: [.3, -1, -.3], c: .8 };
 __maosEm('elevacao-lateral-polia', null, (n, rig) => { const s = rig.lastSpec, H0 = typeof s.hands === 'function' ? s.hands(rig) : s.hands; if (!H0) return null; const C = window.__ELP;
   return Object.assign({}, H0, { Right: { grip: rig.toLocal(p(...C.g)), fingers: p(...C.f).normalize(), palm: p(-1, 0, 0), pole: p(...C.e).normalize(), gripReach: .055, curl: C.c } }); });
+
+/* ---------- pull through: o cabo passa entre as pernas e as mãos também ----------
+   Antes as mãos ficavam 5 cm para cada lado do centro e só 10 cm à frente do quadril: os braços entravam no tronco e
+   nas coxas. Agora a base é mais larga (pés a ~52 cm, pontas para fora) e as mãos, juntas na corda, ficam na frente da
+   virilha no topo e vão para trás entre as coxas na descida, sempre no prolongamento dos braços estendidos. */
+window.__PT = { st: .3, toe: 25, ft: [.05, -.1, .3], fb: [.05, .0, -.05], ab: .97 };
+window.__ptMaos = (c, i, n) => { const C = window.__PT, d = c.P('LeftArm').add(c.P('RightArm')).multiplyScalar(.5), h = (c.Lua + c.Lfa) * C.ab + .05, u = c.hipC;
+  const kn = c.legs.Left.kn.clone().add(c.legs.Right.kn).multiplyScalar(.5);
+  const top = p(0, u.y + C.ft[1], u.z + C.ft[2]), bot = p(0, kn.y + C.fb[1], kn.z + C.fb[2]), alvo = top.lerp(bot, i);
+  const g = d.clone().add(alvo.sub(d).normalize().multiplyScalar(h)); g.x = 0; n.c = g; const y = {};
+  for (const [x, M] of [['Left', 1], ['Right', -1]]) y[x] = { grip: g.clone().add(p(M * C.ft[0], 0, 0)), fingers: p(0, -1, -.1), palm: p(-M, 0, 0), pole: p(M * .3, 0, -.2).normalize(), gripReach: .055 };
+  return y; };
+{ const ex = Object.values(CE).find(x => x && x.title === 'Pull through na polia baixa');
+  if (ex && !ex._pt) { ex._pt = 1; let src = ex.pose.toString().replace(/^pose\(/, 'function(');
+    const a = src.indexOf('hands:c=>{'), b = src.indexOf('return y}', a); src = src.slice(0, a) + 'hands:c=>window.__ptMaos(c,i,n)' + src.slice(b + 'return y}'.length);
+    src = src.replace('feet:at(t,.19,v(14))', 'feet:at(t,window.__PT.st,v(window.__PT.toe))'); ex.pose = eval('(' + src + ')'); } }
+
+/* ---------- agachamento sumô com halter: braços na frente do corpo ----------
+   O halter ficava na linha dos ombros (z), então os braços, descendo dos ombros até o centro, passavam por dentro da barriga
+   e das coxas. Agora as mãos ficam à frente do tronco e a altura é recalculada para o braço continuar estendido. */
+window.__SUMZ = .17;
+ib = eval('(' + ib.toString().replace('grip:p(b*.035,f-.03,u)', 'grip:p(b*.05,f-.03,u)').replace('u=(d.z+h.z)/2+.02,f=(d.y+h.y)/2-(l.Lua+l.Lfa)*.93', 'u=(d.z+h.z)/2+window.__SUMZ,f=(d.y+h.y)/2-Math.sqrt(Math.max(.01,((l.Lua+l.Lfa)*.93)**2-(u-(d.z+h.z)/2)**2-.02))') + ')');
+
+window.__tcPe = F => { F.Left.pole = p(.08, .2, 1).normalize(); F.Right.pole = p(-.08, .2, 1).normalize(); return F; };
+/* ---------- levantamento terra: pegada um pouco mais aberta, por fora das canelas e dos joelhos ----------
+   Com a pegada a 25 cm do centro e os joelhos abertos para fora, os joelhos entravam nos antebraços na saída do chão.
+   Agora os joelhos apontam para a frente, sobre os pés (como no terra convencional), e a pegada fica a 27 cm. */
+{ const s = cE.pose.toString().replace(/^pose\(/, 'function(').replace('grip:l.clone().add(p(u*.25,0,0))', 'grip:l.clone().add(p(u*(window.__TCX||.27),0,0))').replace('feet:at(t,.12,v(8))', 'feet:window.__tcPe(at(t,.13,v(8)))'); cE.pose = eval('(' + s + ')'); }
+
+/* ---------- mão apoiada no corpo não entra na pele ----------
+   Mãos relaxadas ou espalmadas (curl < 0,5) que encostam no próprio corpo (no quadril, na coxa, no peito, no cotovelo)
+   às vezes afundavam na pele. Depois da pose, mede a distância da palma até a pele mais próxima (tronco, cabeça, pernas e o
+   outro braço), na direção normal da pele (estimada pelo eixo do osso daquele trecho); se a palma estiver a menos de 1,8 cm,
+   a mão sai na direção da normal e a pose é refeita. Mãos que seguram aparelho (curl alto) não são mexidas. */
+{
+  const V3 = p(0, 0, 0).constructor, segP = (q, a, b) => { const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, q.clone().sub(a).dot(ab) / (ab.lengthSq() || 1))); return a.clone().addScaledVector(ab, t); };
+  const prep = rig => { if (rig._pele !== undefined) return rig._pele; const body = window.__corpoDe(rig); if (!body) return rig._pele = null;
+    const g = body.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bones = body.skeleton.bones, L = { Left: [], Right: [] };
+    const reg = n => /Hand|Thumb|Index|Middle|Ring|Pinky/.test(n) ? 'mao' : /ForeArm/.test(n) ? 'ante' : /Arm/.test(n) && !/Shoulder/.test(n) ? 'braco' : 'resto';
+    for (let i = 0; i < g.attributes.position.count; i += 3) { let bi = 0, w = -1; for (let k = 0; k < 4; k++) { const ww = sw.getComponent(i, k); if (ww > w) { w = ww; bi = si.getComponent(i, k); } }
+      const b = bones[bi], r = reg(b.name), lado = /Left/.test(b.name) ? 'Left' : /Right/.test(b.name) ? 'Right' : '';
+      if (r === 'mao') continue; const ch = b.children.find(c => c.isBone);
+      for (const h of ['Left', 'Right']) { if (lado === h && r !== 'resto') continue; L[h].push([i, b, ch || null]); } }
+    return rig._pele = { body, L }; };
+  const _p3 = W.prototype.pose;
+  W.prototype.pose = function (e) { let r = _p3.call(this, e); if (window.__semPele || !e || !e.hands || !this.arms) return r; const P = prep(this); if (!P) return r;
+    for (let it = 0; it < 3; it++) { const H0 = this.lastSpec && this.lastSpec.hands; const H = typeof H0 === 'function' ? H0(this) : H0; if (!H) return r;
+      let mudou = false; const novo = {}; this.root.updateMatrixWorld(true); P.body.skeleton.update();
+      for (const h of ['Left', 'Right']) { const hs = H[h]; novo[h] = hs; if (!hs || !hs.grip || (hs.curl ?? 1) >= .5 || !this.B[h + 'Hand']) continue;
+        /* pontos da mão: centro da palma e pontas dos dedos; cada um tem a sua folga mínima até a pele */
+        const B = this.B, w = n => B[h + n] ? B[h + n].getWorldPosition(new V3()) : null, pts = [];
+        const pc = w('Hand').lerp(w('HandMiddle1'), .6); pts.push([pc, .018]);
+        for (const n of ['HandIndex3', 'HandMiddle3', 'HandRing3', 'HandPinky3', 'HandThumb3', 'HandMiddle2']) { const q = w(n); if (q) pts.push([q, .009]); }
+        let pior = null; const v = new V3();
+        for (const [pt, alvo] of pts) { let best = null, bd = .06 * .06;
+          for (const [i, b, ch] of P.L[h]) { P.body.getVertexPosition(i, v); v.applyMatrix4(P.body.matrixWorld); const d = v.distanceToSquared(pt); if (d < bd) { bd = d; best = [v.clone(), b, ch]; } }
+          if (!best) continue; const [q, b, ch] = best, a = b.getWorldPosition(new V3()), o = ch ? segP(q, a, ch.getWorldPosition(new V3())) : a, nn = q.clone().sub(o); if (nn.lengthSq() < 1e-8) continue; nn.normalize();
+          const sd = pt.clone().sub(q).dot(nn), falta = alvo - sd; if (window.__dbgPele) window.__dbgPele.push([h, it, +sd.toFixed(3), b.name]);
+          if (falta > 0 && (!pior || falta > pior[0])) pior = [falta, nn, pt]; }
+        if (!pior) continue;
+        const mv = this.toLocal(pior[2].clone().add(pior[1])).sub(this.toLocal(pior[2].clone())); novo[h] = Object.assign({}, hs, { grip: hs.grip.clone().addScaledVector(mv, pior[0]) }); mudou = true; }
+      if (!mudou) break; const spec = Object.assign({}, this.lastSpec, { hands: () => novo }); window.__semPele = true; try { r = _p3.call(this, spec); } finally { window.__semPele = false; } }
+    return r; };
+}
+
+/* ---------- mergulho no banco: mãos apoiadas na borda do banco ----------
+   No alto, os ombros ficavam altos demais para o comprimento do braço e as mãos paravam ~10 cm acima do banco, no ar.
+   Agora o corpo começa um pouco mais baixo (braço quase estendido, não travado) e a mão fica espalmada na borda,
+   dedos para a frente. */
+{ const ex = Object.values(CE).find(x => x && x.title === 'Mergulho no banco');
+  if (ex && !ex._mb) { ex._mb = 1; const s = ex.pose.toString().replace(/^pose\(/, 'function(').replace('l=z(.45+o*.95,', 'l=z(.45+o*(window.__MBO||.9),')
+      .replace('grip:p(f*.22,.46,-.17),fingers:p(0,-.3,1),palm:p(0,-1,0)', 'grip:p(f*.22,.475,-.1),fingers:p(0,-.15,1),palm:p(0,-1,0),curl:.25'); ex.pose = eval('(' + s + ')'); } }
+
+/* ---------- mãos soltas no ar ficam relaxadas ou abertas, não em punho ----------
+   Sem "curl", a mão fecha por padrão (punho), como se segurasse algo. Em braços estendidos no ar (bird dog, dead bug,
+   v-up, maior alongamento) a mão fica aberta; nos braços que balançam (box jump, step-up com joelho) fica relaxada. */
+window.__MAOSOLTA = { 'bird-dog': .12, 'dead-bug': .12, 'v-up': .15, 'maior-alongamento': .12, 'box-jump': .45, 'step-up-joelho': .45 };
+{ const _p4 = W.prototype.pose;
+  W.prototype.pose = function (e) { const c = window.__maoSolta; if (c != null && e && e.hands) { const h = e.hands, f = H => { if (!H) return H; const o = {}; for (const k in H) o[k] = H[k] && H[k].curl == null ? Object.assign({}, H[k], { curl: c }) : H[k]; return o; };
+      e = Object.assign({}, e, { hands: typeof h === 'function' ? r => f(h(r)) : f(h) }); } return _p4.call(this, e); };
+  for (const [s, c] of Object.entries(window.__MAOSOLTA)) { const ex = CE[s]; if (!ex || ex._ms) continue; ex._ms = 1; const p0 = ex.pose;
+    ex.pose = function (n, e) { window.__maoSolta = c; try { return p0.call(this, n, e); } finally { window.__maoSolta = null; } }; } }
+
+/* ---------- abdutora e adutora: pegadores ao lado do assento ----------
+   As mãos fechavam ao lado do assento sem nada para segurar. Agora há um pegador transversal de cada lado, preso ao
+   assento por uma haste, onde a mão fecha (pegada pronada, dedos para a frente). */
+window.__ABP = { d: [0, -.022, .012], L: .13 };
+for (const s of ['abdutora-frente', 'abdutora-reclinado', 'abdutora-bem-reclinado', 'cadeira-adutora']) { const ex = CE[s]; if (!ex || ex._abp) continue; ex._abp = 1; const p0 = ex.pose;
+  ex.pose = function (n, e) { const r = p0.call(this, n, e), rig = n.rigs[0]; if (!rig.arms) return r;
+    if (!n._peg) { n._peg = ['Left', 'Right'].map(() => { const g = new Ae(), h = Xg(.017, window.__ABP.L, A0.pad()); h.rotation.z = Math.PI / 2; g.add(h);
+        const c = fn(.05, .025, .03, A0.frame()); g.add(c); g.userData.c = c; n.scene.add(g); return g; }); }
+    ['Left', 'Right'].forEach((h, k) => { const u = k ? -1 : 1, g = n._peg[k], w = rig.toWorld(rig.arms[h].grip.clone()).add(p(...window.__ABP.d));
+      g.position.copy(w); g.userData.c.position.set(-u * (window.__ABP.L / 2 + .02), 0, 0); });
+    return r; }; }
+
+/* ---------- extensão lombar 45°: braços cruzados SOBRE o peito ----------
+   Os antebraços cruzados afundavam no peito. As mãos agora tocam o alto do peito, perto do ombro oposto,
+   e os antebraços ficam por fora da pele. */
+window.__HX = { f: .15, u: .12, x: .17, fl: [-1, .35], dz: .035 };
+{ const s = $x.pose.toString().replace(/^pose\(/, 'function(').replace('fingers:d.clone().add(p(-f*.5,0,0))', '_fo:0').replace('grip:l.clone().add(c.clone().multiplyScalar(.16)).add(d.clone().multiplyScalar(.1)).add(p(-f*.12,0,0))', 'grip:l.clone().add(c.clone().multiplyScalar(window.__HX.f+(f>0?window.__HX.dz:0))).add(d.clone().multiplyScalar(window.__HX.u-(f>0?.03:0))).add(p(-f*window.__HX.x,0,0)),fingers:d.clone().multiplyScalar(window.__HX.fl[1]).add(p(-f*1,0,0)).normalize(),_f0:0'); $x.pose = eval('(' + s + ')'); }
 
 /* ====================================================================================
    look "noite" (?look=noite): estúdio escuro, corpo em gesso polido, roupa da marca e piso com reflexo.
