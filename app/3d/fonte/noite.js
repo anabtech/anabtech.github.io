@@ -15,7 +15,7 @@ window.__lookIni = (api, T3) => {
   sc.traverse(o => { if (o.isHemisphereLight) o.intensity = .02; if (o.isDirectionalLight && !o.userData.noite) o.intensity *= o.intensity > 2.5 ? 1.1 : .1; });
   const rims = [-1, 1].map(s => { const d = new T3.DirectionalLight(0xe9f1ff, 5.5); d.userData.noite = s; sc.add(d); sc.add(d.target); return d; });
   /* corpo: gesso claro e polido, com short, meia e tênis pintados no molde (posição de repouso, então a roupa acompanha o corpo) */
-  const corpos = []; sc.traverse(o => { if (o.isSkinnedMesh && o.geometry.attributes._rest && o.material && o.material.userData && o.material.userData.pele) corpos.push(o); });
+  const corpos = []; sc.traverse(o => { if (o.isSkinnedMesh && !o.userData.tenis && o.geometry.attributes._rest && o.material && o.material.userData && o.material.userData.pele) corpos.push(o); });
   corpos.forEach(o => { const m = o.material, ob = m.onBeforeCompile;
     m.color.setHex(0xc4c4c0); m.roughness = .36; m.clearcoat = .55; m.clearcoatRoughness = .2; m.sheen = .18; m.envMapIntensity = .32;
     const cS = lin(COR.short), cSo = lin(COR.sola), v3 = c => `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`;
