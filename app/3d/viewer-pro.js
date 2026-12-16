@@ -5720,7 +5720,7 @@ window.__tcPe = F => { F.Left.pole = p(.08, .2, 1).normalize(); F.Right.pole = p
    v-up, maior alongamento) a mão fica aberta; nos braços que balançam (box jump, step-up com joelho) fica relaxada. */
 window.__MAOSOLTA = { 'bird-dog': .12, 'dead-bug': .12, 'v-up': .15, 'maior-alongamento': .12, 'box-jump': .45, 'step-up-joelho': .45 };
 { const _p4 = W.prototype.pose;
-  W.prototype.pose = function (e) { const c = window.__maoSolta; if (c != null && e && e.hands) { const h = e.hands, f = H => { if (!H) return H; const o = {}; for (const k in H) o[k] = H[k] && H[k].curl == null ? Object.assign({}, H[k], { curl: c }) : H[k]; return o; };
+  W.prototype.pose = function (e) { const c = window.__maoSolta; if (c != null && e && e.hands) { const h = e.hands, f = H => { if (!H) return H; const o = {}; for (const k in H) o[k] = H[k] && H[k].curl == null && !(H[k].grip && H[k].grip.y < .15) ? Object.assign({}, H[k], { curl: c }) : H[k]; return o; };   /* mão de apoio no chão fica com a regra das mãos espalmadas */
       e = Object.assign({}, e, { hands: typeof h === 'function' ? r => f(h(r)) : f(h) }); } return _p4.call(this, e); };
   for (const [s, c] of Object.entries(window.__MAOSOLTA)) { const ex = CE[s]; if (!ex || ex._ms) continue; ex._ms = 1; const p0 = ex.pose;
     ex.pose = function (n, e) { window.__maoSolta = c; try { return p0.call(this, n, e); } finally { window.__maoSolta = null; } }; } }
