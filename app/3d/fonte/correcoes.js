@@ -678,3 +678,19 @@ for (const s of ['abdutora-frente', 'abdutora-reclinado', 'abdutora-bem-reclinad
    e os antebraços ficam por fora da pele. */
 window.__HX = { f: .15, u: .12, x: .17, fl: [-1, .35], dz: .035 };
 { const s = $x.pose.toString().replace(/^pose\(/, 'function(').replace('fingers:d.clone().add(p(-f*.5,0,0))', '_fo:0').replace('grip:l.clone().add(c.clone().multiplyScalar(.16)).add(d.clone().multiplyScalar(.1)).add(p(-f*.12,0,0))', 'grip:l.clone().add(c.clone().multiplyScalar(window.__HX.f+(f>0?window.__HX.dz:0))).add(d.clone().multiplyScalar(window.__HX.u-(f>0?.03:0))).add(p(-f*window.__HX.x,0,0)),fingers:d.clone().multiplyScalar(window.__HX.fl[1]).add(p(-f*1,0,0)).normalize(),_f0:0'); $x.pose = eval('(' + s + ')'); }
+
+/* ---------- remadas: braços por fora do tronco no fim da puxada ----------
+   No fim da remada cavalinho e da remada sentada, cotovelos e antebraços entravam na lateral do tronco e na barriga.
+   Agora os cotovelos abrem um pouco mais e a puxada termina alguns centímetros antes do corpo. */
+{ const rc = CE['remada-cavalinho']; if (rc && !rc._rc2) { rc._rc2 = 1; const s = rc.pose.toString();
+    if (s.includes('pole:p(x*.25,.3,-1)')) rc.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace('pole:p(x*.25,.3,-1)', 'pole:p(x*(window.__RCE||.6),.3,-1)') + ')'); }
+  window.__RC = [0, -.02, .12];
+  const rs = Object.values(CE).find(x => x && x.title === 'Remada sentada na polia'); if (rs && !rs._rs2) { rs._rs2 = 1; const s = rs.pose.toString();
+    if (s.includes('b=n.navel().add(p(0,.02,.1))')) rs.pose = eval('(' + s.replace(/^pose\(/, 'function(').replace('b=n.navel().add(p(0,.02,.1))', 'b=n.navel().add(p(0,.03,window.__RSZ||.17))').replace('grip:g.clone().add(p(M*.045,0,0))', 'grip:g.clone().add(p(M*.055,0,0))').replace('pole:p(M*.3,-.6,-1)', 'pole:p(M*.55,-.6,-1)') + ')'); else console.warn('remada sentada: padrão não achado'); } }
+
+/* ---------- push press: a cabeça recua quando a barra passa pelo rosto ----------
+   A barra subia raspando o queixo (~3 cm dentro). Como no movimento real, a cabeça vai um pouco para trás enquanto a barra
+   passa na frente do rosto e volta ao neutro quando ela passa da testa. */
+{ const ex = CE['push-press']; if (ex && !ex._pp) { ex._pp = 1; const p0 = ex.pose;
+  ex.pose = function (n, e) { const r = p0.call(this, n, e), o = Math.max(0, e.s); if (o > 0 && o < .7) { const rig = n.rigs[0], l = rig.lastSpec, k = Math.sin(Math.PI * o / .7);
+      rig.pose(Object.assign({}, l, { neck: (l.neck || 0) - v(14) * k, head: (l.head || 0) - v(8) * k })); } return r; }; } }
