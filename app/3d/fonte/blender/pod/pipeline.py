@@ -87,12 +87,13 @@ def main():
             t = time.time()
             try: compor(s); log('pronto', s, f'montagem {time.time() - t:.0f}s')
             except Exception as e: log('ERRO montando', s, e); open(f'{OUT}/erros/{s}', 'w').write(str(e))
-    te = threading.Thread(target=t_exporta); tm = threading.Thread(target=t_compor); te.start(); tm.start()
+    MONT = int(os.environ.get('MONT', '2'))  # montagens em paralelo (a montagem usa o processador e era o gargalo)
+    te = threading.Thread(target=t_exporta); tms = [threading.Thread(target=t_compor) for _ in range(MONT)]; te.start(); [t.start() for t in tms]
     while (s := qr.get()) is not None:
         t = time.time()
         try: render(s); n = len(os.listdir(f'{TRAB}/{s}/q')); log('renderizado', s, f'{time.time() - t:.0f}s', f'{(time.time() - t) / max(n, 1):.2f}s/quadro'); qc.put(s)
         except Exception as e: log('ERRO renderizando', s, e); open(f'{OUT}/erros/{s}', 'w').write(str(e))
-    qc.put(None); te.join(); tm.join(); srv.terminate()
+    [qc.put(None) for _ in tms]; te.join(); [t.join() for t in tms]; srv.terminate()
     log('FIM', len(os.listdir(f'{OUT}/feitos')), 'prontos', len(os.listdir(f'{OUT}/erros')), 'com erro')
 
 if __name__ == '__main__': main()
