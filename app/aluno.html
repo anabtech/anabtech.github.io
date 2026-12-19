@@ -569,6 +569,7 @@ body.em-foco .prt{top:calc(env(safe-area-inset-top,0px) + 12px)}
 .sw-d{display:flex;gap:6px;margin:12px 0 10px}.sw-d i{flex:1;height:32px;border-radius:10px;border:1px solid var(--rule);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--ink-3)}.sw-d i.ok{background:var(--accent-soft,#eefad0);border-color:#9cc43c;color:var(--ink);font-weight:700}.sw-d i.hj{outline:1.5px solid var(--ink);outline-offset:1px}
 </style>
 <link rel="stylesheet" href="glass.css?v=5" data-gl>
+<link rel="stylesheet" href="plus.css?v=1">
 <script src="glass.js?v=2"></script>
 <script src="cartao.js?v=2"></script>
 <script src="postura/familias.js?v=1"></script>
@@ -577,10 +578,14 @@ body.em-foco .prt{top:calc(env(safe-area-inset-top,0px) + 12px)}
 <div id="app"><div class="tela"><span class="carregando"></span></div></div>
 <div class="st" id="st"></div>
 <div class="tmr" id="tmr" hidden role="timer"><i class="tmr-b" id="tmrB"></i><div class="tmr-in"><small id="tmrN">Descanso</small><button type="button" class="tmr-pip" id="tmrPip" hidden aria-label="Mostrar o cronômetro fora do app"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="12" y="11" width="7" height="6" rx="1.2" fill="currentColor" stroke="none"/></svg></button><i class="tmr-q"></i><div class="tmr-l"><b id="tmrT">0:00</b></div><button type="button" data-d="-15" aria-label="Tirar 15 segundos">−15 s</button><button type="button" data-d="15" aria-label="Somar 15 segundos">+15 s</button><button type="button" class="tmr-x">Pular</button></div></div>
-<script src="tec.js?v=1"></script>
+<script src="metodos.js?v=1"></script>
+<script src="period.js?v=1"></script>
+<script src="cardio.js?v=1"></script>
+<script src="tec.js?v=2"></script>
+<script src="aluno-plus.js?v=1"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.18.2';
+const VERSAO_AL = '2.19.0';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -900,16 +905,18 @@ const T_INFO = {
   fala: ['Teste da fala', 'Acha os seus limiares pela respiração. Define as suas zonas sem depender de idade ou peso.'],
   c6: ['Caminhada de 6 minutos', 'Mede quanto você anda em 6 minutos. Ótimo para acompanhar a evolução.'],
   rockport: ['Caminhada de 1,6 km', 'Estima o seu VO₂máx (condicionamento) caminhando rápido.'],
-  cooper: ['Corrida de 12 minutos', 'Estima o seu VO₂máx correndo. Só para quem já corre 20 min sem parar.'] };
+  cooper: ['Corrida de 12 minutos (Cooper)', 'Estima o seu VO₂máx correndo. Só para quem já corre 20 min sem parar.'],
+  banco: ['Teste do banco (3 minutos)', 'Estima o seu VO₂máx subindo e descendo um degrau. Dá para fazer em casa.'],
+  fox: ['Teste de Fox (bicicleta)', 'Estima o seu VO₂máx pedalando 5 minutos numa carga fixa.'] };
 const TEXTO_FALA = 'Eu estou treinando para ficar mais forte e mais saudável. Cada passo que dou hoje me deixa mais perto do meu objetivo. Respiro com calma, mantenho o ritmo e sigo em frente, um dia de cada vez.';
 const mmss = x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
 function testeResumo(t) {
   const v = t.v || {}, rec = v.fc && v.fc1 && v.fc > v.fc1 ? ` · recuperou ${Math.round(v.fc - v.fc1)} bpm em 1 min` : '';
   return t.tipo === 'repouso' ? `${Math.round(v.rep)} bpm` : t.tipo === 'fala' ? `L1 ${v.l1 || '–'} · L2 ${v.l2 || '–'} bpm`
     : t.tipo === 'c6' ? `${fmtN(v.m)} m${v.pct ? ` · ${fmtN(v.pct)}% do previsto` : ''}${rec}`
-    : t.tipo === 'rockport' ? `VO₂máx ~${fmtN(v.vo2, 1)}${v.t ? ` · ${mmss(v.t)}` : ''}${rec}` : t.tipo === 'cooper' ? `VO₂máx ~${fmtN(v.vo2, 1)} · ${fmtN(v.m)} m${rec}` : '';
+    : t.tipo === 'rockport' ? `VO₂máx ~${fmtN(v.vo2, 1)}${v.t ? ` · ${mmss(v.t)}` : ''}${rec}` : t.tipo === 'cooper' ? `VO₂máx ~${fmtN(v.vo2, 1)} · ${fmtN(v.m)} m${rec}` : t.tipo === 'banco' || t.tipo === 'fox' ? `VO₂máx ~${fmtN(v.vo2, 1)}${v.fc ? ` · FC ${Math.round(v.fc)} bpm` : ''}` : '';
 }
-const T_PRINC = { repouso: ['rep', -1, ' bpm'], fala: ['l1', 0, ' bpm no L1'], c6: ['m', 1, ' m'], rockport: ['vo2', 1, ''], cooper: ['vo2', 1, ''] };
+const T_PRINC = { repouso: ['rep', -1, ' bpm'], fala: ['l1', 0, ' bpm no L1'], c6: ['m', 1, ' m'], rockport: ['vo2', 1, ''], cooper: ['vo2', 1, ''], banco: ['vo2', 1, ''], fox: ['vo2', 1, ''] };
 function testeDelta(L) {
   if (L.length < 2) return ''; const [k, sinal, u] = T_PRINC[L[0].tipo]; const a = L[0].v[k], b = L[L.length - 1].v[k]; if (!a || !b) return '';
   const d = a - b; if (Math.abs(d) < 0.05) return `igual ao primeiro teste (${dataBR(L[L.length - 1].data)})`;
@@ -931,7 +938,8 @@ function formTeste(k) {
   if (k === 'rockport') return `<ol class="ts-ol"><li>Percurso plano de <b>1,6 km</b> (4 voltas numa pista de 400 m, ou na esteira sem inclinação).</li><li>Aqueça 5 minutos e caminhe <b>o mais rápido que conseguir, sem correr</b>.</li><li>Anote o tempo, a FC <b>logo ao terminar</b> e a FC 1 minuto depois.</li></ol>${falta}
     <div class="ts-g">${inp('min', 'Minutos')}${inp('seg', 'Segundos')}${inp('fc', 'FC no fim')}${inp('fc1', 'FC 1 min depois', 'opcional')}</div>`;
   if (k === 'cooper') return `<ol class="ts-ol"><li>Só se você já corre <b>20 minutos sem parar</b> e está liberado para esforço intenso.</li><li>Aqueça 10 minutos. Numa pista ou percurso plano medido, corra <b>o máximo de distância em 12 minutos</b>, num ritmo forte e constante.</li><li>Anote a distância, a FC no fim e a FC 1 minuto depois.</li></ol>
-    <div class="ts-g">${inp('m', 'Distância (m)')}${inp('fc', 'FC no fim', 'opcional')}${inp('fc1', 'FC 1 min depois', 'opcional')}</div>`;
+    ${CARDIO.guiaFC()}<div class="ts-g">${inp('m', 'Distância (m)')}${inp('fc', 'FC no fim', 'opcional')}${inp('fc1', 'FC 1 min depois', 'opcional')}</div>`;
+  if (k === 'banco' || k === 'fox') return APLUS.formTeste(k);
   return '';
 }
 function linhaEst(n) { return `<div class="ts-r"><span>${n}</span><input class="e-r" placeholder="ritmo (ex: 5 km/h)"><input class="e-fc" inputmode="numeric" placeholder="FC"><div class="e-f">${[['s', 'Fácil'], ['m', 'Difícil'], ['n', 'Não dá']].map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div></div>`; }
@@ -947,6 +955,7 @@ function calcTeste(k, box) {
     v.l1 = Math.round(E[l1i][1]); v.l2 = Math.round(E[iN][1]); if (!(v.l2 > v.l1)) return 'A FC do “Não dá” precisa ser maior que a do estágio difícil. Confira os números.';
     v.est = E; v.eq = (box.querySelector('.ts-eq .on') || {}).dataset ? box.querySelector('.ts-eq .on').dataset.eq : '';
   }
+  if (k === 'banco' || k === 'fox') { const r = APLUS.calcTeste(k, g); if (typeof r === 'string') return r; Object.assign(v, r); }
   if (k === 'c6' || k === 'cooper') { v.m = g('m'); if (!pos(v.m) || v.m > (k === 'c6' ? 1500 : 6000)) return 'Anote a distância em metros.'; }
   if (k === 'rockport') { const t = (g('min') || 0) * 60 + (g('seg') || 0); if (!(t > 300 && t < 2400)) return 'Anote o tempo (minutos e segundos).'; v.t = t; }
   ['fc', 'fc1'].forEach(f => { const n = g(f); if (n >= 40 && n <= 230) v[f] = Math.round(n); });
@@ -967,7 +976,7 @@ function blocoTestes() {
   const T = testesTodos();
   return `<h3 class="ev-h">Seus testes</h3><p class="ev-s" style="margin:-2px 2px 8px">Refaça a cada 6 a 8 semanas, nas mesmas condições, para ver a sua evolução.</p>${K.map(k => { const L = T.filter(t => t.tipo === k);
     return `<div class="ev-c ts" data-t="${k}"><div class="ev-t"><b>${T_INFO[k][0]}</b>${L.length ? `<i class="ts-d">${dataBR(L[0].data)}${L[0].data <= isoMenos(42) ? '<i class="ts-venc">hora de refazer</i>' : ''}</i>` : ''}</div>
-      ${L.length ? `<div class="ev-r"><div><span class="ev-n ts-n">${testeResumo(L[0]).split(' · ')[0]}</span><span class="ev-l">${testeResumo(L[0]).split(' · ').slice(1).join(' · ') || 'último resultado'}</span></div>${L.length >= 2 ? spark(L.slice().reverse().map(t => t.v[T_PRINC[k][0]]), 110, 34, '#e0245e') : ''}</div>${L.length >= 2 ? `<p class="ev-s">${testeDelta(L)}</p>` : ''}` : `<p class="ev-s">${T_INFO[k][1]}</p>`}
+      ${L.length ? `<div class="ev-r"><div><span class="ev-n ts-n">${testeResumo(L[0]).split(' · ')[0]}</span><span class="ev-l">${testeResumo(L[0]).split(' · ').slice(1).join(' · ') || 'último resultado'}</span></div>${L.length >= 2 ? spark(L.slice().reverse().map(t => t.v[T_PRINC[k][0]]), 110, 34, '#e0245e') : ''}</div>${L.length >= 2 ? `<p class="ev-s">${testeDelta(L)}</p>` : ''}${APLUS.tabela(L[0].v)}` : `<p class="ev-s">${T_INFO[k][1]}</p>`}
       <details class="ts-dt"><summary>${L.length ? 'Refazer o teste' : 'Fazer o teste'}</summary><div class="ts-b">${formTeste(k)}<button type="button" class="bt ts-ok">Calcular e salvar</button><p class="ts-msg"></p></div></details></div>`; }).join('')}`;
 }
 function ligarTestes(sec) {
@@ -1584,7 +1593,7 @@ function montarTreino(app) {
       let rot = Array.isArray(x.rot) && x.rot.length ? x.rot : null;
       /* perfil próprio do treinador: a técnica trocada por ele muda a tabela, o selo e o passo a passo deste exercício */
       if (x.tec) pintarTecArt(art, x, L, i);
-      const n = Math.max(rot ? rot.length : (x.series || 1), (r0.sets || []).length);
+      const n = Math.max(rot ? rot.length : APLUS.series(x, k), (r0.sets || []).length);
       const ultTxt = h ? `Última vez (${dataBR(h.data)}): ${h.sets.filter(z => z.kg || z.reps).map(z => `${z.kg ? kgTxt(z.kg) : '—'} kg × ${z.reps || '—'}`).join(' · ')}` : '';
       const dica = dicaProgressao(x, h);
       const metaH = usaAlt ? null : proxMeta(x, h), Fx = faixaDe(x);
@@ -1640,6 +1649,7 @@ function montarTreino(app) {
       div.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => { div.dataset.alt = b.dataset.alt; div.querySelectorAll('[data-alt]').forEach(o => o.classList.toggle('on', o === b)); const hh = histDe(x, b.dataset.alt === '1'); const u = div.querySelector('.lg-ult'); const t = hh ? `Última vez (${dataBR(hh.data)}): ${hh.sets.filter(z => z.kg || z.reps).map(z => `${z.kg ? kgTxt(z.kg) : '—'} kg × ${z.reps || '—'}`).join(' · ')}` : ''; if (u) u.textContent = t; else if (t) div.querySelector('.lg-h').insertAdjacentHTML('beforeend', `<span class="lg-ult">${esc(t)}</span>`); salvarRascunho(k); });
       if (usaAlt) div.dataset.alt = '1';
       if ((r0.sets || []).some(z => z.kg || z.reps)) art.classList.add('feito');
+      APLUS.ex(art, div, x, k, h, i, r0);   /* lista com check, tipo do treino, progressão do dia e cargas do método */
     });
     const CD = TR[k].cardio || [];
     CD.forEach(c => { const art = sess.querySelector(`article.cardio[data-cid="${c.id}"]`); if (!art) return; const r = (rasc['c:' + c.id]) || {};
@@ -1658,19 +1668,20 @@ function montarTreino(app) {
     const rs = rasc._s || {};
     fim.innerHTML = `<div class="lg-sess"><b>Como foi o treino de hoje?</b><span>Esforço da sessão inteira: 0 = muito leve, 10 = o máximo que você aguenta</span><div class="pse">${[...Array(11)].map((_, i) => `<button type="button" data-p="${i}" class="${String(rs.pse) === String(i) ? 'on' : ''}">${i}</button>`).join('')}</div><label>Duração (min)<input class="s-min" inputmode="numeric" value="${esc(rs.min || '')}" placeholder="${esc(String(minDesde(k) || ''))}"></label></div>
       <button class="bt" type="button">${feito ? 'Atualizar' : 'Salvar'} treino ${deDia(dr)}</button><p>${feito ? `Você já salvou este treino ${dr === hojeISO() ? 'hoje' : 'para ' + nomeDiaReg(dr)}. Pode corrigir e salvar de novo.` : dr === hojeISO() ? 'Anote o que fizer e salve no fim. Fica guardado mesmo sem internet.' : `Vai ficar registrado como treino ${deDia(dr)}.`}</p>`;
-    sess.appendChild(fim); fim.dataset.k = k; montarGo(sess, k);
+    sess.appendChild(fim); fim.dataset.k = k; montarGo(sess, k); APLUS.sess(sess, k);
     if (rs.pse !== undefined && rs.pse !== '') fim.dataset.pse = String(rs.pse);
     fim.querySelectorAll('.lg-sess .pse button').forEach(b => b.onclick = () => { fim.dataset.pse = fim.dataset.pse === b.dataset.p ? '' : b.dataset.p; fim.querySelectorAll('.lg-sess .pse button').forEach(o => o.classList.toggle('on', o.dataset.p === fim.dataset.pse)); salvarRascunho(k); });
     fim.querySelector('.s-min').addEventListener('input', () => salvarRascunho(k));
     fim.querySelector('.bt').onclick = () => salvarTreino(k, fim);
   });
+  APLUS.treino(app);
 }
 function lerSessao(k) {
   const out = {};
   document.querySelectorAll(`.lg[data-k="${k}"]:not(.cdlg)`).forEach(div => {
     const sets = [...div.querySelectorAll('.lg-r')].map(r => { const o = { kg: r.querySelector('.kg').value.trim().replace(',', '.'), reps: r.querySelector('.rp').value.trim() }; if (r.classList.contains('ok')) o.ok = 1; if (r.dataset.rot && !/^\d+$/.test(r.dataset.rot)) o.rot = r.dataset.rot; return o; });
     while (sets.length && !sets[sets.length - 1].kg && !sets[sets.length - 1].reps) sets.pop();
-    out[div.dataset.uid] = { sets, nota: div.querySelector('.lg-nota').value.trim(), alt: div.dataset.alt === '1', rir: div.dataset.rir || '' }; if (div.dataset.fmt) out[div.dataset.uid].fmt = div.dataset.fmt;
+    out[div.dataset.uid] = { sets, nota: div.querySelector('.lg-nota').value.trim(), alt: div.dataset.alt === '1', rir: div.dataset.rir || '' }; if (div.dataset.fmt) out[div.dataset.uid].fmt = div.dataset.fmt; if (div.dataset.fim) out[div.dataset.uid].fim = 1;
     const al = div.querySelector('.aq-alvo'); if (al && al.dataset.mexeu) out[div.dataset.uid].alvo = al.value.trim();
   });
   const fm = document.querySelector(`.lg-fim[data-k="${k}"]`); if (fm) out._s = { pse: fm.dataset.pse || '', min: (fm.querySelector('.s-min') || {}).value || '' };
@@ -1683,7 +1694,7 @@ function marcarInicio(k) { const key = 'ini.' + dataReg() + '.' + k; if (!LS.get
 function minDesde(k) { const t = LS.get('ini.' + dataReg() + '.' + k, 0); if (!t) return 0; const m = Math.round((Date.now() - t) / 60000); return m >= 5 && m <= 240 ? m : 0; }
 function salvarTreino(k, fim) {
   const dados = lerSessao(k); const L = (SNAP.treino[k] || {}).ex || [];
-  const exs = L.map(x => { const d = dados[x.uid] || {}, alt = !!(x.alt && d.alt); const o = { uid: x.uid, exId: alt ? x.alt.exId : x.exId, n: alt ? x.alt.n : x.n, alt: alt ? 1 : undefined, sets: (d.sets || []).map(z => { const c = Object.assign({}, z); delete c.ok; return c; }), nota: d.nota || '' }; if (d.rir !== undefined && d.rir !== '') o.rir = +d.rir; if (d.fmt) o.fmt = d.fmt; return o; }).filter(x => x.sets.length || x.nota);
+  const exs = L.map(x => { const d = dados[x.uid] || {}, alt = !!(x.alt && d.alt); const o = { uid: x.uid, exId: alt ? x.alt.exId : x.exId, n: alt ? x.alt.n : x.n, alt: alt ? 1 : undefined, sets: (d.sets || []).map(z => { const c = Object.assign({}, z); delete c.ok; return c; }), nota: d.nota || '' }; if (d.rir !== undefined && d.rir !== '') o.rir = +d.rir; if (d.fmt) o.fmt = d.fmt; if (d.fim) o.fim = 1; return o; }).filter(x => x.sets.length || x.nota || x.fim);
   const cardio = ((SNAP.treino[k] || {}).cardio || []).map(c => { const d = dados['c:' + c.id] || {}; const o = { id: c.id, mod: c.mod, eq: c.eq, zona: c.zona, min: d.min, fc: d.fc, km: d.km, pse: d.pse, nota: d.nota }; if (c.mod === 'ativ') { o.an = c.an; o.met = c.met; } return o; }).filter(c => c.min || c.fc || c.km || c.pse !== '' && c.pse != null || c.nota);
   if (!exs.length && !cardio.length) { aviso(L.length ? 'Anote pelo menos uma série antes de salvar.' : 'Anote o tempo ou o esforço do cardio antes de salvar.'); return; }
   const data = dataReg(); const feitos = LS.get('feitos', []);

@@ -49,15 +49,17 @@ function seriesValidas(x) {
   return x.fmt === 'cluster' ? s * 2 : x.fmt === 'backoff' ? s + 1 : x.fmt === 'drop' ? s + nDrops(x) : x.fmt === 'restpause' ? s + Math.max(1, Math.round(nMinis(x) / 2)) : s;
 }
 function rirTxt(r) { return !r ? '' : r === 'Falha' ? 'Até a falha' : `RIR ${r}`; }
+/* método da biblioteca (metodos.js): % da carga máxima de cada série, quando o método define */
+const pcDe = (x, i) => (x.pcs && G.MET ? G.MET.pctSerie(x, i) : null);
 function linhasPresc(x, rir = true) {
   const L = [];
   (x.aq || []).forEach((s, i) => L.push({ t: (x.aq.length > 1 ? `Aquec. ${i + 1}` : 'Aquec.'), r: s.r, c: s.c !== '' && s.c != null ? s.c + '%' : '', d: s.d, aq: true }));
   (x.fd || []).forEach((s, i) => L.push({ t: (x.fd.length > 1 ? `Feeder ${i + 1}` : 'Feeder'), r: s.r, c: s.c !== '' && s.c != null ? s.c + '%' : '', d: s.d, aq: true }));
   const n = Math.max(1, Math.round(num(x.series) || 1));
-  if (x.fmt === 'cluster') { const c = x.cl || {}; for (let i = 0; i < n; i++) L.push({ t: n > 1 ? `Cluster ${i + 1}` : 'Cluster', r: `${c.b || 6} × ${c.r || 4}`, c: x.cg ? `${x.cg} da carga habitual` : (rir && rirTxt(x.rir)) || 'mesma carga', d: `${c.p || '10–20 s'} entre blocos${i < n - 1 ? ` · ${x.desc || '2 min'} depois` : ''}` }); }
-  else for (let i = 0; i < n; i++) { const v = svDe(x, i); L.push({ t: String(i + 1), r: v.r, c: rir ? rirTxt(v.rir) : '', d: v.d }); }
+  if (x.fmt === 'cluster') { const c = x.cl || {}; for (let i = 0; i < n; i++) L.push({ t: n > 1 ? `Cluster ${i + 1}` : 'Cluster', r: `${c.b || 6} × ${c.r || 4}`, c: x.cg ? `${x.cg} da carga habitual` : pcDe(x, 0) ? `~${pcDe(x, 0)}% da máx.` : (rir && rirTxt(x.rir)) || 'mesma carga', d: `${c.p || '10–20 s'} entre blocos${i < n - 1 ? ` · ${x.desc || '2 min'} depois` : ''}` }); }
+  else for (let i = 0; i < n; i++) { const v = svDe(x, i), pc = pcDe(x, i); L.push({ t: String(i + 1), r: v.r, c: [rir ? rirTxt(v.rir) : '', pc ? `~${pc}% da máx.` : ''].filter(Boolean).join(' · '), d: v.d }); }
   if (x.fmt === 'backoff') L.push({ t: 'Backoff', r: svDe(x, n - 1).r, c: '−5 a 10%', d: '30–40 s antes' });
-  if (x.fmt === 'drop') { const k = nDrops(x), p = Math.round(num(x.drp) || 20); for (let i = 1; i <= k; i++) L.push({ t: k > 1 ? `Drop ${i}` : 'Drop', r: 'até a falha', c: x.drp ? `−${p}% da anterior` : '−20 a 30%', d: '10 s antes' }); }
+  if (x.fmt === 'drop') { const k = nDrops(x), p = Math.round(num(x.drp) || 20); for (let i = 1; i <= k; i++) L.push({ t: k > 1 ? `Drop ${i}` : 'Drop', r: 'até a falha', c: x.pcd && x.pcd[i - 1] ? `~${x.pcd[i - 1]}% da máx.` : x.drp ? `−${p}% da anterior` : '−20 a 30%', d: '10 s antes' }); }
   if (x.fmt === 'restpause') { const k = nMinis(x); for (let i = 1; i <= k; i++) L.push({ t: `Mini ${i}`, r: String(x.rpm || '3–5'), c: 'mesma carga', d: `${x.rpp || '15–20 s'} antes` }); }
   return L;
 }
@@ -176,6 +178,7 @@ function comoFazer(x, o = {}) {
   const R = String(svFaixa(x) || x.reps || ''), reps = R ? `${R} repetições` : 'as repetições indicadas', desc = x.desc || '2 min';
   const res = !(rir && x.rir) ? 'parando quando sentir que faria só mais 1 ou 2' : x.rir === 'Falha' ? 'até a falha' : `parando com ${x.rir} repetições na reserva`;
   const bi = o.bi && o.bi.pos === 1 ? o.bi : null, P = []; let tit = '', S = '', kg = '';
+  if (x.met && G.MET && !bi) { const h = G.MET.comoHTML(x, { sub }); if (h) return h; }
   if (fm === 'cluster') {
     const c = x.cl || {}, b = Math.max(1, Math.round(num(c.b) || 6)), r = Math.max(1, Math.round(num(c.r) || 4)), pz = c.p || '10–20 s', cg = String(x.cg || '').trim();
     const cgN = cg.replace(/^[+−-]\s*/, '');
@@ -228,7 +231,7 @@ function comoFazer(x, o = {}) {
   return `<details class="como tec" open data-tec="${esc(bi && fm === 'normal' ? 'biset' : fm)}"><summary>${esc(tit)}</summary><div class="como-b"><ol>${P.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="como-s"><b>Quando subir a carga</b>${esc(S)}</p>${kg}</div></details>`;
 }
 /* o que a técnica muda na prescrição: a calculadora troca só estes campos */
-const CAMPOS_TEC = ['fmt', 'series', 'reps', 'rir', 'desc', 'cl', 'sv', 'drk', 'drp', 'rpk', 'rpm', 'rpp', 'cg', 'eqS'];
+const CAMPOS_TEC = ['fmt', 'series', 'reps', 'rir', 'desc', 'cl', 'sv', 'drk', 'drp', 'rpk', 'rpm', 'rpp', 'cg', 'eqS', 'met', 'pcs', 'pcd'];
 function soTec(x) { const o = {}; CAMPOS_TEC.forEach(k => { o[k] = x[k] === undefined ? null : clone(x[k]); }); return o; }
 
 G.TEC = { num, parseRest, T_BI, T_BACKOFF, T_DROP, T_MINI, nDrops, nMinis, svDe, svFaixa, seriesValidas, rirTxt, fmtLabel, rotulosSeries, linhasPresc, tabelaPresc,

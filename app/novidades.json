@@ -2,6 +2,18 @@
   "itens": [
     {
       "data": "2026-12-19",
+      "seq": "c",
+      "titulo": "Treino em lista, tipos de treino e teste de condicionamento",
+      "resumo": "Veja o treino como uma lista e marque cada exercício com um toque. O app também mostra quando o treino é de base, choque ou regenerativo e traz três testes de condicionamento.",
+      "texto": "Três novidades no seu treino.<br><br><b>Exercícios em lista</b>: no topo da sessão, escolha entre <b>Lista</b> e <b>Completo</b>. Na lista aparecem só os nomes: toque no nome para abrir o exercício e no check para marcar como feito. No completo, tudo continua aberto como antes.<br><br><b>Base, choque ou regenerativo</b>: quando a equipe programa, o topo do treino avisa qual é o tipo do dia. É o mesmo treino, com mais ou menos séries e carga, e os números já chegam ajustados para você.<br><br><b>Teste cardiorrespiratório</b>: na Evolução, o teste de Cooper, o do banco e o da bicicleta vêm com o passo a passo, explicam como medir a frequência cardíaca e mostram o seu resultado na tabela da sua idade.",
+      "link": "guia.html#lista",
+      "acao": {
+        "rotulo": "Abrir o meu treino",
+        "ir": "tb-t"
+      }
+    },
+    {
+      "data": "2026-12-19",
       "seq": "b",
       "titulo": "Recorde na hora, sua semana e mapa dos músculos",
       "resumo": "O app avisa quando você bate um recorde, mostra a tendência do seu peso, o mapa dos músculos da semana e as semanas completas seguidas.",
