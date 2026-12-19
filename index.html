@@ -517,6 +517,16 @@ footer span{font-size:13px;color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){.an-cv{display:none}.an-pt{animation:none}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.app-evo small::before{animation:none}}
+.app-nv{background:#f4f5f7}
+.nv-ph{position:relative;width:min(100%,300px);aspect-ratio:540/1169;border-radius:36px;padding:8px;background:var(--ink);box-shadow:0 30px 60px -28px rgba(200,255,61,.55);margin:0 auto}
+.nv-ph img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;border-radius:29px;opacity:0;animation:nvc 16s infinite}
+.nv-ph img:nth-child(1){animation-delay:0s}.nv-ph img:nth-child(2){animation-delay:4s}.nv-ph img:nth-child(3){animation-delay:8s}.nv-ph img:nth-child(4){animation-delay:12s}
+@keyframes nvc{0%{opacity:0}4%{opacity:1}25%{opacity:1}29%{opacity:0}100%{opacity:0}}
+.rl-ph{position:relative;width:min(100%,300px);aspect-ratio:540/1169;border-radius:36px;padding:8px;background:var(--ink);box-shadow:0 30px 60px -28px rgba(200,255,61,.55);margin:0 auto;overflow:hidden}
+.rl-ph img{display:block;width:100%;border-radius:29px 29px 0 0;animation:rlc 22s ease-in-out infinite alternate}
+@keyframes rlc{0%,8%{transform:translateY(0)}92%,100%{transform:translateY(calc(-100% + 560px))}}
+@media (max-width:899px){.app-nv .d3-demo{order:0}}
+@media (prefers-reduced-motion:reduce){.nv-ph img{animation:none}.nv-ph img:first-child{opacity:1}.rl-ph img{animation:none}}
 </style>
 </head>
 <body class="has-bar">
@@ -772,17 +782,17 @@ footer span{font-size:13px;color:var(--ink-2)}
       </div>
       <figure class="app-video" id="appVideo">
         <div class="phone-f">
-          <video id="appVid" src="site/app-video.mp4" poster="site/app-poster.jpg" muted loop playsinline preload="none" width="720" height="1280" aria-label="Vídeo: como os alunos registram treino, refeições, feedback e fotos no app AnabTech"></video>
+          <video id="appVid" src="site/app-video.mp4" poster="site/app-poster.jpg" muted loop playsinline preload="none" width="720" height="1280" aria-label="Vídeo: o app AnabTech no visual novo, com o registro da série e o recorde na hora, a refeição e a água em um toque, a sua semana, a tendência do peso, o mapa dos músculos e o relatório semanal"></video>
           <button class="vplay" type="button" id="appPlay" aria-label="Assistir ao vídeo"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="#0b0c0e" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
         </div>
-        <figcaption>Como os alunos usam o app · 39 s</figcaption>
+        <figcaption>O app no visual novo · 43 s</figcaption>
       </figure>
       <div class="app-copy">
         <ul class="feats">
         <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></i><div><b>Treino com vídeo de execução</b><span>Cada exercício com vídeo, séries, carga e descanso. E agora também em 3D, para girar e pausar.</span></div></li>
-        <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16V11M12 16V7M17 16v-3"/></svg></i><div><b>Registro de cada série</b><span>Você anota carga e repetições. A equipe acompanha a sua evolução semana a semana.</span></div></li>
-        <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 21V3c-2.2 0-3.5 2.5-3.5 6s1.3 5 3.5 5"/></svg></i><div><b>Dieta com substituições</b><span>Calorias e macros do dia, opções para trocar e um toque para marcar a refeição feita.</span></div></li>
-        <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 7v5l3 2"/></svg></i><div><b>Feedback semanal em 1 minuto</b><span>Peso, sono, energia e fome. A equipe analisa e ajusta o que for preciso.</span></div></li>
+        <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16V11M12 16V7M17 16v-3"/></svg></i><div><b>Registro de cada série</b><span>Você anota carga e repetições, e o app avisa na hora quando você bate a sua melhor marca. A equipe acompanha cada série.</span></div></li>
+        <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 21V3c-2.2 0-3.5 2.5-3.5 6s1.3 5 3.5 5"/></svg></i><div><b>Dieta com substituições</b><span>Calorias e macros do dia, opções para trocar e um toque para marcar a refeição feita, direto do topo do treino.</span></div></li>
+        <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 7v5l3 2"/></svg></i><div><b>Feedback semanal em 1 minuto</b><span>Peso, sono, energia e fome. A equipe analisa, ajusta o que for preciso e te manda o relatório da semana.</span></div></li>
         <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><div><b>Fotos de progresso</b><span>Frente, lado e costas enviadas pelo app, para comparar a sua evolução.</span></div></li>
         <li class="feat"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a4 4 0 0 1 4 4v10H8a4 4 0 0 1-4-4z"/><path d="M8 10h7M8 14h5"/></svg></i><div><b>Protocolo explicado</b><span>Cada técnica com texto e animação. Você entende o porquê de cada série.</span></div></li>
         </ul>
@@ -883,19 +893,56 @@ footer span{font-size:13px;color:var(--ink-2)}
       </div>
     </div>
 
-    <div class="app-evo">
+    <div class="app-3d app-nv" id="appEvo">
+  <div class="d3-copy">
+    <span class="d3-new">NOVO NO APP</span>
+    <h3>A sua evolução à vista, todo dia.</h3>
+    <p>Tudo o que você registra vira gráfico na hora. Você enxerga a semana, o peso e cada músculo, e sabe se está no caminho antes mesmo de a equipe falar com você.</p>
+    <ul class="d3-list">
+      <li><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8.5 20h7"/></svg></i><div><b>Recorde na hora</b><span>Bateu a sua melhor marca? O aviso aparece assim que você marca a série.</span></div></li>
+      <li><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 018 8"/></svg></i><div><b>Sua semana</b><span>Treinos, dieta e água de segunda a domingo, e quantas semanas completas seguidas você já fechou.</span></div></li>
+      <li><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c4-1 5-6 9-6s5 3 9 1"/><circle cx="7" cy="9" r="1"/><circle cx="17" cy="15" r="1"/></svg></i><div><b>Tendência do peso</b><span>Uma linha que tira a oscilação do dia a dia e mostra para onde o seu peso está indo de verdade.</span></div></li>
+      <li><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M8 9h8l-1 7h-6zM10 16l-1 5M14 16l1 5"/></svg></i><div><b>Mapa dos músculos</b><span>O corpo de frente e de costas, colorido pelo quanto do treino da semana você já fez em cada músculo.</span></div></li>
+    </ul>
+    <p class="d3-foot"><b>Do seu jeito:</b> escolha o estilo, o cenário de fundo e a cor do app. Montanhas, praia, pôr do sol, noite, neve e mais.</p>
+  </div>
+  <div class="d3-demo">
+    <div class="nv-ph" role="img" aria-label="Telas do app: o aviso de recorde, a sua semana, a tendência do peso e o mapa dos músculos">
+      <img src="site/app-recorde.jpg" alt="" loading="lazy" width="540" height="1169"><img src="site/app-semana.jpg" alt="" loading="lazy" width="540" height="1169"><img src="site/app-peso.jpg" alt="" loading="lazy" width="540" height="1169"><img src="site/app-musculos.jpg" alt="" loading="lazy" width="540" height="1169">
+    </div>
+    <p class="d3-cap">Telas reais do app, com um aluno de exemplo.</p>
+  </div>
+</div>
+<div class="app-3d app-nv" id="appRel">
+  <div class="d3-copy">
+    <span class="d3-new">NOVO NO APP</span>
+    <h3>Toda semana, um relatório. E uma conversa de verdade.</h3>
+    <p>A equipe olha os seus registros da semana, separa o que foi bem e o que ficou em falta e te manda no WhatsApp o seu relatório, com um recado escrito para você. Nada de mensagem automática: é a equipe falando com você sobre a sua semana.</p>
+    <ul class="d3-list">
+      <li><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></i><div><b>Mandou bem</b><span>Treinos feitos, recordes, refeições do plano: o que você conquistou na semana.</span></div></li>
+      <li><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true" stroke-width="2" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></i><div><b>Ficou em falta</b><span>O que precisa de atenção, explicado sem rodeio, para você saber onde ajustar.</span></div></li>
+      <li><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15l3-4 3 2 4-6"/></svg></i><div><b>Os números, explicados</b><span>Cargas exercício por exercício, dieta refeição por refeição, água, peso e sono, cada um com o que significa.</span></div></li>
+      <li><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8z"/></svg></i><div><b>Foco da próxima semana</b><span>Os pontos que a equipe definiu para você melhorar na semana seguinte.</span></div></li>
+    </ul>
+  </div>
+  <div class="d3-demo">
+    <div class="rl-ph" role="img" aria-label="Exemplo do relatório da semana: anéis de treinos, refeições e água, o que foi bem, o que ficou em falta e os números de treino e dieta"><img src="site/app-relatorio.jpg" alt="" loading="lazy" width="540" height="2910"></div>
+    <p class="d3-cap">Relatório real gerado pelo app, com um aluno de exemplo.</p>
+  </div>
+</div>
+<div class="app-evo">
       <div class="t">
         <small>Em evolução constante</small>
         <h3>O app cresce junto com os alunos.</h3>
         <p>Ele é atualizado o tempo todo. Cada necessidade de um aluno vira melhoria para todos, para o app dar conta de tudo o que você precisa no dia a dia. As novidades mais recentes:</p>
       </div>
       <ul class="news">
+        <li><em>NOVO</em>Relatório da semana com um recado da equipe, no WhatsApp</li>
+        <li><em>NOVO</em>Recorde na hora: o app avisa quando você bate a sua melhor marca</li>
+        <li><em>NOVO</em>Sua semana, tendência do peso e mapa dos músculos</li>
+        <li><em>NOVO</em>Visual novo: escolha o cenário e a cor do app</li>
         <li><em>NOVO</em>Descreva ou fotografe o que comeu: a IA calcula calorias e macros</li>
-        <li><em>NOVO</em>Comeu só uma parte? Marque quanto de cada alimento</li>
-        <li><em>NOVO</em>Trilha, luta, dança ou esporte entram no seu gasto do dia</li>
-        <li><em>NOVO</em>Água do dia e resumo da sua semana</li>
-        <li><em>NOVO</em>Cargas de aquecimento calculadas a partir da série válida</li>
-                <li><em>NOVO</em>Exercícios em 3D: gire, pause e veja cada fase</li>
+        <li><em>NOVO</em>Exercícios em 3D: gire, pause e veja cada fase</li>
       </ul>
     </div>
   </div>
@@ -927,7 +974,7 @@ footer span{font-size:13px;color:var(--ink-2)}
       <li class="step step-dark">
         <div class="step-top"><span class="step-num">4</span><span class="chip">Toda semana</span></div>
         <h3>Feedbacks semanais</h3>
-        <p>Uma vez por semana avaliamos juntos o seu progresso e alinhamos o que for preciso para a semana seguinte.</p>
+        <p>Uma vez por semana avaliamos juntos o seu progresso. Você recebe o relatório da semana com um recado da equipe e o foco para a semana seguinte.</p>
       </li>
     </ol>
     <div class="cta-strip">
