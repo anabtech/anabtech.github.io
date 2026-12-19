@@ -52,13 +52,13 @@ html.gl :is(h1,h2,h3,h4,b,strong,th,td,label,summary,small,span,p,div,li,a,em,i,
 html.gl :is(h1,h2,.sheet-t,.nv-t){letter-spacing:-.035em}
 
 /* ---------- entrada suave ---------- */
-@keyframes glRise{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(6px)}}
-html.gl.gl-ent #app main>.pg>*,html.gl.gl-ent #view>*{animation:glRise .7s cubic-bezier(.16,.84,.3,1) both}
-html.gl.gl-ent #app main>.pg>*:nth-child(2),html.gl.gl-ent #view>*:nth-child(2){animation-delay:.05s}
-html.gl.gl-ent #app main>.pg>*:nth-child(3),html.gl.gl-ent #view>*:nth-child(3){animation-delay:.1s}
-html.gl.gl-ent #app main>.pg>*:nth-child(4),html.gl.gl-ent #view>*:nth-child(4){animation-delay:.15s}
-html.gl.gl-ent #app main>.pg>*:nth-child(5),html.gl.gl-ent #view>*:nth-child(5){animation-delay:.2s}
-html.gl.gl-ent #app main>.pg>*:nth-child(n+6),html.gl.gl-ent #view>*:nth-child(n+6){animation-delay:.25s}
+@keyframes glRise{from{opacity:0;transform:translateY(10px)}}
+html.gl.gl-ent #app main>.pg>*:nth-child(-n+6),html.gl.gl-ent #view>*:nth-child(-n+6){animation:glRise .26s cubic-bezier(.2,.8,.2,1) both}
+html.gl.gl-ent #app main>.pg>*:nth-child(2),html.gl.gl-ent #view>*:nth-child(2){animation-delay:.025s}
+html.gl.gl-ent #app main>.pg>*:nth-child(3),html.gl.gl-ent #view>*:nth-child(3){animation-delay:.05s}
+html.gl.gl-ent #app main>.pg>*:nth-child(4),html.gl.gl-ent #view>*:nth-child(4){animation-delay:.075s}
+html.gl.gl-ent #app main>.pg>*:nth-child(5),html.gl.gl-ent #view>*:nth-child(5){animation-delay:.1s}
+html.gl.gl-ent #app main>.pg>*:nth-child(6),html.gl.gl-ent #view>*:nth-child(6){animation-delay:.12s}
 html.gl #app main>.pg{animation:none}
 
 /* ---------- peças comuns ---------- */
@@ -162,7 +162,7 @@ html.gl :is(.ev-n,.ev-k b,.pg-v b,.ag-t b,.ader-t b){font-weight:500;letter-spac
   html.gl .tmr{bottom:20px}html.gl .st{bottom:28px}
 }
 
-@media (prefers-reduced-motion:reduce){.glbg-i{animation:none;transition:none}.glbg-fx{display:none}.glsh-c{animation:none}html.gl.gl-ent #app main>.pg>*,html.gl.gl-ent #view>*{animation:none}}
+@media (prefers-reduced-motion:reduce){.glbg-i{animation:none;transition:none}.glbg-fx{display:none}.glsh-c{animation:none}html.gl.gl-ent #app main>.pg>*,html.gl.gl-ent #view>*{animation:none!important}}
 @media print{#glbg,#glsh,.gl-bt{display:none!important}}
 
 /* desenhos e gráficos em SVG com cor fixa de tema claro */
@@ -332,3 +332,14 @@ html.gl-vidro .rs-ag{background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)
 /* resumo do treino e relatório de 30 dias do aluno: recordes em vidro com fio de cor */
 html.gl .rs-pr>div{background:rgba(255,255,255,.06)!important;color:#fff!important;border:1px solid var(--ac-b);border-left:3px solid var(--ac)}
 html.gl .rs-pr small{color:var(--ac)!important}html.gl .rs-pr span{color:rgba(255,255,255,.76)}
+/* ===== fluidez (2.21.1) =====
+   O que pesava: a entrada de cada tela durava até 1 s e animava desfoque em blocos que já têm vidro; o cenário se mexia o tempo
+   todo por trás de dezenas de camadas com desfoque, que eram redesenhadas a cada quadro.
+   Agora: entrada de 0,26 s só com opacidade e deslocamento; no celular o cenário fica parado e o vidro usa um desfoque um pouco
+   menor (quase igual sobre a paisagem, bem mais barato); neve e aurora pausam enquanto a tela rola ou troca. */
+@media (hover:none),(pointer:coarse){
+  html.gl{--gl-bf:blur(18px) saturate(1.6)}
+  .glbg-i{animation:none;will-change:auto}
+  html.gl .sheet:not(.exn),html.gl .ov-c,html.gl .evx-c,html.gl .vov-c,html.gl .relov,html.gl .rs:not(.block),html.gl .cmp{-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6)}
+}
+#glbg.mov .glbg-i,#glbg.mov .glbg-fx,#glbg.mov .glbg-fx i{animation-play-state:paused}

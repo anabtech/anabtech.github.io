@@ -175,7 +175,11 @@
 
   /* ---------- entrada suave ao trocar de tela ---------- */
   var tEnt = 0;
-  function entrada() { if (reduz.matches || ST.m === 'classico') return; H.classList.remove('gl-ent'); void H.offsetWidth; H.classList.add('gl-ent'); clearTimeout(tEnt); tEnt = setTimeout(function () { H.classList.remove('gl-ent'); }, 1100); }
+  /* enquanto a tela troca ou rola, o cenário animado (neve, aurora, movimento) fica pausado: o vidro por cima não precisa ser redesenhado a cada quadro */
+  var tMov = 0;
+  function emMovimento(ms) { var bg = D.getElementById('glbg'); if (!bg) return; if (!bg.classList.contains('mov')) bg.classList.add('mov'); clearTimeout(tMov); tMov = setTimeout(function () { bg.classList.remove('mov'); }, ms || 320); }
+  window.addEventListener('scroll', function () { emMovimento(320); }, { passive: true, capture: true });
+  function entrada() { if (reduz.matches || ST.m === 'classico') return; emMovimento(520); H.classList.remove('gl-ent'); void H.offsetWidth; H.classList.add('gl-ent'); clearTimeout(tEnt); tEnt = setTimeout(function () { H.classList.remove('gl-ent'); }, 460); }
   D.addEventListener('change', function (e) { var t = e.target; if (t && t.name === 'tab' && t.type === 'radio') entrada(); }, true);
   D.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('[data-act="tab"], .tabbar label'); if (t) setTimeout(entrada, 0); }, true);
 
