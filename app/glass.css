@@ -270,3 +270,6 @@ html.gl .gl-rs-c{min-height:38px;padding:0 14px;border-radius:999px;border:1px s
 html.gl .gl-rs-c.rf{border-color:rgba(255,184,107,.55)}html.gl .gl-rs-c.ag{border-color:rgba(107,196,255,.55)}html.gl .gl-rs-c:active{transform:scale(.96)}
 html.gl-papel .gl-rs-q{border-top-color:rgba(11,12,14,.1)}html.gl-papel .gl-rs-c{color:#0b0c0e;background:rgba(255,255,255,.6);border-color:rgba(11,12,14,.16)}html.gl-papel .gl-rs-c.rf{border-color:#d97a16}html.gl-papel .gl-rs-c.ag{border-color:#1f86d6}
 html.gl .st{background:rgba(12,15,19,.92);color:#fff;border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+/* peso com tendência */
+html.gl-vidro .pg-l{stroke:#c8ff3d}html.gl-vidro .pg-u{fill:#c8ff3d}html.gl-vidro .pg-k i.l{background:#c8ff3d}html.gl-vidro .pg-g{stroke:rgba(255,255,255,.1)}html.gl-vidro .pg-p{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-x{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-k i.p{background:rgba(255,255,255,.5)}
+html.gl .pg-sv{background:none}

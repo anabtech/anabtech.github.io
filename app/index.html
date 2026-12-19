@@ -629,6 +629,7 @@ html[data-layout="pc"] .side-vis:hover{border-color:rgba(255,255,255,.4);color:#
 .dd-r.lv i{color:var(--ink)}
 
 /* Hoje em painel (2.19): resumo em números, registros do dia e adesão da semana ao lado das tarefas */
+.gr-t{font-size:15px;margin-top:8px}.gr-t b{font-weight:700}.gr-g{margin-top:10px}
 .rm-b textarea{width:100%;font-size:15px;line-height:1.5;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-field);padding:12px 13px;color:var(--ink);margin-top:10px;resize:vertical}
 .rm-l{display:flex;flex-direction:column;gap:8px;margin-top:12px}.rm-i{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);font-size:14px;line-height:1.4;cursor:pointer}
 .rm-i input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--ink)}.rm-i.b{border-left:3px solid var(--up)}.rm-i.a{border-left:3px solid #c98a00}
@@ -6060,7 +6061,7 @@ function paneRegistros(p, a) {
     ${a.portal && a.portal.ativo && !a.proprio ? `<div class="block cobreg"><div><b>Cobrar registros</b><span class="note">${(() => { const u = ultRegistro(a); return u ? 'Último registro em ' + dataBR(u) + (difDias(u, todayISO()) >= 4 ? ' · há ' + difDias(u, todayISO()) + ' dias' : '') : 'Ainda não registrou nada pelo app'; })()}</span></div><button class="btn btn-ink btn-sm" type="button" data-act="finMsg" data-id="${esc(a.id)}" data-t="registro">Cobrar registros</button></div>` : ''}
     ${F.length || T.length || Object.keys(Dd).length || (R.fotos || []).length || (R.testes || []).length ? '' : `<div class="empty"><b>Nenhum registro ainda</b>Quando o aluno anotar cargas, marcar refeições, mandar feedback ou fotos na página dele, aparece aqui.</div>`}
     ${F.length || T.length || Object.keys(Dd).length ? `<div class="block cobreg rl-cta"><div><b>Relatório do aluno</b><span class="note">Cargas, treinos, cardio, refeições, calorias e macros, água, peso e feedbacks, comparados com o período anterior. A imagem vai para o WhatsApp com o seu recado; o completo sai em PDF.</span></div><div class="opts">${REL_N.map(n => `<button class="btn btn-${n === 7 ? 'ink' : 'line'} btn-sm" type="button" data-act="rel" data-n="${n}">${n} dias</button>`).join('')}</div></div>` : ''}
-    ${nvSec('fotos') ? `<p class="nv-ln">Fotos${nvSec('fotos')}</p>` : ''}${fotosHTML(a)}${(h => h ? `<h2 class="sub-t">Peso</h2>${h}` : '')(pesoHTML(a))}${fbH ? `<h2 class="sub-t">Feedbacks${nvSec('feedbacks')}</h2>${fbH}` : ''}${(b => b ? `<h2 class="sub-t">Gasto e ingestão</h2>${b}` : '')(balancoHTML(a, dias))}${dietaH ? `<h2 class="sub-t">Dieta${nvSec('dieta')}</h2>${dietaH}` : ''}
+    ${nvSec('fotos') ? `<p class="nv-ln">Fotos${nvSec('fotos')}</p>` : ''}${fotosHTML(a)}${(h => h ? `<h2 class="sub-t">Peso</h2>${h}` : '')(pesoHTML(a))}${fbH ? `<h2 class="sub-t">Feedbacks${nvSec('feedbacks')}</h2>${fbH}` : ''}${(b => b ? `<h2 class="sub-t">Gasto e ingestão</h2>${b}` : '')(gastoRealHTML(a) + balancoHTML(a, dias))}${dietaH ? `<h2 class="sub-t">Dieta${nvSec('dieta')}</h2>${dietaH}` : ''}
     ${T.length || (R.testes || []).length ? evoCoachHTML(a) : ''}
     ${trH ? `<h2 class="sub-t">Treinos registrados${nvSec('treinos')}</h2><div class="tr-grid">${trH}</div>${T.length > 8 && !UI.regMais ? `<div class="btns"><button class="btn btn-line" type="button" data-act="regMais">Ver todos os ${T.length} treinos</button></div>` : ''}` : ''}`;
   carregarFotos(p);
@@ -6213,6 +6214,38 @@ function balancoDia(a, d) {
   const ex = itens.reduce((s, x) => s + x.kcal, 0), ing = D && D.soma ? D.soma[0] : null;
   return { d, base: b, ps, itens, ex, gasto: b + ex, ing, feitas: D ? D.det.length : 0, prev: D ? D.todas.length : 0, parc: D ? D.det.filter(r => r.parc).length : 0, ok: isFinite(base) };
 }
+/* tendência do peso: média móvel exponencial no tempo (cerca de 10% por dia), para tirar a oscilação diária. P: [[data ISO, kg]] em ordem */
+function tendPeso(P) {
+  if (!P || !P.length) return null; const dd = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+  let t = P[0][1]; const tr = [[P[0][0], t]]; for (let i = 1; i < P.length; i++) { const dt = Math.max(1, dd(P[i - 1][0], P[i][0])); t += (1 - Math.pow(0.9, dt)) * (P[i][1] - t); tr.push([P[i][0], t]); }
+  const ult = tr[tr.length - 1], lim = ult[0], ini = tr.filter(q => dd(q[0], lim) <= 21)[0], span = dd(ini[0], lim);
+  return { tr, ult: ult[1], taxa: span >= 7 && tr.length >= 4 ? (ult[1] - ini[1]) / span * 7 : null, span, n: P.length };
+}
+/* gasto real estimado: o que o aluno comeu, corrigido pelo que o peso fez (cerca de 7.700 kcal por kg). Só com dados suficientes. */
+function gastoReal(a) {
+  const dias = [...Array(21)].map((_, i) => isoMenosDias(todayISO(), i)), B = dias.map(d => balancoDia(a, d)).filter(b => b && b.ok);
+  const comp = B.filter(b => b.ing != null && b.prev && b.feitas >= b.prev), ini = dias[dias.length - 1];
+  const P = relPesos(a).map(p => [p[0], p[1]]), Pj = P.filter(p => p[0] >= ini), T = tendPeso(P.filter(p => p[0] >= isoMenosDias(ini, 14)));
+  const span = Pj.length >= 2 ? difDias(Pj[0][0], Pj[Pj.length - 1][0]) : 0, falta = [];
+  if (comp.length < 10) falta.push(`${plur(10 - comp.length, 'dia', 'dias')} com todas as refeições marcadas (tem ${comp.length} nos últimos 21)`);
+  if (Pj.length < 6 || span < 10) falta.push(`pesagens em mais dias (tem ${Pj.length} nos últimos 21; precisa de 6, espalhadas por 10 dias ou mais)`);
+  if (falta.length || !T) return { ok: false, falta, nComp: comp.length, nPeso: Pj.length };
+  const trJ = T.tr.filter(q => q[0] >= ini), taxaDia = (trJ[trJ.length - 1][1] - trJ[0][1]) / Math.max(1, difDias(trJ[0][0], trJ[trJ.length - 1][0]));
+  const ing = comp.reduce((s, b) => s + b.ing, 0) / comp.length, calc = comp.reduce((s, b) => s + b.gasto, 0) / comp.length, real = ing - taxaDia * 7700;
+  return { ok: true, ing, calc, real, taxaSem: taxaDia * 7, nComp: comp.length, nPeso: Pj.length, conf: comp.length >= 16 && Pj.length >= 12 ? 'alta' : comp.length >= 13 && Pj.length >= 8 ? 'média' : 'baixa' };
+}
+function gastoRealHTML(a) {
+  const G = gastoReal(a); if (!G.ok && !G.nComp && !G.nPeso) return '';
+  if (!G.ok) return `<div class="block gr-b"><h3>Gasto real estimado</h3><p class="note" style="margin-top:4px">Ainda sem dados suficientes para estimar. Falta: ${G.falta.join('; ')}.</p></div>`;
+  const mx = Math.max(G.calc, G.real, G.ing, 1), dif = G.real - G.calc, sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), 1), M = metasDieta(a, 'unico'), meta = M.ok ? M.kcal : null;
+  const ln = (r, v, c) => `<span>${r}</span><i><u style="width:${v / mx * 100}%;background:${c}"></u></i><em>${relMil(v)} kcal</em>`;
+  return `<div class="block gr-b"><div class="row-sw"><h3 style="margin:0">Gasto real estimado</h3><span class="tag">confiança ${G.conf}</span></div>
+    <p class="gr-t"><b>${relMil(G.real)} kcal por dia.</b> ${Math.abs(dif) < 60 ? 'Praticamente igual ao calculado.' : `${relMil(Math.abs(dif))} ${dif > 0 ? 'acima' : 'abaixo'} do calculado.`}</p>
+    <div class="bl-b gr-g">${ln('Calculado', G.calc, 'var(--ink-3)')}${ln('Real estimado', G.real, 'var(--ink)')}${ln('Ingerido', G.ing, 'var(--data)')}</div>
+    <p class="note" style="margin-top:8px">Média de ${plur(G.nComp, 'dia', 'dias')} com a dieta completa e ${plur(G.nPeso, 'pesagem', 'pesagens')} nos últimos 21 dias. Tendência do peso: ${sg(G.taxaSem)} kg por semana. Conta: o que ele comeu, menos o que o peso mudou (cerca de 7.700 kcal por kg). É estimativa: depende de o aluno registrar tudo o que come.</p>
+    ${meta ? `<p class="note" style="margin-top:6px">Meta atual da dieta: ${relMil(meta)} kcal (${sg0(meta - G.real)} kcal em relação ao gasto real).</p>` : ''}</div>`;
+}
+const sg0 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + relMil(Math.abs(v));
 function balancoHTML(a, dias) {
   const L = dias.slice().reverse().map(d => balancoDia(a, d)).filter(b => b.ing != null || b.itens.length);
   if (!L.length) return '';

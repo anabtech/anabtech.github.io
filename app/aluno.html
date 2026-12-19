@@ -558,6 +558,8 @@ body.em-foco #tb-t:checked~main :is(#dreg,#mgAv,#lembAv,#pstAv,#nvAv,.bv,.ola,.w
 .lg-r.pr .lg-n::after{content:'recorde';display:block;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink,#4f6b00)}
 body.em-foco .prt{top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (prefers-reduced-motion:reduce){.prt{transition:none}}
+.pg-sv{display:block;width:100%;height:auto;margin-top:8px}.pg-g{stroke:var(--rule);stroke-width:1}.pg-x{font-size:8px;fill:var(--ink-3)}.pg-p{fill:var(--ink-3);opacity:.7}.pg-l{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.pg-u{fill:var(--ink)}
+.pg-k{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2);margin-top:6px}.pg-k i{display:inline-block;vertical-align:middle;margin-right:6px}.pg-k i.l{width:14px;height:3px;border-radius:3px;background:var(--ink)}.pg-k i.p{width:6px;height:6px;border-radius:50%;background:var(--ink-3)}.pg-k b{font-size:inherit;font-weight:600;color:var(--ink)}
 </style>
 <link rel="stylesheet" href="glass.css?v=1" data-gl>
 <script src="glass.js?v=1"></script>
@@ -2452,9 +2454,27 @@ async function cardTreino(R, dia) {
 
 /* ---------- 2.3: peso pelos feedbacks ---------- */
 function pesosTodos() { const M = {}; ((SNAP.evo || {}).peso || []).forEach(p => { if (p && +p[1] > 0) M[p[0]] = +p[1]; }); LS.get('pesos', []).forEach(p => { if (p && +p[1] > 0) M[p[0]] = +p[1]; }); return Object.entries(M).sort((a, b) => a[0].localeCompare(b[0])); }
+/* tendência do peso: média móvel exponencial no tempo (cerca de 10% por dia), para tirar a oscilação diária. P: [[data ISO, kg]] em ordem */
+function tendPeso(P) {
+  if (!P || !P.length) return null; const dd = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+  let t = P[0][1]; const tr = [[P[0][0], t]]; for (let i = 1; i < P.length; i++) { const dt = Math.max(1, dd(P[i - 1][0], P[i][0])); t += (1 - Math.pow(0.9, dt)) * (P[i][1] - t); tr.push([P[i][0], t]); }
+  const ult = tr[tr.length - 1], lim = ult[0], ini = tr.filter(q => dd(q[0], lim) <= 21)[0], span = dd(ini[0], lim);
+  return { tr, ult: ult[1], taxa: span >= 7 && tr.length >= 4 ? (ult[1] - ini[1]) / span * 7 : null, span, n: P.length };
+}
+function pesoGraf(P, T) {
+  const N = P.slice(-40), tr = T.tr.slice(-40), vs = N.map(p => p[1]).concat(tr.map(p => p[1])), mn = Math.min(...vs) - 0.3, mx = Math.max(...vs) + 0.3, W = 320, H = 132;
+  const t0 = new Date(N[0][0] + 'T12:00:00').getTime(), t1 = Math.max(t0 + 864e5, new Date(N[N.length - 1][0] + 'T12:00:00').getTime());
+  const X = d => 12 + (new Date(d + 'T12:00:00').getTime() - t0) / (t1 - t0) * (W - 50), Y = v => 10 + (mx - v) / (mx - mn) * (H - 22);
+  const gr = [mx - (mx - mn) * 0.1, (mx + mn) / 2, mn + (mx - mn) * 0.1];
+  return `<svg class="pg-sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Peso: pesagens e tendência">${gr.map(v => `<line x1="8" x2="${W - 34}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="pg-g"/><text x="${W - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" class="pg-x">${fmtN(v, 1)}</text>`).join('')}${N.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.3" class="pg-p"/>`).join('')}<polyline points="${tr.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" class="pg-l"/><circle cx="${X(tr[tr.length - 1][0]).toFixed(1)}" cy="${Y(tr[tr.length - 1][1]).toFixed(1)}" r="4.5" class="pg-u"/></svg>`;
+}
 function blocoPeso() {
-  const P = pesosTodos(); if (!P.length) return ''; const l = P[P.length - 1], f = P[0], d = l[1] - f[1];
-  return `<div class="ev-c"><div class="ev-t"><b>Peso</b><i class="ts-d">${dataBR(l[0])}</i></div><div class="ev-r"><div><span class="ev-n">${fmtN(l[1], 1)} kg</span><span class="ev-l">último feedback</span></div>${P.length >= 2 ? spark(P.map(p => p[1]), 120, 34, 'var(--ink)') : ''}</div><p class="ev-s">${P.length >= 2 ? `${Math.abs(d) < 0.05 ? 'Mesmo peso' : `<b>${d > 0 ? '+' : '−'}${fmtN(Math.abs(d), 1)} kg</b>`} desde ${dataBR(f[0])}. O peso oscila de um dia para o outro; o que conta é a tendência de várias semanas.` : 'Vem do seu feedback semanal. Com dois feedbacks você já vê a tendência.'}</p></div>`;
+  const P = pesosTodos(); if (!P.length) return ''; const l = P[P.length - 1], f = P[0], d = l[1] - f[1], T = tendPeso(P);
+  if (P.length >= 4 && T) { const tx = T.taxa, dir = tx == null || Math.abs(tx) < 0.1 ? 'estável' : (tx < 0 ? 'caindo ' : 'subindo ') + fmtN(Math.abs(tx), 1) + ' kg por semana';
+    return `<div class="ev-c pg-c"><div class="ev-t"><b>Peso</b><i class="ts-d">${dataBR(l[0])}</i></div><div class="ev-r"><div><span class="ev-n">${fmtN(T.ult, 1)} kg</span><span class="ev-l">tendência · ${dir}</span></div></div>${pesoGraf(P, T)}
+      <div class="pg-k"><span><i class="l"></i>tendência</span><span><i class="p"></i>pesagem do dia</span><span>última: <b>${fmtN(l[1], 1)} kg</b></span></div>
+      <p class="ev-s">${Math.abs(d) < 0.05 ? 'Mesmo peso' : `<b>${d > 0 ? '+' : '−'}${fmtN(Math.abs(d), 1)} kg</b>`} desde ${dataBR(f[0])}. O peso sobe e desce todo dia por água, sal e intestino. A linha mostra para onde você está indo de verdade: olhe para ela, não para o número de hoje.</p></div>`; }
+  return `<div class="ev-c"><div class="ev-t"><b>Peso</b><i class="ts-d">${dataBR(l[0])}</i></div><div class="ev-r"><div><span class="ev-n">${fmtN(l[1], 1)} kg</span><span class="ev-l">última pesagem</span></div>${P.length >= 2 ? spark(P.map(p => p[1]), 120, 34, 'var(--ink)') : ''}</div><p class="ev-s">${P.length >= 2 ? `${Math.abs(d) < 0.05 ? 'Mesmo peso' : `<b>${d > 0 ? '+' : '−'}${fmtN(Math.abs(d), 1)} kg</b>`} desde ${dataBR(f[0])}. Com 4 pesagens aparece a linha de tendência, que tira a oscilação do dia a dia.` : 'Registre o peso na aba Dieta, ao acordar. Com 4 pesagens aparece a linha de tendência.'}</p></div>`;
 }
 /* ---------- 2.3: relatório dos últimos 30 dias ---------- */
 function contaMes() {
