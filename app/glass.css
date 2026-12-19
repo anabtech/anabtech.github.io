@@ -329,3 +329,6 @@ html.gl .block.rs .rs-cb i.ok{background:linear-gradient(180deg,var(--ac2),var(-
 html.gl .block.rs .rs-cb i.md{background:rgba(234,179,8,.38)!important;border-top:2px solid #c99a06}html.gl .block.rs .rs-cb i.bx{background:rgba(239,68,68,.32)!important;border-top:2px solid #d9534a}
 html.gl-papel .block.rs .rs-cb{background:rgba(11,12,14,.05)}html.gl-vidro .block.rs .rs-cb{background:rgba(255,255,255,.06)}html.gl-vidro .block.rs .rs-cb em{border-top-color:rgba(255,255,255,.7)}
 html.gl-vidro .rs-ag{background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}html.gl-vidro .rs-ag.ok{background:var(--ac-s);color:var(--ac)}html.gl-papel .rs-ag{background:rgba(11,12,14,.06);color:#0b0c0e}html.gl-papel .rs-ag.ok{background:#0b0c0e;color:#fff}
+/* resumo do treino e relatório de 30 dias do aluno: recordes em vidro com fio de cor */
+html.gl .rs-pr>div{background:rgba(255,255,255,.06)!important;color:#fff!important;border:1px solid var(--ac-b);border-left:3px solid var(--ac)}
+html.gl .rs-pr small{color:var(--ac)!important}html.gl .rs-pr span{color:rgba(255,255,255,.76)}
