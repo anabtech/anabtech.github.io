@@ -278,3 +278,6 @@ html.gl .mm svg{background:none}
 html.gl-vidro .mm path,html.gl-vidro .mm ellipse{stroke:rgba(10,13,17,.9)}html.gl-vidro .mm-b,html.gl-vidro .mm-0{fill:rgba(255,255,255,.1)}html.gl-vidro .mm-1{fill:#ffb86b}html.gl-vidro .mm-2{fill:rgba(200,255,61,.3)}html.gl-vidro .mm-3{fill:rgba(200,255,61,.62)}html.gl-vidro .mm-4{fill:#c8ff3d}
 html.gl-vidro .mm-k i.mm-2{background:rgba(200,255,61,.3)}html.gl-vidro .mm-k i.mm-3{background:rgba(200,255,61,.62)}html.gl-vidro .mm-k i.mm-4{background:#c8ff3d}html.gl-vidro .mm-k i.mm-1{background:#ffb86b}
 html.gl-papel .mm path,html.gl-papel .mm ellipse{stroke:rgba(255,255,255,.9)}
+/* sua semana */
+html.gl .sw-a svg{background:none}html.gl-vidro .sw-a .t{stroke:rgba(255,255,255,.14)}html.gl-vidro .sw-a .p{stroke:#c8ff3d}html.gl-vidro .sw-a .p.rf{stroke:#ffb86b}html.gl-vidro .sw-a .p.ag{stroke:#6bc4ff}html.gl-vidro .sw-a b{color:#fff}
+html.gl-vidro .sw-q b{color:#c8ff3d}html.gl-vidro .sw-d i{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6)}html.gl-vidro .sw-d i.ok{background:rgba(200,255,61,.18);border-color:rgba(200,255,61,.5);color:#fff}html.gl-vidro .sw-d i.hj{outline-color:rgba(255,255,255,.7)}

@@ -563,6 +563,10 @@ body.em-foco .prt{top:calc(env(safe-area-inset-top,0px) + 12px)}
 .mm{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:300px;margin:12px auto 4px}.mm figure{margin:0;text-align:center}.mm svg{display:block;width:100%;height:auto}.mm figcaption{font-size:12px;color:var(--ink-2);margin-top:2px}
 .mm path,.mm ellipse{stroke:var(--card);stroke-width:1.4;stroke-linejoin:round}.mm-b{fill:var(--rule)}.mm-0{fill:var(--rule)}.mm-1{fill:#e8a04a}.mm-2{fill:#c9dc8a}.mm-3{fill:#9cc43c}.mm-4{fill:#5f8a00}
 .mm-k{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12px;color:var(--ink-2);margin:6px 0 14px}.mm-k i.mm-1{background:#e8a04a}.mm-k i.mm-2{background:#c9dc8a}.mm-k i.mm-3{background:#9cc43c}.mm-k i.mm-4{background:#5f8a00}.mm-k i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sw-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.sw-q{text-align:right;flex:none;max-width:110px}.sw-q b{display:block;font-size:26px;line-height:1;font-weight:700;letter-spacing:-.02em}.sw-q span{display:block;font-size:11px;line-height:1.25;color:var(--ink-2);margin-top:3px}
+.sw-g{display:flex;justify-content:space-around;gap:8px;margin:14px 0 4px}.sw-a{position:relative;text-align:center;width:86px}.sw-a svg{display:block;width:74px;height:74px;margin:0 auto}.sw-a circle{fill:none;stroke-width:6;stroke-linecap:round}.sw-a .t{stroke:var(--rule)}.sw-a .p{stroke:#5f8a00}.sw-a .p.rf{stroke:#d97a16}.sw-a .p.ag{stroke:#1f86d6}
+.sw-a b{position:absolute;left:0;right:0;top:27px;font-size:14px;font-weight:700;letter-spacing:-.02em}.sw-a span{display:block;font-size:11.5px;color:var(--ink-2);margin-top:5px}
+.sw-d{display:flex;gap:6px;margin:12px 0 10px}.sw-d i{flex:1;height:32px;border-radius:10px;border:1px solid var(--rule);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--ink-3)}.sw-d i.ok{background:var(--accent-soft,#eefad0);border-color:#9cc43c;color:var(--ink);font-weight:700}.sw-d i.hj{outline:1.5px solid var(--ink);outline-offset:1px}
 </style>
 <link rel="stylesheet" href="glass.css?v=1" data-gl>
 <script src="glass.js?v=1"></script>
@@ -1038,6 +1042,24 @@ function abrirExercicio(id) {
   const fechar = () => { ov.remove(); document.body.style.overflow = ''; };
   ov.querySelector('.evx-x').onclick = fechar; ov.addEventListener('click', ev => { if (ev.target === ov) fechar(); });
 }
+/* ---------- sua semana: treinos, dieta e água de segunda a domingo, e semanas completas seguidas ---------- */
+function blocoSemana(E) {
+  const hoje = hojeISO(), w0 = semanaISO(hoje), dom = dowISO(hoje) === 0, dias = new Set(); Object.values(E.ex).forEach(v => v.p.forEach(q => dias.add(q[0]))); (E.cardio || []).forEach(c => dias.add(c[0]));
+  const prev = diasDeTreino().length; if (!prev && !dias.size) return '';
+  const mais = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  const sem = ini => { let n = 0; for (let i = 0; i < 7; i++) if (dias.has(mais(ini, i))) n++; return n; };
+  const feitos = sem(w0), D = SNAP.dieta || {}; let fez = 0, pr = 0, agS = 0, agN = 0;
+  for (let i = 0; i < 7; i++) { const d = mais(w0, i); if (d > hoje) break; const e = LS.get('dieta.' + d, null), t = tipoDoDia(d), n = ((D.refs || {})[t] || []).length, f = e && e.feitas ? (e.feitas[t] || []).length : 0; if (n) { pr += n; fez += Math.min(f, n); } if (e && +e.agua > 0) { agS += +e.agua; agN++; } }
+  /* semanas completas seguidas: a atual só entra quando fecha; semana incompleta pausa a contagem, não zera o histórico */
+  let seq = 0, w = prev && feitos >= prev ? w0 : mais(w0, -7); if (prev) for (let k = 0; k < 104; k++) { if (sem(w) >= prev) { seq++; w = mais(w, -7); } else break; }
+  const metaAg = +D.agua || 0, C = 2 * Math.PI * 26, anel = (p, v, l, c) => `<div class="sw-a"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="26"/><circle class="p ${c}" cx="32" cy="32" r="26" stroke-dasharray="${(C * Math.max(0, Math.min(1, p))).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${v}</b><span>${l}</span></div>`;
+  const an = [prev ? anel(feitos / prev, `${feitos}/${prev}`, 'treinos', 'tr') : anel(0, String(feitos), 'treinos', 'tr'), pr ? anel(fez / pr, Math.round(fez / pr * 100) + '%', 'dieta seguida', 'rf') : '', agN ? anel(metaAg ? (agS / agN) / metaAg : 0, fmtN(agS / agN / 1000, 1) + ' L', 'água por dia', 'ag') : ''].join('');
+  const fal = prev ? Math.max(0, prev - feitos) : 0, tit = prev && feitos >= prev ? 'Semana fechada.' : dom ? 'Último dia da semana.' : 'Semana em andamento.';
+  const sub = prev ? (fal ? `${fal === 1 ? 'Falta 1 treino' : 'Faltam ' + fal + ' treinos'} para fechar.` : `${feitos} de ${prev} treinos feitos.`) : '';
+  return `<div class="ev-b sw"><div class="sw-h"><div><h3>Sua semana</h3><p class="ev-s" style="margin:2px 0 0">${tit} ${sub}</p></div>${seq ? `<div class="sw-q"><b>${seq}</b><span>${seq === 1 ? 'semana completa' : 'semanas completas seguidas'}</span></div>` : ''}</div>
+    <div class="sw-g">${an}</div><div class="sw-d">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((l, i) => { const d = mais(w0, i); return `<i class="${dias.has(d) ? 'ok' : ''}${d === hoje ? ' hj' : ''}" title="${dataBR(d)}">${l}</i>`; }).join('')}</div>
+    <p class="ev-s">A semana vai de segunda a domingo. Uma semana incompleta só pausa a contagem: na próxima semana completa ela recomeça.</p></div>`;
+}
 function montarEvolucao(sec) {
   const E = dadosEvo(), hoje = hojeISO(), h30 = isoMenos(30), FC = fcInfo();
   const L = Object.entries(E.ex).map(([id, v]) => ({ id, ...v })).filter(v => v.p.length >= 2).sort((a, b) => b.p.length - a.p.length);
@@ -1073,7 +1095,7 @@ function montarEvolucao(sec) {
     : FC.tipo === 'prov' ? 'Faixas provisórias pela idade. Faça o <b>teste da fala</b> acima para ter as suas.'
     : FC.tipo === 'karv' ? 'Pela sua reserva cardíaca (Karvonen): FC máxima e de repouso.'
     : FC.tipo === 'max' ? `Pela FC máxima de ${FC.max} bpm. Medir a FC de repouso deixa as faixas mais certas.` : FC.tipo === 'pse' ? 'No seu caso, guie-se pelo esforço e pela fala, não pelos batimentos.' : '';
-  sec.innerHTML = `<h2 class="sheet-t">Sua evolução</h2>${bannerFase()}
+  sec.innerHTML = `<h2 class="sheet-t">Sua evolução</h2>${bannerFase()}${(() => { try { return blocoSemana(dadosEvo()); } catch (e) { return ''; } })()}
     ${temAlgo ? '' : `<div class="ev-vz"><b>Sua evolução aparece aqui</b><span>Anote cargas e repetições no Treino e o tempo e o esforço do cardio. A partir do segundo treino de cada exercício você já vê a sua curva.</span></div>`}
     <div class="ev-k"><div><b>${ult4}</b><span>treinos nas últimas 4 semanas</span></div><div><b>${recs}</b><span>${recs === 1 ? 'recorde' : 'recordes'} nos últimos 30 dias</span></div><div><b>${pseM != null ? fmtN(pseM, 1) : fmtN(semAtual)}</b><span>${pseM != null ? 'esforço médio das sessões (0–10)' : 'min de cardio nesta semana'}</span></div></div>
     ${blocoMes()}
