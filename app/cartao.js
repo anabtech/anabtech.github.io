@@ -2,7 +2,7 @@
    Desenhadas direto no canvas, sem biblioteca, para sair igual no iPhone, no Android e no computador. */
 (function () {
   'use strict';
-  var W = 1080, F = "Manrope, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif", LIME = '#c8ff3d', LAR = '#ffb86b', AZ = '#6bc4ff';
+  var W = 1080, F = "Manrope, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif", LIME = '#c8ff3d', LAR = '#f2c58e', AZ = 'rgba(255,255,255,.62)';
   var T1 = '#ffffff', T2 = 'rgba(255,255,255,.72)', T3 = 'rgba(255,255,255,.5)';
   function fonte(peso, px) { return peso + ' ' + px + 'px ' + F; }
   function pronto() { try { return Promise.all([400, 600, 700, 800].map(function (p) { return document.fonts.load(fonte(p, 30), 'Aá'); })).catch(function () {}); } catch (e) { return Promise.resolve(); } }
@@ -58,7 +58,7 @@
       if (d.sub) y += texto(c, d.sub, M, y, L, { px: 68, lh: 76, peso: 700, cor: 'rgba(255,255,255,.55)' });
       y += 36;
       var A = (d.aneis || []).slice(0, 4);
-      if (A.length) { cartao(c, M, y, L, 300); var cw = L / A.length; A.forEach(function (a, i) { anel(c, M + cw * i + cw / 2, y + 122, 78, a.p, a.cor || [LIME, LAR, AZ, '#d9b3ff'][i], a.v, a.l); }); y += 328; }
+      if (A.length) { cartao(c, M, y, L, 300); var cw = L / A.length; A.forEach(function (a, i) { anel(c, M + cw * i + cw / 2, y + 122, 78, a.p, [LIME, 'rgba(200,255,61,.55)', AZ, 'rgba(255,255,255,.4)'][i], a.v, a.l); }); y += 328; }
       function lista(tit, cor, itens, tinta, borda) {
         if (!itens || !itens.length) return;
         var hs = itens.map(function (t) { return texto(c, t, 0, 0, L - 150, { px: 32, lh: 46, desenha: false }); }), h = 104 + hs.reduce(function (s, v) { return s + v + 56 + 16; }, 0) + 16;
@@ -67,8 +67,8 @@
           c.fillStyle = cor; c.beginPath(); c.arc(M + 70, yy + 28 + 24, 9, 0, 6.3); c.fill(); texto(c, t, M + 100, yy + 26, L - 150, { px: 32, lh: 46, cor: 'rgba(255,255,255,.88)' }); yy += bh + 16; });
         y += h + 28;
       }
-      lista('Mandou bem', LIME, d.bom, 'rgba(200,255,61,.08)', 'rgba(200,255,61,.38)');
-      lista('Ficou em falta', LAR, d.falta, 'rgba(255,184,107,.09)', 'rgba(255,184,107,.4)');
+      lista('Mandou bem', LIME, d.bom, 'rgba(255,255,255,.04)', 'rgba(200,255,61,.26)');
+      lista('Ficou em falta', LAR, d.falta, 'rgba(255,255,255,.04)', 'rgba(242,197,142,.28)');
       (d.blocos || []).forEach(function (b) {
         var ln = b.linhas || [], br = b.barras || [], nh = b.nota ? texto(c, b.nota, 0, 0, L - 80, { px: 28, lh: 40, desenha: false }) + 18 : 0;
         var lh2 = ln.map(function (r) { return 58 + (r[2] ? texto(c, r[2], 0, 0, L - 80, { px: 27, lh: 38, desenha: false }) + 6 : 0) + 22; });
