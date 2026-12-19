@@ -9,7 +9,7 @@
   var CENAS = [['montanhas', 'Montanhas'], ['por-do-sol', 'Pôr do sol'], ['noite', 'Noite'], ['neve', 'Neve'], ['praia', 'Praia'], ['aurora', 'Aurora'], ['cidade', 'Cidade à noite'], ['deserto', 'Deserto'], ['floresta', 'Floresta'], ['oceano', 'Oceano']];
   var MODOS = [['vidro', 'Vidro escuro'], ['papel', 'Vidro claro'], ['classico', 'Clássico']];
   var base = (function () { var s = D.currentScript && D.currentScript.src || ''; return s ? s.replace(/[^/]*$/, '') : './'; })();
-  function ler() { var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!MODOS.some(function (m) { return m[0] === o.m; })) o.m = 'vidro'; if (!CENAS.some(function (c) { return c[0] === o.c; })) o.c = 'montanhas'; return o; }
+  function ler() { var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!MODOS.some(function (m) { return m[0] === o.m; })) o.m = 'vidro'; if (!CENAS.some(function (c) { return c[0] === o.c; })) o.c = 'montanhas'; if (o.a !== 'marca') o.a = 'tema'; return o; }
   function gravar() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
   var ST = ler();
   var reduz = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -19,6 +19,7 @@
     var on = ST.m !== 'classico';
     H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel');
     CENAS.forEach(function (c) { H.classList.toggle('cn-' + c[0], on && c[0] === ST.c); });
+    H.classList.toggle('gl-marca', on && ST.a === 'marca');
     var fraco = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
     H.classList.toggle('gl-leve', !!fraco);
     var tc = D.querySelector('meta[name=theme-color]'); if (tc) { if (!tc.dataset.gl0) tc.dataset.gl0 = tc.content; tc.content = ST.m === 'vidro' ? '#0b0c0e' : ST.m === 'papel' ? '#eef0ec' : tc.dataset.gl0; }
@@ -164,7 +165,9 @@
     if (!sh) return; var b = sh.querySelector('.glsh-b'), cl = ST.m === 'classico';
     b.innerHTML = '<span class="glsh-l">Estilo</span><div class="glsh-m" role="radiogroup" aria-label="Estilo">' + MODOS.map(function (m) { return '<button type="button" role="radio" aria-checked="' + (ST.m === m[0]) + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
       '<span class="glsh-l">Cenário</span><div class="glsh-g' + (cl ? ' off' : '') + '" role="radiogroup" aria-label="Cenário">' + CENAS.map(function (c) { return '<button type="button" role="radio" aria-checked="' + (ST.c === c[0]) + '" data-c="' + c[0] + '"' + (cl ? ' disabled' : '') + '><i style="background-image:url(' + base + 'cenas/' + c[0] + '-p.jpg)"></i>' + c[1] + '</button>'; }).join('') + '</div>' +
+      (cl ? '' : '<span class="glsh-l">Cor de destaque</span><div class="glsh-a" role="radiogroup" aria-label="Cor de destaque"><button type="button" role="radio" aria-checked="' + (ST.a !== 'marca') + '" data-a="tema">A do cenário</button><button type="button" role="radio" aria-checked="' + (ST.a === 'marca') + '" data-a="marca">Verde da marca</button></div>') +
       '<p class="glsh-n">' + (cl ? 'No estilo clássico o app fica como era antes, sem cenário.' : 'A escolha fica guardada neste aparelho. Troque quando quiser.') + '</p>';
+    [].forEach.call(b.querySelectorAll('[data-a]'), function (x) { x.addEventListener('click', function () { ST.a = x.dataset.a; gravar(); aplicar(); pintar(); var f = sh.querySelector('[data-a="' + ST.a + '"]'); if (f) f.focus(); }); });
     [].forEach.call(b.querySelectorAll('[data-m]'), function (x) { x.addEventListener('click', function () { ST.m = x.dataset.m; gravar(); aplicar(); pintar(); var f = sh.querySelector('[data-m="' + ST.m + '"]'); if (f) f.focus(); }); });
     [].forEach.call(b.querySelectorAll('[data-c]'), function (x) { x.addEventListener('click', function () { ST.c = x.dataset.c; gravar(); aplicar(); pintar(); var f = sh.querySelector('[data-c="' + ST.c + '"]'); if (f) f.focus(); }); });
   }
@@ -177,7 +180,7 @@
 
   /* ---------- início ---------- */
   H.classList.add('gl-ini'); aplicarCedo();
-  function aplicarCedo() { var on = ST.m !== 'classico'; H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel'); H.classList.add('cn-' + ST.c); }
+  function aplicarCedo() { var on = ST.m !== 'classico'; H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel'); H.classList.add('cn-' + ST.c); if (on && ST.a === 'marca') H.classList.add('gl-marca'); }
   function pronto() {
     aplicar(); botao(); entrada();
     try { new MutationObserver(function () { if (!D.getElementById('glbt')) botao(); }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
@@ -243,5 +246,5 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', pronto); else pronto();
   window.addEventListener('beforeprint', function () { H.classList.remove('gl', 'gl-vidro', 'gl-papel'); });
   window.addEventListener('afterprint', function () { aplicar(); });
-  window.GL = { abrir: abrir, estado: function () { return { m: ST.m, c: ST.c }; }, definir: function (o) { if (o && o.m) ST.m = o.m; if (o && o.c) ST.c = o.c; ST = (function (x) { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {} return ler(); })(ST); aplicar(); resumoJa(); }, converter: function () { assin = ''; converter(); } };
+  window.GL = { abrir: abrir, estado: function () { return { m: ST.m, c: ST.c, a: ST.a }; }, definir: function (o) { if (o && o.m) ST.m = o.m; if (o && o.c) ST.c = o.c; if (o && o.a) ST.a = o.a; ST = (function (x) { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {} return ler(); })(ST); aplicar(); resumoJa(); }, converter: function () { assin = ''; converter(); } };
 })();

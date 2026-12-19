@@ -281,3 +281,46 @@ html.gl-papel .mm path,html.gl-papel .mm ellipse{stroke:rgba(255,255,255,.9)}
 /* sua semana */
 html.gl .sw-a svg{background:none}html.gl-vidro .sw-a .t{stroke:rgba(255,255,255,.14)}html.gl-vidro .sw-a .p{stroke:#c8ff3d}html.gl-vidro .sw-a .p.rf{stroke:#ffb86b}html.gl-vidro .sw-a .p.ag{stroke:#6bc4ff}html.gl-vidro .sw-a b{color:#fff}
 html.gl-vidro .sw-q b{color:#c8ff3d}html.gl-vidro .sw-d i{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6)}html.gl-vidro .sw-d i.ok{background:rgba(200,255,61,.18);border-color:rgba(200,255,61,.5);color:#fff}html.gl-vidro .sw-d i.hj{outline-color:rgba(255,255,255,.7)}
+
+/* ===== cor de destaque por cenário: menos cor em bloco, um tom por tema. A logo e as imagens exportadas ficam no verde da marca ===== */
+html.gl{--acr:200,255,61;--acd:#4f6b00}
+html.gl.cn-montanhas:not(.gl-marca){--acr:195,238,106;--acd:#5f8a00}
+html.gl.cn-floresta:not(.gl-marca){--acr:176,224,140;--acd:#4c7a2a}
+html.gl.cn-por-do-sol:not(.gl-marca){--acr:255,201,138;--acd:#b96512}
+html.gl.cn-deserto:not(.gl-marca){--acr:242,207,154;--acd:#9a6a22}
+html.gl.cn-oceano:not(.gl-marca){--acr:143,216,232;--acd:#1b7890}
+html.gl.cn-praia:not(.gl-marca){--acr:143,224,212;--acd:#147d70}
+html.gl.cn-noite:not(.gl-marca){--acr:169,188,255;--acd:#4658c8}
+html.gl.cn-cidade:not(.gl-marca){--acr:205,188,255;--acd:#6548c8}
+html.gl.cn-neve:not(.gl-marca){--acr:226,238,246;--acd:#55707f}
+html.gl.cn-aurora:not(.gl-marca){--acr:143,240,200;--acd:#0f8560}
+html.gl{--ac:rgb(var(--acr));--ac2:rgba(var(--acr),.55);--ac-s:rgba(var(--acr),.14);--ac-b:rgba(var(--acr),.42);--al:var(--ac)}
+html.gl-papel{--al:var(--acd);--ac2:color-mix(in srgb,var(--acd) 55%,transparent);--ac-b:color-mix(in srgb,var(--acd) 45%,transparent)}
+html.gl-vidro{--accent:var(--ac);--accent-ink:var(--ac);--accent-soft:var(--ac-s);--accent-line:var(--ac-b)}
+html.gl-papel{--accent:var(--ac);--accent-ink:var(--acd)}
+/* logo no verde da marca */
+html.gl .sym{background:#c8ff3d!important}html.gl-vidro .mark b,html.gl-vidro .rs-mk b,html.gl-vidro .mk b{color:#c8ff3d!important}html.gl-papel .mark b,html.gl-papel .mk b{color:#4f6b00!important}
+/* anéis na mesma família */
+html.gl .gl-rs-r .p,html.gl .sw-a .p{stroke:var(--al)!important}html.gl .gl-rs-a.rf .p,html.gl .sw-a .p.rf{stroke:var(--ac2)!important}
+html.gl-vidro .gl-rs-a.ag .p,html.gl-vidro .sw-a .p.ag{stroke:rgba(255,255,255,.6)!important}html.gl-papel .gl-rs-a.ag .p,html.gl-papel .sw-a .p.ag{stroke:rgba(11,12,14,.42)!important}
+html.gl-vidro .gl-rs-c.rf,html.gl-vidro .gl-rs-c.ag{border-color:rgba(255,255,255,.18)!important}html.gl-papel .gl-rs-c.rf,html.gl-papel .gl-rs-c.ag{border-color:rgba(11,12,14,.16)!important}
+/* blocos cheios viram vidro com um fio de cor */
+html.gl #app .ev-rec{background:transparent!important;color:var(--al)!important;border:1px solid var(--ac-b);font-weight:600}
+html.gl #app .ev-bars i,html.gl #app .ev-b div>i:not([class]){background:linear-gradient(180deg,var(--ac2),var(--ac-s))!important;border-top:2px solid var(--al)}
+html.gl #app .ev-mus em{background:var(--ac2)!important}html.gl #app .ev-mus em.ok{background:var(--al)!important}
+html.gl-vidro #app .mes button,html.gl-vidro #app .lb button:first-child{background:rgba(255,255,255,.92)!important;color:#0b0c0e!important;border-color:transparent!important}
+html.gl-vidro #app .lg-r.ok input{background:var(--ac-s)!important;border-color:var(--ac-b)!important}
+html.gl #app .nvav h3,html.gl .sw-q b,html.gl .lg-r.pr .lg-n::after{color:var(--al)!important}
+html.gl .sw-d i.ok{background:var(--ac-s)!important;border-color:var(--ac-b)!important}
+html.gl .pg-l{stroke:var(--al)!important}html.gl .pg-u{fill:var(--al)!important}html.gl .pg-k i.l{background:var(--al)!important}
+html.gl-vidro .prt{background:rgba(14,17,22,.8)!important;border-color:var(--ac-b)!important}html.gl-papel .prt{border-color:var(--ac-b)!important}html.gl .prt-m{background:var(--ac-s)!important;border:1px solid var(--ac-b)}html.gl .prt-m svg{stroke:var(--al)!important}
+html.gl-vidro #app article.ex.feito,html.gl-vidro #app article.ex.cur{border-color:var(--ac-b)!important}
+html.gl-vidro .mm-2{fill:rgba(var(--acr),.3)!important}html.gl-vidro .mm-3{fill:rgba(var(--acr),.62)!important}html.gl-vidro .mm-4{fill:var(--ac)!important}
+html.gl-vidro .mm-k i.mm-2{background:rgba(var(--acr),.3)!important}html.gl-vidro .mm-k i.mm-3{background:rgba(var(--acr),.62)!important}html.gl-vidro .mm-k i.mm-4{background:var(--ac)!important}
+/* treinador: painel de hoje e barras */
+html.gl-vidro .hj-ad .b i{background:var(--ac)!important}html.gl-vidro .hj-bar i{background:var(--ac)!important}
+/* escolha da cor na Aparência */
+html.gl #glsh .glsh-a{display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);margin-bottom:4px}html.gl #glsh .glsh-a button{flex:1;min-height:40px;border-radius:999px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+html.gl-vidro #glsh .glsh-a button[aria-checked=true]{background:#f2f3ef;color:#0b0c0e}html.gl-papel #glsh .glsh-a{background:rgba(11,12,14,.06)}html.gl-papel #glsh .glsh-a button[aria-checked=true]{background:#0b0c0e;color:#fff}
+html.gl body>.bar .mark>i{background-color:#c8ff3d!important}
+html.gl-papel body>.bar .save-st{color:rgba(11,12,14,.6)!important}html.gl-papel body>.bar .bar-cfg{color:#0b0c0e!important}
