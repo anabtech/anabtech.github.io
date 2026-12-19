@@ -258,3 +258,9 @@ html.gl-papel .gl-rs-a.ag .p{stroke:#1f86d6}
 @media(min-width:700px){html.gl .gl-rs-t{font-size:34px}html.gl .gl-rs-g{max-width:460px}}
 @media(prefers-reduced-motion:reduce){html.gl .gl-rs-r .p{transition:none}}
 html.gl #glrs~.ola{display:none}
+
+/* recorde na hora */
+html.gl .prt{background:linear-gradient(135deg,rgba(200,255,61,.24),rgba(18,22,28,.78));border-color:rgba(200,255,61,.6);-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)}
+html.gl-vidro .lg-r.pr .lg-n::after{color:#c8ff3d}
+html.gl-papel .prt{background:rgba(255,255,255,.86);color:#0b0c0e;border-color:#8fbf00}html.gl-papel .prt-t span{color:rgba(11,12,14,.66)}
+html.gl-vidro .prt,html.gl-vidro .prt b{color:#fff}html.gl-vidro .prt .prt-t span{color:rgba(255,255,255,.8)}
