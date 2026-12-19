@@ -145,7 +145,7 @@ html.gl .tmr{bottom:calc(84px + env(safe-area-inset-bottom,0px));border-radius:2
 html.gl .tmr.fim{background:var(--accent)}
 html.gl .tmr-l b{font-weight:300;font-size:32px;letter-spacing:-.03em}
 /* telas cheias escuras (resumo do treino, comparar fotos): ficam com o cenário por trás */
-html.gl .rs,html.gl .cmp{background:rgba(8,10,14,.72);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
+html.gl .rs:not(.block),html.gl .cmp{background:rgba(8,10,14,.72);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
 /* tela do código */
 html.gl .tela h1{font-weight:700;letter-spacing:-.035em}
 html.gl .pin input{-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)}
@@ -322,5 +322,10 @@ html.gl-vidro .hj-ad .b i{background:var(--ac)!important}html.gl-vidro .hj-bar i
 /* escolha da cor na Aparência */
 html.gl #glsh .glsh-a{display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);margin-bottom:4px}html.gl #glsh .glsh-a button{flex:1;min-height:40px;border-radius:999px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 html.gl-vidro #glsh .glsh-a button[aria-checked=true]{background:#f2f3ef;color:#0b0c0e}html.gl-papel #glsh .glsh-a{background:rgba(11,12,14,.06)}html.gl-papel #glsh .glsh-a button[aria-checked=true]{background:#0b0c0e;color:#fff}
-html.gl body>.bar .mark>i{background-color:#c8ff3d!important}
+html.gl .mark i{background-color:#c8ff3d!important}
 html.gl-papel body>.bar .save-st{color:rgba(11,12,14,.6)!important}html.gl-papel body>.bar .bar-cfg{color:#0b0c0e!important}
+/* relatório da semana da dieta (treinador): barras mais calmas, na cor do tema */
+html.gl .block.rs .rs-cb i.ok{background:linear-gradient(180deg,var(--ac2),var(--ac-s))!important;border-top:2px solid var(--al)}
+html.gl .block.rs .rs-cb i.md{background:rgba(234,179,8,.38)!important;border-top:2px solid #c99a06}html.gl .block.rs .rs-cb i.bx{background:rgba(239,68,68,.32)!important;border-top:2px solid #d9534a}
+html.gl-papel .block.rs .rs-cb{background:rgba(11,12,14,.05)}html.gl-vidro .block.rs .rs-cb{background:rgba(255,255,255,.06)}html.gl-vidro .block.rs .rs-cb em{border-top-color:rgba(255,255,255,.7)}
+html.gl-vidro .rs-ag{background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}html.gl-vidro .rs-ag.ok{background:var(--ac-s);color:var(--ac)}html.gl-papel .rs-ag{background:rgba(11,12,14,.06);color:#0b0c0e}html.gl-papel .rs-ag.ok{background:#0b0c0e;color:#fff}

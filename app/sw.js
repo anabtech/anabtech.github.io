@@ -2,9 +2,9 @@
 // Página: busca a versão nova na rede primeiro e usa a cópia guardada sem internet.
 // Fontes, ícones e GIFs: usa a cópia guardada e atualiza em segundo plano.
 // Imagens de exercícios de fora e buscas no Open Food Facts não passam pelo cache.
-const CACHE_NAME = 'mgcoach-consultoria-v2-20-1';
+const CACHE_NAME = 'mgcoach-consultoria-v2-20-2';
 const ICONES = ['./apple-touch-icon.png', './icon-192.png', './icon-512.png', './favicon.png', './apple-touch-icon-preto.png', './favicon-preto.png', './icon-neutro-192.png'];
-const GL = ['./glass.css?v=2', './glass.js?v=2', './cartao.js?v=1']; // visual de vidro, usado pelos dois apps
+const GL = ['./glass.css?v=3', './glass.js?v=2', './cartao.js?v=1']; // visual de vidro, usado pelos dois apps
 const TEC_JS = './tec.js?v=1'; // técnicas de treino, usado pelos dois apps: a versão no endereço evita juntar página nova com arquivo velho
 const DO_COACH = ['./', './index.html', './manifest.json', TEC_JS, ...GL], DO_ALUNO = ['./aluno.html', './guia.html', './novidades.json', TEC_JS, ...GL];
 // Quem instala decide o que guardar: a página do aluno não precisa baixar o app do treinador, e vice-versa.
