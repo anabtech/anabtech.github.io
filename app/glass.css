@@ -106,13 +106,13 @@ html.gl-papel #app .gl-bt{color:var(--ink-2)}
 html.gl .sino{margin-right:-8px}
 html.gl-vidro .sino .nvdot{border-color:transparent}
 /* menu de baixo: cápsula de vidro flutuante */
-html.gl .tabbar{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;max-width:536px;margin:0 auto;padding:6px!important;border-radius:30px;border:0;background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 70%),var(--card);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--gl-sh),inset 0 0 0 1px var(--rule)}
-html.gl .tabbar label{max-width:none;min-height:52px;justify-content:center;padding:3px 0;border-radius:24px;color:var(--ink-2);transition:color .3s,background .3s}
-html.gl .tabbar .ic{width:auto;height:26px;background:none!important}
+html.gl #app .tabbar{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;max-width:536px;margin:0 auto;padding:6px!important;border-radius:30px;border:0;background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 70%),var(--card);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--gl-sh),inset 0 0 0 1px var(--rule)}
+html.gl #app .tabbar label{max-width:none;min-height:52px;justify-content:center;padding:3px 0;border-radius:24px;color:var(--ink-2);transition:color .3s,background .3s}
+html.gl #app .tabbar .ic{width:auto;height:26px;background:none!important}
 html.gl #tb-t:checked~.tabbar label[for=tb-t],html.gl #tb-d:checked~.tabbar label[for=tb-d],html.gl #tb-e:checked~.tabbar label[for=tb-e],html.gl #tb-f:checked~.tabbar label[for=tb-f],html.gl #tb-p:checked~.tabbar label[for=tb-p]{color:var(--ink);background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 html.gl-papel #tb-t:checked~.tabbar label[for=tb-t],html.gl-papel #tb-d:checked~.tabbar label[for=tb-d],html.gl-papel #tb-e:checked~.tabbar label[for=tb-e],html.gl-papel #tb-f:checked~.tabbar label[for=tb-f],html.gl-papel #tb-p:checked~.tabbar label[for=tb-p]{background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(30,40,55,.12)}
-html.gl-vidro #tb-t:checked~.tabbar label[for=tb-t] .ic,html.gl-vidro #tb-d:checked~.tabbar label[for=tb-d] .ic,html.gl-vidro #tb-e:checked~.tabbar label[for=tb-e] .ic,html.gl-vidro #tb-f:checked~.tabbar label[for=tb-f] .ic,html.gl-vidro #tb-p:checked~.tabbar label[for=tb-p] .ic{color:var(--accent)}
-html.gl .tabbar .tbdot{border-color:transparent}
+html.gl-vidro #app #tb-t:checked~.tabbar label[for=tb-t] .ic,html.gl-vidro #tb-d:checked~.tabbar label[for=tb-d] .ic,html.gl-vidro #tb-e:checked~.tabbar label[for=tb-e] .ic,html.gl-vidro #tb-f:checked~.tabbar label[for=tb-f] .ic,html.gl-vidro #tb-p:checked~.tabbar label[for=tb-p] .ic{color:var(--accent)}
+html.gl #app .tabbar .tbdot{border-color:transparent}
 html.gl #app main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 html.gl .st{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 html.gl body.tmr-on .st{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
@@ -154,8 +154,8 @@ html.gl :is(.ev-n,.ev-k b,.pg-v b,.ag-t b,.ader-t b){font-weight:500;letter-spac
 
 /* notebook e tablet deitado: menu vira coluna de vidro à esquerda */
 @media (min-width:900px){
-  html.gl .tabbar{left:max(18px,calc(50% - 440px));right:auto;top:84px;bottom:auto;width:104px;margin:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:8px!important}
-  html.gl .tabbar label{flex:none;min-height:62px;width:100%}
+  html.gl #app .tabbar{left:max(14px,calc(50% - 392px));right:auto;top:84px;bottom:auto;width:104px;margin:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:8px!important}
+  html.gl #app .tabbar label{flex:none;min-height:62px;width:100%}
   html.gl #app main{padding-bottom:48px}
   html.gl #app .wrap{max-width:620px}
   html.gl #app main.wrap,html.gl #app .bar .wrap{transform:translateX(52px)}
@@ -181,3 +181,50 @@ html.gl-vidro .an svg{background:#161b22}
 html.gl-vidro .an svg .an-cv{fill:#161b22}
 html.gl-vidro .an-l{fill:var(--ink-2)}
 html.gl-vidro .nt-sw{background:rgba(255,255,255,.2)}html.gl-vidro .nt-sw[aria-checked=true]{background:var(--accent)}html.gl-vidro .nt-sw i{background:#fff}
+
+/* ---------- app do treinador ---------- */
+html.gl body>.bar{background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.gl body>.bar::before{content:'';position:absolute;inset:calc(-1 * env(safe-area-inset-top,0px)) 0 -16px;z-index:-1;background:linear-gradient(180deg,rgba(6,9,14,.78),rgba(6,9,14,.5) 60%,rgba(6,9,14,0));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);pointer-events:none}
+html.gl-papel body>.bar::before{background:linear-gradient(180deg,rgba(242,243,239,.9),rgba(242,243,239,.6) 60%,rgba(242,243,239,0))}
+html.gl body>.bar .gl-bt{color:var(--ink-2);margin-left:auto;margin-right:-4px}
+html.gl body>.bar .bar-r{flex:none}
+html.gl .bar-cfg:hover,html.gl .bar-cfg.on{background:var(--ink-bg)}
+html.gl .subnav{background:transparent;border-bottom:1px solid var(--rule);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+html.gl-vidro .subnav{background:rgba(10,13,18,.42)}html.gl-papel .subnav{background:rgba(246,247,243,.6)}
+/* menu: cápsula de vidro (celular e tablet) e coluna flutuante (PC) */
+html.gl nav.tabbar{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));max-width:620px;margin:0 auto;padding:5px;border:0;border-radius:26px;background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 70%),var(--card);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--gl-sh),inset 0 0 0 1px var(--rule)}
+html.gl nav.tabbar .tabbar-in{height:48px;gap:2px}
+html.gl nav.tabbar .tab{border-radius:20px;font-weight:600;transition:background .3s,color .3s}
+html.gl nav.tabbar .tab::before{display:none}
+html.gl nav.tabbar .tab.on{background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);color:var(--ink)}
+html.gl-papel nav.tabbar .tab.on{background:rgba(255,255,255,.88);box-shadow:0 2px 10px rgba(30,40,55,.12)}
+html.gl:not([data-layout="pc"]) main.wrap{padding-bottom:calc(var(--tab-h) + 56px + env(safe-area-inset-bottom,0px))}
+html.gl:not([data-layout="pc"]) .toast,html.gl:not([data-layout="pc"]) .nova-ver{bottom:calc(var(--tab-h) + 26px + env(safe-area-inset-bottom,0px))}
+html.gl[data-layout="tablet"] nav.tabbar{max-width:760px}html.gl[data-layout="tablet"] nav.tabbar .tabbar-in{max-width:none;height:54px}
+html.gl[data-layout="pc"] nav.tabbar{top:14px;bottom:14px;left:14px;right:auto;width:calc(var(--side) - 22px);max-width:none;margin:0;padding:0 0 14px;border-radius:28px;background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 40%),var(--card);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
+html.gl[data-layout="pc"] nav.tabbar .tabbar-in{height:auto;gap:4px}
+html.gl[data-layout="pc"] nav.tabbar .tab{border-radius:16px;min-height:44px}
+html.gl[data-layout="pc"] .side-mark{border-bottom-color:var(--rule)}
+html.gl[data-layout="pc"] .side-vis{border-radius:16px;background:var(--paper)}
+/* blocos */
+html.gl :is(.block,.kpi,.lst,.ex,.ref,.empty,.aviso,.hoje,.hj-pr,.td,.zb){border-radius:20px;-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf);box-shadow:var(--gl-sh),inset 0 1px 0 var(--gl-hi)}
+html.gl .td{border-radius:18px}
+html.gl .kpi.flat{box-shadow:none}
+html.gl .head h1,html.gl .title{font-weight:700;letter-spacing:-.04em;text-shadow:0 2px 24px rgba(0,0,0,.28)}
+html.gl-papel .head h1,html.gl-papel .title{text-shadow:none}
+html.gl :is(.kv,.hv){font-weight:500;letter-spacing:-.03em}
+/* folhas */
+html.gl #ov{background:rgba(0,0,0,.42)}
+html.gl .sheet:not(.exn){background:linear-gradient(180deg,var(--gl-hi),rgba(255,255,255,0) 40%),var(--gl-sheet);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:0 -20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+html.gl .sheet{border-radius:28px 28px 0 0}html.gl.lg .sheet{border-radius:26px}
+html.gl .toast{border-radius:999px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html.gl-vidro .toast{background:rgba(245,246,244,.94);color:#0b0c0e}
+html.gl .day.on{background:#f5f6f4!important;border-color:transparent!important;box-shadow:0 6px 20px -8px rgba(0,0,0,.5)}html.gl .day.on :is(.d,.s){color:#0b0c0e!important}
+html.gl-papel .day.on{background:#0b0c0e!important}html.gl-papel .day.on :is(.d,.s){color:#fff!important}
+html.gl-papel body>.bar .mark{color:var(--ink)}html.gl-papel body>.bar .mark b{color:var(--accent-ink)}html.gl-papel body>.bar .mark span{color:var(--ink-2)}
+html.gl-papel .bar-cfg{color:var(--ink-2)}
+html.gl-papel nav.tabbar .tab{color:var(--ink-2)}html.gl-papel nav.tabbar .tab.on{color:var(--ink)}
+html.gl-papel[data-layout="pc"] .side-mark .mark{color:var(--ink)}
+/* botão da aparência no estilo clássico */
+html:not(.gl) .bar .gl-bt{color:rgba(255,255,255,.78)}
+html:not(.gl)[data-layout="pc"] .bar .gl-bt{color:var(--ink-2)}

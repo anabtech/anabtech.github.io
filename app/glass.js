@@ -86,7 +86,8 @@
     var accBg = /var\(--accent\)|rgb\(200,\s*255,\s*61\)|#c8ff3d/.test(bgTxt);
     var inkVar = /var\(--ink(-hover)?\)/.test(bgTxt), escuro = false;
     if (!inkVar && bgTxt.trim()) { RX.lastIndex = 0; var mm; while ((mm = RX.exec(bgTxt))) { var c0 = cor(mm); if (c0.l <= 0.14 && c0.a >= 0.9 && c0.s < 0.4) escuro = true; } }
-    var bloco = !!col || !!g('padding-top') || !!g('padding') || /var\(/.test(g('padding') || '');
+    var pxs = function (p) { var v = g(p); return /^[\d.]+px$/.test(v) ? parseFloat(v) : 99; }, miudo = Math.min(pxs('height'), pxs('width')) <= 14 || /(^|[\s>+~])(i|u)(\.[\w-]+)*(:[\w-]+(\([^)]*\))?)*$|::?(before|after)$/.test(sel.split(',')[0].trim());
+    var bloco = !!col || !miudo;
     var estado = ESTADO.test(sel), brancoTx = false;
     if (col) { RX.lastIndex = 0; var mc = RX.exec(col); if (mc) { var cc = cor(mc); brancoTx = cc.l > 0.93; } if (/var\(--on-ink\)/.test(col)) brancoTx = true; }
     var botaoLike = /pointer/.test(g('cursor')) || /(^|[\s>.])(button|bt|btn)\b[^,]*$/.test(sel);
@@ -99,7 +100,7 @@
     var nv, cardLike = false, mud = 0;
     if (bgc) { nv = fbg(bgc); if (nv !== bgc) mud++; out.push('background-color:' + nv + imp('background-color')); cardLike = /var\(--card\)/.test(nv) || /var\(--card\)/.test(bgc); }
     if (bgi) { nv = bgi === 'none' ? bgi : fbg(bgi); if (nv !== bgi) mud++; out.push('background-image:' + nv + imp('background-image')); }
-    if (bgr) { nv = fbg(bgr); if (nv !== bgr) mud++; out.push('background:' + nv + imp('background')); cardLike = /var\(--card\)/.test(nv) || /var\(--card\)/.test(bgr); }
+    if (bgr) { nv = fbg(bgr); if (nv !== bgr) mud++; out.push((/url\(|gradient\(|\s\S+\s/.test(bgr.replace(/var\([^)]*\)/g, 'v').replace(/rgba?\([^)]*\)/g, 'c')) ? 'background:' : 'background-color:') + nv + imp('background')); cardLike = /var\(--card\)/.test(nv) || /var\(--card\)/.test(bgr); }
     /* vidro fosco nos cartões */
     if (cardLike) { var rad = g('border-top-left-radius') || g('border-radius') || ''; var px = parseFloat(rad); if (/var\(--r-card\)/.test(rad) || px >= 14) out.push('-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)'); }
     /* texto */
