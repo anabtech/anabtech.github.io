@@ -292,7 +292,7 @@ html.gl.cn-oceano:not(.gl-marca){--acr:143,216,232;--acd:#1b7890}
 html.gl.cn-praia:not(.gl-marca){--acr:143,224,212;--acd:#147d70}
 html.gl.cn-noite:not(.gl-marca){--acr:169,188,255;--acd:#4658c8}
 html.gl.cn-cidade:not(.gl-marca){--acr:205,188,255;--acd:#6548c8}
-html.gl.cn-neve:not(.gl-marca){--acr:226,238,246;--acd:#55707f}
+html.gl.cn-neve:not(.gl-marca){--acr:176,216,244;--acd:#2f6f96}
 html.gl.cn-aurora:not(.gl-marca){--acr:143,240,200;--acd:#0f8560}
 html.gl{--ac:rgb(var(--acr));--ac2:rgba(var(--acr),.55);--ac-s:rgba(var(--acr),.14);--ac-b:rgba(var(--acr),.42);--al:var(--ac)}
 html.gl-papel{--al:var(--acd);--ac2:color-mix(in srgb,var(--acd) 55%,transparent);--ac-b:color-mix(in srgb,var(--acd) 45%,transparent)}
