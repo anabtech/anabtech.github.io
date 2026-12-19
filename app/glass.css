@@ -273,3 +273,8 @@ html.gl .st{background:rgba(12,15,19,.92);color:#fff;border:1px solid rgba(255,2
 /* peso com tendência */
 html.gl-vidro .pg-l{stroke:#c8ff3d}html.gl-vidro .pg-u{fill:#c8ff3d}html.gl-vidro .pg-k i.l{background:#c8ff3d}html.gl-vidro .pg-g{stroke:rgba(255,255,255,.1)}html.gl-vidro .pg-p{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-x{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-k i.p{background:rgba(255,255,255,.5)}
 html.gl .pg-sv{background:none}
+/* mapa muscular */
+html.gl .mm svg{background:none}
+html.gl-vidro .mm path,html.gl-vidro .mm ellipse{stroke:rgba(10,13,17,.9)}html.gl-vidro .mm-b,html.gl-vidro .mm-0{fill:rgba(255,255,255,.1)}html.gl-vidro .mm-1{fill:#ffb86b}html.gl-vidro .mm-2{fill:rgba(200,255,61,.3)}html.gl-vidro .mm-3{fill:rgba(200,255,61,.62)}html.gl-vidro .mm-4{fill:#c8ff3d}
+html.gl-vidro .mm-k i.mm-2{background:rgba(200,255,61,.3)}html.gl-vidro .mm-k i.mm-3{background:rgba(200,255,61,.62)}html.gl-vidro .mm-k i.mm-4{background:#c8ff3d}html.gl-vidro .mm-k i.mm-1{background:#ffb86b}
+html.gl-papel .mm path,html.gl-papel .mm ellipse{stroke:rgba(255,255,255,.9)}

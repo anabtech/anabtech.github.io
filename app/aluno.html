@@ -560,6 +560,9 @@ body.em-foco .prt{top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (prefers-reduced-motion:reduce){.prt{transition:none}}
 .pg-sv{display:block;width:100%;height:auto;margin-top:8px}.pg-g{stroke:var(--rule);stroke-width:1}.pg-x{font-size:8px;fill:var(--ink-3)}.pg-p{fill:var(--ink-3);opacity:.7}.pg-l{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.pg-u{fill:var(--ink)}
 .pg-k{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2);margin-top:6px}.pg-k i{display:inline-block;vertical-align:middle;margin-right:6px}.pg-k i.l{width:14px;height:3px;border-radius:3px;background:var(--ink)}.pg-k i.p{width:6px;height:6px;border-radius:50%;background:var(--ink-3)}.pg-k b{font-size:inherit;font-weight:600;color:var(--ink)}
+.mm{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:300px;margin:12px auto 4px}.mm figure{margin:0;text-align:center}.mm svg{display:block;width:100%;height:auto}.mm figcaption{font-size:12px;color:var(--ink-2);margin-top:2px}
+.mm path,.mm ellipse{stroke:var(--card);stroke-width:1.4;stroke-linejoin:round}.mm-b{fill:var(--rule)}.mm-0{fill:var(--rule)}.mm-1{fill:#e8a04a}.mm-2{fill:#c9dc8a}.mm-3{fill:#9cc43c}.mm-4{fill:#5f8a00}
+.mm-k{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12px;color:var(--ink-2);margin:6px 0 14px}.mm-k i.mm-1{background:#e8a04a}.mm-k i.mm-2{background:#c9dc8a}.mm-k i.mm-3{background:#9cc43c}.mm-k i.mm-4{background:#5f8a00}.mm-k i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 </style>
 <link rel="stylesheet" href="glass.css?v=1" data-gl>
 <script src="glass.js?v=1"></script>
@@ -980,6 +983,21 @@ function ligarTestes(sec) {
 
 /* ---------- aba Evolução ---------- */
 function prescDe(id) { for (const k of Object.keys(SNAP.treino || {})) for (const x of (SNAP.treino[k].ex || [])) { if (x.exId === id) return x; if (x.alt && x.alt.exId === id) return { ...x, ...x.alt, exId: x.alt.exId, faixa: x.faixa, rir: x.rir }; } return null; }
+/* ---------- mapa muscular: frente e costas, cor pelo quanto do volume previsto foi feito na semana ---------- */
+function corpoMapa(feito, plan) {
+  const cl = m => { const p = plan[m] || 0, f = feito[m] || 0; if (!p && !f) return 'mm-0'; const r = p ? f / p : 1; return r >= 0.95 ? 'mm-4' : r >= 0.65 ? 'mm-3' : r >= 0.3 ? 'mm-2' : 'mm-1'; };
+  const par = (m, d) => `<path class="${cl(m)}" d="${d}"/><path class="${cl(m)}" d="${d}" transform="translate(200 0) scale(-1 1)"/>`, um = (m, d) => `<path class="${cl(m)}" d="${d}"/>`;
+  const base = `<ellipse class="mm-b" cx="100" cy="34" rx="16" ry="20"/><path class="mm-b" d="M92 52h16v12h-16z"/>` + ['M40 208q-6 10-2 22q6 4 10-2q3-10 1-20z', 'M70 354q-4 10-2 18h20q0-10-3-18z'].map(d => `<path class="mm-b" d="${d}"/><path class="mm-b" d="${d}" transform="translate(200 0) scale(-1 1)"/>`).join('') + par('', 'M74 264q-3 8-1 16q8 4 16 0q2-8-1-16q-7 4-14 0z').replace(/class="mm-0"/g, 'class="mm-b"');
+  const braco = 'M48 112q-7 18-4 38q7 5 14-1q5-20-2-38q-4-3-8 1z', ante = 'M43 156q-8 22-5 48q6 5 12 0q7-22 8-50q-8 5-15 2z', ombro = 'M66 70q-18 2-21 22q0 11 5 17q12-8 17-24q2-9-1-15z';
+  const frente = base + par('traps', 'M90 58q-8 6-22 10l20 3z') + par('shoulders', ombro) + par('chest', 'M69 75h29v33q-15 9-28 0q-6-14-1-33z') + par('biceps', braco) + par('forearms', ante)
+    + um('abdominals', 'M85 114q15 6 30 0l-2 62q-13 8-26 0z') + par('abdominals', 'M70 112q6 6 12 4l2 58q-9-3-12-14q-4-24-2-48z') + par('abductors', 'M68 176q-5 14-1 30l6-26z')
+    + par('quadriceps', 'M71 182q-5 40 1 78q10 8 20 0q5-34-2-70q-9-6-19-8z') + par('adductors', 'M93 192l6 0v56q-5-10-6-56z') + par('calves', 'M73 284q-5 32 2 64q5 4 10 0q5-36 2-64q-7-5-14 0z');
+  const costas = base + um('traps', 'M100 54l-16 15l-20 4l24 9l12-6l12 6l24-9l-20-4z') + par('shoulders', ombro) + um('middle back', 'M88 85l12-6l12 6l-8 42l-4 6l-4-6z') + par('lats', 'M68 90l18-2l10 44l2 26q-18-9-26-30q-5-20-4-38z')
+    + par('triceps', braco) + par('forearms', ante) + um('lower back', 'M90 150h20l2 28h-24z') + par('glutes', 'M70 180q-5 26 6 36q14 5 23-6v-28q-15-6-29-2z') + par('abductors', 'M68 176q-5 14-1 30l4-24z')
+    + par('hamstrings', 'M70 222q-3 24 4 44q9 6 18 0q5-22 4-46q-14 6-26 2z') + par('calves', 'M72 280q-7 26 2 68q6 4 12 0q9-44 2-68q-8-6-16 0z');
+  return `<div class="mm"><figure><svg viewBox="28 8 144 370" role="img" aria-label="Corpo de frente, colorido pelo volume da semana">${frente}</svg><figcaption>Frente</figcaption></figure><figure><svg viewBox="28 8 144 370" role="img" aria-label="Corpo de costas, colorido pelo volume da semana">${costas}</svg><figcaption>Costas</figcaption></figure></div>
+    <div class="mm-k"><span><i class="mm-4"></i>no previsto</span><span><i class="mm-3"></i>quase</span><span><i class="mm-2"></i>metade</span><span><i class="mm-1"></i>abaixo</span></div>`;
+}
 function serieSemana(E) {
   /* séries feitas nesta semana por músculo (principal 1, secundário 0,5) x planejado no seu treino */
   const w0 = semanaISO(hojeISO()), feito = {}, plan = {}, M = SNAP.musc || {}, vistos = new Set();
@@ -987,7 +1005,7 @@ function serieSemana(E) {
   Object.entries(E.ex).forEach(([id, v]) => (v.u || []).forEach(([d, S]) => { if (d < w0 || vistos.has(id + d)) return; vistos.add(id + d); const x = prescDe(id); if (!x) return; const lin = (x.rot || []).length || x.series || 1, n = S.filter(z => z[1] > 0).length * (x.vs || lin) / lin;   /* cluster, rest-pause etc.: linhas viram séries válidas */ (x.pm || []).forEach(m => feito[m] = (feito[m] || 0) + n); (x.sm || []).forEach(m => feito[m] = (feito[m] || 0) + n * 0.5); }));
   const G = Object.keys(plan).sort((a, b) => plan[b] - plan[a]).slice(0, 10);
   if (!G.length) return '';
-  return `<div class="ev-b"><h3>Séries por músculo nesta semana</h3><div class="ev-mus">${G.map(m => { const f = feito[m] || 0, p = plan[m], pc = Math.min(100, f / p * 100); return `<div><span>${esc(M[m] || m)}</span><i><em style="width:${pc}%" class="${f >= p ? 'ok' : ''}"></em></i><b>${fmtN(f, 1)}<small>/${fmtN(p, 1)}</small></b></div>`; }).join('')}</div><p class="ev-s">Feito x previsto no seu treino. Exercício principal do músculo conta 1 série; auxiliar conta meia.</p></div>`;
+  return `<div class="ev-b"><h3>Séries por músculo nesta semana</h3>${corpoMapa(feito, plan)}<div class="ev-mus">${G.map(m => { const f = feito[m] || 0, p = plan[m], pc = Math.min(100, f / p * 100); return `<div><span>${esc(M[m] || m)}</span><i><em style="width:${pc}%" class="${f >= p ? 'ok' : ''}"></em></i><b>${fmtN(f, 1)}<small>/${fmtN(p, 1)}</small></b></div>`; }).join('')}</div><p class="ev-s">Feito x previsto no seu treino. Exercício principal do músculo conta 1 série; auxiliar conta meia. A cor do corpo mostra quanto do previsto você já fez nesta semana; a semana começa na segunda.</p></div>`;
 }
 function abrirExercicio(id) {
   const E = dadosEvo(), v = E.ex[id]; if (!v) return;
@@ -2478,7 +2496,8 @@ function blocoPeso() {
 }
 /* ---------- 2.3: relatório dos últimos 30 dias ---------- */
 function contaMes() {
-  const E = dadosEvo(), h30 = isoMenos(30), dias = new Set(); let vol = 0; const PR = [];
+  const E = dadosEvo(), h30 = isoMenos(30), h60 = isoMenos(60), dias = new Set(), diasA = new Set(); let vol = 0, volA = 0; const PR = [];
+  Object.values(E.ex).forEach(v => v.p.forEach(q => { if (q[0] > h60 && q[0] <= h30) { diasA.add(q[0]); volA += q[4] || 0; } })); E.cardio.forEach(c => { if (c[0] > h60 && c[0] <= h30) diasA.add(c[0]); });
   Object.values(E.ex).forEach(v => { const D = v.p.filter(q => q[0] > h30), A = v.p.filter(q => q[0] <= h30); D.forEach(q => { dias.add(q[0]); vol += q[4] || 0; });
     const comE = D.filter(q => q[1] > 0); if (!comE.length) return; const bj = comE.reduce((m, q) => q[1] > m[1] ? q : m, comE[0]);
     const base = A.length ? Math.max(...A.map(q => q[1])) : (v.p.filter(q => q[1] > 0)[0] || [0, 0])[1], prim = v.p.filter(q => q[1] > 0)[0];
@@ -2488,14 +2507,15 @@ function contaMes() {
   const P = pesosTodos(), pj = P.filter(p => p[0] > h30), pa = P.filter(p => p[0] <= h30), p0 = pa.length ? pa[pa.length - 1] : pj[0], p1 = pj[pj.length - 1];
   const D = SNAP.dieta || {}; let dreg = 0, fez = 0, prev = 0;
   for (let i = 0; i < 30; i++) { const d = isoMenos(i), e = LS.get('dieta.' + d, null), t = tipoDoDia(d), n = ((D.refs || {})[t] || []).length, f = e && e.feitas ? (e.feitas[t] || []).length : 0; if (f > 0) { dreg++; fez += Math.min(f, n); prev += n; } }
-  return { treinos: dias.size, vol: Math.round(vol), PR, cmin: Math.round(cmin), peso: p1 && p0 && p1 !== p0 ? [p0[1], p1[1]] : null, dreg, dpc: prev ? Math.round(fez / prev * 100) : null, de: h30 };
+  return { ant: diasA.size ? { treinos: diasA.size, vol: Math.round(volA) } : null, treinos: dias.size, vol: Math.round(vol), PR, cmin: Math.round(cmin), peso: p1 && p0 && p1 !== p0 ? [p0[1], p1[1]] : null, dreg, dpc: prev ? Math.round(fez / prev * 100) : null, de: h30 };
 }
 function blocoMes() { const R = contaMes(); if (!R.treinos && !R.dreg) return ''; return `<div class="mes"><div><b>Seus últimos 30 dias</b><span>${R.treinos} ${R.treinos === 1 ? 'treino' : 'treinos'}${R.PR.length ? ` · ${R.PR.length} ${R.PR.length === 1 ? 'recorde' : 'recordes'}` : ''}</span></div><button type="button" id="mesBt">Ver relatório</button></div>`; }
 function abrirMes() {
   const R = contaMes(), o = document.createElement('div'); o.className = 'rs'; o.id = 'rs'; const ant = $('rs'); if (ant) ant.remove();
   const per = `${dataBR(isoMenos(29))} a ${dataBR(hojeISO())}`, sem = fmtN(R.treinos / 30 * 7, 1);
   const cel = [[String(R.treinos), R.treinos === 1 ? 'treino' : 'treinos'], R.vol ? [fmtN(R.vol), 'kg levantados'] : null, [String(R.PR.length), R.PR.length === 1 ? 'recorde' : 'recordes']].filter(Boolean);
-  const li = [['Média por semana', `${sem} ${sem === '1' ? 'treino' : 'treinos'}`], R.cmin ? ['Cardio', fmtN(R.cmin) + ' min'] : null, R.peso ? ['Peso', `${fmtN(R.peso[0], 1)} → ${fmtN(R.peso[1], 1)} kg`] : null, R.dpc != null ? ['Dieta', `${R.dreg} ${R.dreg === 1 ? 'dia marcado' : 'dias marcados'} · ${R.dpc}% das refeições`] : null].filter(Boolean);
+  const dfa = (a, b) => { const d = a - b; return d === 0 ? 'igual aos 30 dias anteriores' : `${d > 0 ? '+' : '−'}${fmtN(Math.abs(d))} em relação aos 30 dias anteriores`; };
+  const li = [R.ant ? ['Treinos', dfa(R.treinos, R.ant.treinos)] : null, R.ant && R.ant.vol && R.vol ? ['Carga levantada', `${R.vol >= R.ant.vol ? '+' : '−'}${Math.abs(Math.round((R.vol / R.ant.vol - 1) * 100))}% em relação aos 30 dias anteriores`] : null, ['Média por semana', `${sem} ${sem === '1' ? 'treino' : 'treinos'}`], R.cmin ? ['Cardio', fmtN(R.cmin) + ' min'] : null, R.peso ? ['Peso', `${fmtN(R.peso[0], 1)} → ${fmtN(R.peso[1], 1)} kg`] : null, R.dpc != null ? ['Dieta', `${R.dreg} ${R.dreg === 1 ? 'dia marcado' : 'dias marcados'} · ${R.dpc}% das refeições`] : null].filter(Boolean);
   o.innerHTML = `<div class="rs-c" role="dialog" aria-modal="true" aria-label="Relatório dos últimos 30 dias"><div class="rs-top"><span class="rs-mk">${symHTML()}<span>${mkHTML()}</span></span><button type="button" class="rs-x" aria-label="Fechar">✕</button></div>
     <p class="rs-k">Seus últimos 30 dias</p><h2 style="font-size:clamp(30px,9vw,42px)">${esc(per)}</h2>
     <div class="rs-g" style="grid-template-columns:repeat(${cel.length},1fr)">${cel.map(c => `<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>
