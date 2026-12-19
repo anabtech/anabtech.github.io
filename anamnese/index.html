@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-gl-fixo="vidro montanhas">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -625,6 +625,24 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 
 html.mk-esp .header-brand, html.mk-esp .welcome .logo-big, html.mk-esp .welcome > h1, html.mk-esp .welcome .tagline, html.mk-esp #mkAviso, html.mk-esp #mkEquipe{visibility:hidden}
+</style>
+<link rel="stylesheet" href="../app/glass.css?v=5" data-gl>
+<script src="../app/glass.js?v=3"></script>
+<style id="ana-gl">
+/* anamnese no visual de vidro: as cores do formulário passam a ser as do tema */
+html.gl{--bg:transparent;--bg-2:rgba(255,255,255,.08);--bg-3:rgba(255,255,255,.12);--border:rgba(255,255,255,.16);--border-2:rgba(255,255,255,.28);
+--text:#fff;--text-2:rgba(255,255,255,.78);--text-3:rgba(255,255,255,.58);--gold:var(--ac,#c8ff3d);--gold-light:rgba(var(--acr,200,255,61),.13);
+--gold-glow:rgba(var(--acr,200,255,61),.35);--shadow-sm:none;--success:#5fd39a;--error:#ff7a6b}
+html.gl body{background:transparent;font-family:'Manrope','Inter',sans-serif}
+html.gl body::before{display:none}
+html.gl .option-card,html.gl .chip,html.gl input,html.gl textarea,html.gl select,html.gl .btn-secondary,html.gl .pst-guia{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+html.gl input::placeholder,html.gl textarea::placeholder{color:rgba(255,255,255,.42)}
+html.gl .option-card.selected{border-color:var(--ac,#c8ff3d)!important;background:rgba(var(--acr,200,255,61),.16)!important;box-shadow:0 0 0 1px var(--ac,#c8ff3d) inset}
+html.gl select option{background:#1b1f26;color:#fff}
+html.gl .btn-primary,html.gl #btnEnviarEmail{background:var(--ac,#c8ff3d)!important;color:#0b0c0e!important}
+html.gl .btn-primary svg,html.gl #btnEnviarEmail svg{stroke:#0b0c0e}
+html.gl #btnEnviarWA,html.gl #btnSoPDF{background:rgba(255,255,255,.08)!important;color:#fff!important}
+html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7)!important}
 </style>
 </head>
 <body>
@@ -1380,7 +1398,7 @@ html.mk-esp .header-brand, html.mk-esp .welcome .logo-big, html.mk-esp .welcome 
       <h2>Avaliação postural</h2>
       <p class="subtitle">Quatro fotos de corpo inteiro mostram como você fica em pé. Com elas a equipe vê desvios de postura e ajusta os exercícios. Só a equipe vê essas fotos.</p>
 
-      <div class="pst-guia"><svg viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Celular na vertical, na altura do umbigo, a cerca de 2,5 metros da pessoa"><line x1="20" y1="158" x2="320" y2="158" stroke="#90959C" stroke-width="1.2"/><path d="M64 108 L56 158 M64 108 L72 158 M64 108 L64 158" stroke="#90959C" stroke-width="1.6" stroke-linecap="round"/><g transform="translate(64,96)"><rect x="-6" y="-11" width="12" height="22" rx="2.5" fill="#fff" stroke="#0B0C0E" stroke-width="1.6"/><rect x="-3.5" y="-8" width="7" height="14" rx="1" fill="#4F6B00" opacity=".18"/><circle cx="0" cy="8.3" r=".9" fill="#0B0C0E"/></g><line x1="74" y1="96" x2="238" y2="96" stroke="#4F6B00" stroke-width="1.6" stroke-dasharray="5 4"/><text x="156" y="88" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4F6B00">altura do umbigo</text><path d="M64 170 H260" stroke="#0B0C0E" stroke-width="1.2"/><path d="M64 166 v8 M260 166 v8" stroke="#0B0C0E" stroke-width="1.2"/><text x="162" y="167" text-anchor="middle" font-size="11" fill="#0B0C0E">cerca de 2,5 m</text><g transform="translate(260,46) scale(1.0)" fill="none" stroke="#0B0C0E" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#0B0C0E" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#0B0C0E" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-5 M7 110 h5" stroke-width="4"/></g><circle cx="260" cy="96" r="2.6" fill="#4F6B00"/><rect x="292" y="20" width="6" height="138" fill="#90959C" opacity=".35"/></svg></div>
+      <div class="pst-guia"><svg viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Celular na vertical, na altura do umbigo, a cerca de 2,5 metros da pessoa"><line x1="20" y1="158" x2="320" y2="158" stroke="#AEB3BA" stroke-width="1.2"/><path d="M64 108 L56 158 M64 108 L72 158 M64 108 L64 158" stroke="#AEB3BA" stroke-width="1.6" stroke-linecap="round"/><g transform="translate(64,96)"><rect x="-6" y="-11" width="12" height="22" rx="2.5" fill="#1b1f26" stroke="#FFFFFF" stroke-width="1.6"/><rect x="-3.5" y="-8" width="7" height="14" rx="1" fill="#C8FF3D" opacity=".18"/><circle cx="0" cy="8.3" r=".9" fill="#FFFFFF"/></g><line x1="74" y1="96" x2="238" y2="96" stroke="#C8FF3D" stroke-width="1.6" stroke-dasharray="5 4"/><text x="156" y="88" text-anchor="middle" font-size="11.5" font-weight="600" fill="#C8FF3D">altura do umbigo</text><path d="M64 170 H260" stroke="#FFFFFF" stroke-width="1.2"/><path d="M64 166 v8 M260 166 v8" stroke="#FFFFFF" stroke-width="1.2"/><text x="162" y="167" text-anchor="middle" font-size="11" fill="#FFFFFF">cerca de 2,5 m</text><g transform="translate(260,46) scale(1.0)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="10" r="8" fill="#FFFFFF" stroke="none"/><path d="M-15 26 Q0 22 15 26 L12 62 Q0 66 -12 62 Z" fill="#FFFFFF" stroke="none"/><path d="M-16 28 L-19 58 M16 28 L19 58" stroke-width="6"/><path d="M-6.5 64 L-7 108 M6.5 64 L7 108" stroke-width="8"/><path d="M-7 110 h-5 M7 110 h5" stroke-width="4"/></g><circle cx="260" cy="96" r="2.6" fill="#C8FF3D"/><rect x="292" y="20" width="6" height="138" fill="#AEB3BA" opacity=".35"/></svg></div>
       <ul class="pst-regras">
         <li><b>Celular na vertical, na altura do umbigo</b>, a cerca de 2,5 m. Peça para alguém tirar ou apoie o celular e use o temporizador.</li>
         <li><b>Corpo inteiro na foto</b>, da cabeça aos pés, com uma parede lisa atrás e boa luz.</li>
