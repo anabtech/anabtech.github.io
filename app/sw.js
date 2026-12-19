@@ -1,8 +1,8 @@
-// AnabTech 2.2.13 — service worker
+// AnabTech 2.2.14 — service worker
 // Página: busca a versão nova na rede primeiro e usa a cópia guardada sem internet.
 // Fontes, ícones e GIFs: usa a cópia guardada e atualiza em segundo plano.
 // Imagens de exercícios de fora e buscas no Open Food Facts não passam pelo cache.
-const CACHE_NAME = 'mgcoach-consultoria-v2-19-0';
+const CACHE_NAME = 'mgcoach-consultoria-v2-20-0';
 const ICONES = ['./apple-touch-icon.png', './icon-192.png', './icon-512.png', './favicon.png', './apple-touch-icon-preto.png', './favicon-preto.png', './icon-neutro-192.png'];
 const GL = ['./glass.css?v=1', './glass.js?v=1', './cartao.js?v=1']; // visual de vidro, usado pelos dois apps
 const TEC_JS = './tec.js?v=1'; // técnicas de treino, usado pelos dois apps: a versão no endereço evita juntar página nova com arquivo velho

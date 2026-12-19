@@ -2,6 +2,18 @@
   "itens": [
     {
       "data": "2026-12-19",
+      "seq": "b",
+      "titulo": "Recorde na hora, sua semana e mapa dos músculos",
+      "resumo": "O app avisa quando você bate um recorde, mostra a tendência do seu peso, o mapa dos músculos da semana e as semanas completas seguidas.",
+      "texto": "Cinco novidades para acompanhar a sua evolução.<br><br><b>Recorde na hora</b>: ao marcar uma série que supera a sua melhor marca, o app avisa na hora. No fim, o treino vira uma imagem para guardar ou postar.<br><br><b>Atalhos no topo do Treino</b>: marque a próxima refeição e some a água com um toque, sem sair do treino.<br><br><b>Tendência do peso</b>: na Evolução, uma linha mostra para onde o seu peso está indo, sem a oscilação do dia a dia. Pese-se ao acordar e registre na Dieta.<br><br><b>Mapa dos músculos</b>: o corpo de frente e de costas, colorido pelo quanto do treino da semana você já fez em cada músculo.<br><br><b>Sua semana</b>: treinos, dieta e água de segunda a domingo, e quantas semanas completas seguidas você já fechou.",
+      "link": "guia.html#evolucao",
+      "acao": {
+        "rotulo": "Ver a minha evolução",
+        "ir": "tb-e"
+      }
+    },
+    {
+      "data": "2026-12-19",
       "seq": "a",
       "titulo": "Visual novo: escolha o seu tema",
       "resumo": "O app está de cara nova, com cenários de fundo. Você escolhe o tema no botão de imagem, no topo. Nada foi perdido: treinos, cargas, dieta e registros continuam aí.",
