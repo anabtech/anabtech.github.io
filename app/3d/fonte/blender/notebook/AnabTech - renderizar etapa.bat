@@ -3,6 +3,7 @@ chcp 65001 >nul
 title AnabTech - videos de execucao
 cd /d "%~dp0"
 set LOG=%~dp0preparar_log.txt
+set PATH=%ProgramFiles%\nodejs;%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%
 echo ==== %date% %time% ==== >> "%LOG%"
 echo.
 echo  AnabTech - renderizar uma etapa dos videos no notebook
@@ -36,9 +37,17 @@ if not exist "site\app\3d\fonte\blender\node_modules\playwright" (
   echo  Preparando o exportador de cenas ^(uns minutos, so na primeira vez^)...
   pushd "site\app\3d\fonte\blender"
   call "%ProgramFiles%\nodejs\npm.cmd" install playwright@1.63.0 --no-fund --no-audit >> "%LOG%" 2>&1
+  popd
+)
+dir /b "%LOCALAPPDATA%\ms-playwright\chromium_headless_shell-*" >nul 2>&1
+if errorlevel 1 (
+  echo  Baixando o navegador do exportador ^(uns minutos, so na primeira vez^)...
+  pushd "site\app\3d\fonte\blender"
   call "%ProgramFiles%\nodejs\npx.cmd" -y playwright@1.63.0 install chromium >> "%LOG%" 2>&1
   popd
 )
+dir /b "%LOCALAPPDATA%\ms-playwright\chromium_headless_shell-*" >nul 2>&1
+if errorlevel 1 ( echo  ERRO: o navegador do exportador nao foi baixado. Veja preparar_log.txt & echo ERRO chromium >> "%LOG%" & pause & exit /b 1 )
 if not exist "site\app\3d\fonte\blender\node_modules\playwright" ( echo  ERRO: o exportador nao foi instalado. Veja preparar_log.txt & echo ERRO playwright >> "%LOG%" & pause & exit /b 1 )
 
 rem ---------- 4. abre o Blender, que faz a etapa sozinho e fecha no fim ----------
