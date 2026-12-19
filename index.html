@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-gl-fixo="vidro montanhas">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="app/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: uma coluna no celular, colunas que se abrem a partir de 720px e 1000px */
 :root{
@@ -528,6 +528,33 @@ footer span{font-size:13px;color:var(--ink-2)}
 @media (max-width:899px){.app-nv .d3-demo{order:0}}
 @media (prefers-reduced-motion:reduce){.nv-ph img{animation:none}.nv-ph img:first-child{opacity:1}.rl-ph img{animation:none}}
 </style>
+<link rel="stylesheet" href="app/glass.css?v=5" data-gl>
+<script src="app/glass.js?v=3"></script>
+<style id="site-gl">/* site de vendas no visual de vidro: ajustes por cima da conversão automática */
+html.gl .btn-primary,html.gl .topbar .btn-ink,html.gl .rstep:last-child .rstep-n,html.gl .d3-go,html.gl .vplay span,html.gl .shield{color:#0b0c0e!important}
+html.gl .btn-primary *,html.gl .topbar .btn-ink *,html.gl .d3-go *{color:#0b0c0e!important}
+html.gl .btn-primary svg,html.gl .topbar .btn-ink svg,html.gl .d3-go svg{stroke:#0b0c0e}
+html.gl .btn-primary,html.gl .topbar .btn-ink{background:var(--ac)!important;box-shadow:0 10px 30px -12px rgba(var(--acr),.55)}
+/* selos e etiquetas: vidro com fio de cor, sem bloco cheio */
+html.gl .tag,html.gl .d3-new,html.gl .news li em,html.gl .chip-accent{background:var(--ac-s)!important;color:var(--ac)!important;border:1px solid var(--ac-b)!important}
+html.gl .feat i,html.gl .tri-hl .tri-ic{background:var(--ac-s)!important;border:1px solid var(--ac-b)}
+html.gl .feat i svg,html.gl .tri-hl .tri-ic svg{stroke:var(--ac)!important}html.gl .feat i svg *,html.gl .tri-hl .tri-ic svg *{stroke:var(--ac)!important}
+html.gl .d3-list i{background:var(--ac-s)!important;border:1px solid var(--ac-b)}
+html.gl .d3-list i svg{stroke:var(--ac)}
+html.gl .mark{text-decoration-color:rgba(var(--acr),.55)}
+/* chamada final em vidro */
+html.gl .final-box{background:rgba(14,18,24,.55)!important;color:#fff!important;border:1px solid var(--ac-b);-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf);box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+html.gl .final-box *:not(.btn):not(.btn *){color:inherit}
+html.gl .final-box p{color:rgba(255,255,255,.75)!important}
+html.gl .final-box .btn-white{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
+html.gl .final-box .btn-white *{color:#fff!important}
+html.gl .final-box .btn-ink{background:var(--ac)!important;color:#0b0c0e!important;border-color:transparent!important}
+html.gl .final-box .btn-ink *{color:#0b0c0e!important}html.gl .final-box .btn-ink svg{stroke:#0b0c0e}
+html.gl .final-box h2 em,html.gl .final-box .mark{color:var(--ac)}
+/* fundo da página: sem as faixas claras, tudo em cima do cenário */
+html.gl body{background:transparent}
+html.gl .band,html.gl .band-dark{background:transparent!important;border-color:transparent!important}
+</style>
 </head>
 <body class="has-bar">
 
@@ -536,7 +563,7 @@ footer span{font-size:13px;color:var(--ink-2)}
     <a class="brand" href="#topo" aria-label="AnabTech, início"><span class="logo-ic" aria-hidden="true"></span><span class="wordmark">anab<b>tech</b></span></a>
     <nav class="nav" aria-label="Seções">
       <a href="#pilares">Pilares</a>
-      <a href="#app">O app</a>
+      <a href="#o-app">O app</a>
       <a href="#equipe">Equipe</a>
       <a href="#resultados">Resultados</a>
       <a href="#planos">Planos</a>
@@ -770,7 +797,7 @@ footer span{font-size:13px;color:var(--ink-2)}
 </section>
 
 <!-- O APP -->
-<section id="app" class="section band-dark">
+<section id="o-app" class="section band-dark">
   <div class="wrap">
     <div class="app-grid">
       <div class="app-head">

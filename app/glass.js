@@ -9,8 +9,9 @@
   var CENAS = [['montanhas', 'Montanhas'], ['por-do-sol', 'Pôr do sol'], ['noite', 'Noite'], ['neve', 'Neve'], ['praia', 'Praia'], ['aurora', 'Aurora'], ['cidade', 'Cidade à noite'], ['deserto', 'Deserto'], ['floresta', 'Floresta'], ['oceano', 'Oceano']];
   var MODOS = [['vidro', 'Vidro escuro'], ['papel', 'Vidro claro'], ['classico', 'Clássico']];
   var base = (function () { var s = D.currentScript && D.currentScript.src || ''; return s ? s.replace(/[^/]*$/, '') : './'; })();
-  function ler() { var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!MODOS.some(function (m) { return m[0] === o.m; })) o.m = 'vidro'; if (!CENAS.some(function (c) { return c[0] === o.c; })) o.c = 'montanhas'; if (o.a !== 'marca') o.a = 'tema'; return o; }
-  function gravar() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+  var FIXO = D.documentElement.getAttribute('data-gl-fixo');
+  function ler() { if (FIXO) { var fp = FIXO.split(' '); return { m: fp[0] || 'vidro', c: fp[1] || 'montanhas', a: fp[2] || 'tema' }; } var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!MODOS.some(function (m) { return m[0] === o.m; })) o.m = 'vidro'; if (!CENAS.some(function (c) { return c[0] === o.c; })) o.c = 'montanhas'; if (o.a !== 'marca') o.a = 'tema'; return o; }
+  function gravar() { if (FIXO) return; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
   var ST = ler();
   var reduz = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
