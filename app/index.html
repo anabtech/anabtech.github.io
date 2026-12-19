@@ -629,6 +629,10 @@ html[data-layout="pc"] .side-vis:hover{border-color:rgba(255,255,255,.4);color:#
 .dd-r.lv i{color:var(--ink)}
 
 /* Hoje em painel (2.19): resumo em números, registros do dia e adesão da semana ao lado das tarefas */
+.rm-b textarea{width:100%;font-size:15px;line-height:1.5;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-field);padding:12px 13px;color:var(--ink);margin-top:10px;resize:vertical}
+.rm-l{display:flex;flex-direction:column;gap:8px;margin-top:12px}.rm-i{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);font-size:14px;line-height:1.4;cursor:pointer}
+.rm-i input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--ink)}.rm-i.b{border-left:3px solid var(--up)}.rm-i.a{border-left:3px solid #c98a00}
+.rm-fb{margin-top:12px;font-size:13.5px}.rm-fb b{font-weight:600}.rm-fb p{color:var(--ink-2);margin-top:4px}
 .hj-h1 span{color:var(--ink-3);font-weight:600}
 .hj-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .hj-g{display:block}.hj-g>*{min-width:0}
@@ -645,6 +649,7 @@ html.lg .hj-g .block{margin-bottom:0}html.lg .hj-g .sub-t:first-child{margin-top
 </style>
 <link rel="stylesheet" href="glass.css?v=1" data-gl>
 <script src="glass.js?v=1"></script>
+<script src="cartao.js?v=1"></script>
 <script>(function(){var e='auto';try{e=localStorage.getItem('mgcons.vis')||'auto'}catch(x){}var w=innerWidth,h=innerHeight,m=e!=='auto'?e:(w>=1100&&h>=560?'pc':w>=700&&h>=500?'tablet':'celular');var d=document.documentElement;d.setAttribute('data-layout',m);if(m!=='celular')d.classList.add('lg')})();</script>
 </head>
 <body>
@@ -5963,17 +5968,79 @@ ACT.relAluno = async el => {
   swapSheet(() => relMsgSheet(a, { txt, vazio }, N, { link, comPag }));
 };
 ACT.relMsg = el => ACT.relAluno(el);
-function relMsgSheet(a, r, N, o = {}) {
-  const tel = digitos(a.dados.tel).length >= 10;
-  const av = [!o.comPag ? (a.portal && a.portal.ativo ? 'A página do aluno só atualiza com a sincronização ligada (aba Backup). Por enquanto, o relatório completo vai como arquivo: toque em Enviar arquivo e escolha o WhatsApp.' : 'Este aluno ainda não tem a página no app: o relatório completo vai como arquivo. Toque em Enviar arquivo e escolha o WhatsApp.') : `O relatório completo já está na página de ${esc(primeiroNome(a.dados.nome) || 'aluno')} no app: o link da mensagem abre direto nele.`,
-    !tel ? 'Sem WhatsApp na ficha do aluno: o WhatsApp vai abrir para você escolher o contato. Cadastre o número na Ficha para ir direto.' : '', r.vazio ? `Sem registros nos últimos ${N} dias.` : ''].filter(Boolean);
-  openSheet({ title: `Mandar o relatório de ${N} dias`, tall: true,
-    body: `${av.map(t => `<div class="aviso" style="margin:0 0 8px">${t}</div>`).join('')}<p class="note" style="margin-bottom:8px">Mensagem pronta com o resumo${o.link ? ' e o link' : ''}. Complete o próximo passo e revise antes de mandar.</p><textarea id="relTxt" style="width:100%;min-height:300px;font-size:15px;line-height:1.5;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-field);padding:12px 13px;color:var(--ink)">${esc(r.txt)}</textarea>`,
-    foot: `<button class="btn btn-line" type="button" data-act="relTxtCopiar">Copiar</button>${o.comPag ? '' : `<button class="btn btn-line" type="button" data-act="relArq">Enviar arquivo</button>`}<a class="btn btn-ink" id="relWa" target="_blank" rel="noopener" href="${esc(waLink(a, r.txt))}">Abrir no WhatsApp${tel ? ` de ${esc(primeiroNome(a.dados.nome))}` : ''}</a>`,
-    onMount: sh => { const t = sh.querySelector('#relTxt'), w = sh.querySelector('#relWa'); t.addEventListener('input', () => { w.href = waLink(a, t.value); });
-      w.addEventListener('click', () => { if (a.relAluno) { a.relAluno.enviadoEm = Date.now(); touch(a); } }); } });
+/* dados do relatório em imagem: o que foi bem, o que faltou e os números do período, a partir do mesmo cálculo do relatório completo */
+function relImgDados(a, N, o = {}) {
+  const X = relDados(a, N), { A, B, J, ex, espT, agM } = X, Lr = relLeitura(X), pc = v => Math.round(v * 100) + '%';
+  const cores = { Treinos: '#c8ff3d', 'Refeições': '#ffb86b', 'Água': '#6bc4ff', Cardio: '#d9b3ff' };
+  const aneis = X.ader.map(([n, v, t]) => ({ p: v, cor: cores[n], l: n.toLowerCase(), v: n === 'Treinos' ? `${A.diasMus}/${espT}` : pc(v) }));
+  const blocos = [];
+  { const ln = [['Dias treinados', X.P.dias ? `${A.diasMus} de ${espT}` : String(A.diasMus), A.sess.length ? A.sess.slice(0, 7).map(z => z.n).join(' · ') : '']];
+    if (A.ton) ln.push(['Carga total levantada', `${relMil(A.ton)} kg`, B.ton ? `${A.ton >= B.ton ? '+' : '−'}${Math.round(Math.abs(A.ton / B.ton - 1) * 100)}% em relação aos ${N} dias anteriores. É a soma de carga × repetições de todas as séries.` : 'É a soma de carga × repetições de todas as séries.']);
+    const v = Object.values(A.mus).reduce((z, x) => z + x, 0); if (v) ln.push(['Séries válidas', fmt(v, 0), 'Séries levadas perto da falha, que são as que contam para ganhar músculo.']);
+    if (A.cMin) ln.push(['Cardio', `${relMil(A.cMin)} min`, X.espC ? `Previsto: ${relMil(X.espC)} min.` : '']);
+    if (A.diasMus || A.cMin) blocos.push({ t: 'Treino', selo: `${N} dias`, linhas: ln }); }
+  { const st = { rec: ['recorde', '#c8ff3d'], sobe: ['subindo', '#c8ff3d'], man: ['mantida', '#ffffff'], cai: ['caiu', '#ffb86b'], novo: ['primeiro registro', 'rgba(255,255,255,.7)'] };
+    const E = ex.slice().sort((x, y) => ({ rec: 0, cai: 1, sobe: 2, man: 3, novo: 4 }[x.st] - { rec: 0, cai: 1, sobe: 2, man: 3, novo: 4 }[y.st]) || x.o - y.o).slice(0, 7);
+    if (E.length) blocos.push({ t: 'Cargas, exercício por exercício', selo: plur(ex.length, 'exercício'),
+      linhas: E.map(e => [String(e.n).slice(0, 26), st[e.st][0], e.prs.length ? `Melhor marca: ${fmt(e.prs[0][1], 1)} kg × ${e.prs[0][0]}` : e.usa1 ? `Força estimada: ${fmt(e.best, 1)} kg${e.dp != null ? ` (${e.dp >= 0 ? '+' : '−'}${fmt(Math.abs(e.dp), 1)}%)` : ''}` : '', st[e.st][1]]),
+      nota: 'Recorde é a melhor marca que você já fez no exercício. Queda acima de 5% pede atenção a sono, dieta e dor.' }); }
+  if (A.prev && A.diasDieta) { const ln = [['Refeições do plano feitas', pc(A.feitas / A.prev), `${A.feitas} de ${A.prev} refeições, em ${plur(A.diasDieta, 'dia registrado', 'dias registrados')} de ${N}.`]];
+    if (A.nMac) { ln.push(['Calorias por dia', `${relMil(A.macro[0])} kcal`, A.meta[0] ? `Meta: ${relMil(A.meta[0])} kcal.` : '']); ln.push(['Proteína por dia', `${fk(A.macro[1])} g`, A.meta[1] ? `Meta: ${fk(A.meta[1])} g. A proteína é o que segura e constrói o músculo.` : '']); }
+    const br = Object.entries(A.porRef).filter(([, c]) => c.t).slice(0, 7).map(([n, c]) => ({ r: n, p: c.f / c.t, v: `${c.f} de ${c.t}`, cor: c.f / c.t >= 0.8 ? '#c8ff3d' : c.f / c.t >= 0.6 ? '#ffffff' : '#ffb86b' }));
+    blocos.push({ t: 'Dieta', linhas: ln, barras: br, nota: br.length ? 'Cada barra é uma refeição: em quantos dias ela foi feita.' : '' }); }
+  if (agM && A.agDias) blocos.push({ t: 'Água', linhas: [['Média por dia', `${fmt(A.agMed / 1000, 1)} L`, `Meta: ${fmt(agM / 1000, 1)} L. Bateu a meta em ${A.dia.filter(z => z.ag >= agM).length} de ${N} dias.`]] });
+  { const ln = [], pf = X.pJ[X.pJ.length - 1], pi = X.pAnt.length ? X.pAnt[X.pAnt.length - 1] : X.pJ[0];
+    if (pf && pi && pf !== pi) { const d = pf[1] - pi[1]; ln.push(['Peso', `${fmt(pi[1], 1)} → ${fmt(pf[1], 1)} kg`, `${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.abs(d), 1)} kg no período. O peso oscila de um dia para o outro; o que conta é a tendência de várias semanas.`]); } else if (pf) ln.push(['Peso', `${fmt(pf[1], 1)} kg`, '']);
+    if (A.sono != null) ln.push(['Sono', `${fmt(A.sono, 1)} de 5`, '']); if (A.energia != null) ln.push(['Energia nos treinos', `${fmt(A.energia, 1)} de 5`, '']);
+    if (ln.length) blocos.push({ t: 'Corpo e bem-estar', linhas: ln }); }
+  const nome = primeiroNome(a.dados.nome) || 'aluno', tr = X.P.dias ? `${A.diasMus} de ${espT} treinos.` : A.diasMus ? plur(A.diasMus, 'treino', 'treinos') + '.' : 'Sem treinos registrados.';
+  return { X, Lr, d: { marca: marcaNome(), nome, periodo: `${dataBR(J.ini)} a ${dataBR(J.fim)}`, sobre: N === 7 ? 'Relatório da semana' : `Relatório de ${N} dias`, titulo: N === 7 ? `Sua semana, ${nome}.` : `Seus ${N} dias, ${nome}.`, sub: tr,
+    cena: 'cenas/' + (((window.GL && GL.estado && GL.estado().c) || 'montanhas')) + '.jpg', aneis, bom: o.bom || Lr.bom, falta: o.falta || Lr.atn, blocos, foco: o.foco || [], rodape: `${marcaNome()} · acompanhamento individual` } };
 }
-ACT.relTxtCopiar = async () => { const t = document.getElementById('relTxt'); if (t && await copiarTexto(t.value)) toast('Resumo copiado'); };
+function relMsgSheet(a, r, N, o = {}) {
+  const tel = digitos(a.dados.tel).length >= 10, R = relImgDados(a, N), Lr = R.Lr, nome = primeiroNome(a.dados.nome) || 'aluno', A = R.X.A;
+  const ras = (a.relRasc && a.relRasc.fim === R.X.J.fim && a.relRasc.n === N) ? a.relRasc : { n: N, fim: R.X.J.fim, off: [], foco: '', txt: '' }; a.relRasc = ras;
+  const itens = [...Lr.bom.map(t => ['b', t]), ...Lr.atn.map(t => ['a', t])];
+  const fbs = (A.F || []).filter(f => f.comentario || f.dores).slice(-2);
+  const av = [!tel ? 'Sem WhatsApp na ficha do aluno: você escolhe o contato na hora de enviar. Cadastre o número na Ficha para ir direto.' : '', r.vazio ? `Sem registros nos últimos ${N} dias.` : ''].filter(Boolean);
+  openSheet({ title: `Relatório de ${N} dias · ${nome}`, tall: true,
+    body: `${av.map(t => `<div class="aviso" style="margin:0 0 8px">${t}</div>`).join('')}
+      <div class="block rm-b"><h3>O que entra no relatório</h3><span class="note">O app separou estes pontos nos registros. Desmarque o que não quiser mostrar.</span>
+        <div class="rm-l">${itens.length ? itens.map(([k, t], i) => `<label class="rm-i ${k}"><input type="checkbox" data-i="${i}"${ras.off.includes(t) ? '' : ' checked'}><span>${esc(t)}</span></label>`).join('') : '<p class="note">Sem pontos automáticos neste período.</p>'}</div>
+        ${fbs.length ? `<div class="rm-fb"><b>${esc(nome)} escreveu no feedback</b>${fbs.map(f => `<p>${esc(dataBR(f.data))}: ${esc([f.comentario, f.dores ? 'Dores: ' + f.dores : ''].filter(Boolean).join(' · ').slice(0, 320))}</p>`).join('')}</div>` : ''}</div>
+      <div class="block rm-b"><h3>Foco da próxima semana</h3><span class="note">Um por linha, com as suas palavras. Aparece no fim da imagem. Deixe em branco para não mostrar.</span>
+        <textarea id="relFoco" rows="3" placeholder="Ex.: fazer a elevação lateral na terça e na quinta">${esc(ras.foco)}</textarea></div>
+      <div class="block rm-b"><div class="row-sw"><div><h3 style="margin:0">Seu recado</h3><span class="note">Vai como legenda da imagem, como uma mensagem sua. O app não escreve por você.</span></div>${('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? '<button class="btn btn-line btn-sm" type="button" id="relMic">Falar</button>' : ''}</div>
+        <textarea id="relTxt" rows="6" placeholder="${esc(nome)}, olhei a sua semana...">${esc(ras.txt)}</textarea>
+        <div class="btns" style="margin-top:8px"><button class="btn btn-line btn-sm" type="button" data-act="relTxtNum">Colar os números da semana</button>${o.link ? `<button class="btn btn-line btn-sm" type="button" data-act="relTxtLink" data-l="${esc(o.link)}">Colar o link do relatório completo</button>` : ''}</div></div>
+      <div class="block rm-b"><div class="row-sw"><div><h3 style="margin:0">Imagem do relatório</h3><span class="note">É o que o aluno recebe. ${o.comPag ? 'O relatório completo, com gráficos, já está na página dele no app.' : ''}</span></div><button class="btn btn-line btn-sm" type="button" data-act="relImgVer">Ver imagem</button></div><div id="relImgBox"></div></div>`,
+    foot: `<button class="btn btn-line" type="button" data-act="relTxtCopiar">Copiar recado</button><button class="btn btn-line" type="button" data-act="relImgBaixar">Baixar imagem</button><button class="btn btn-ink" type="button" data-act="relImgEnviar">Enviar no WhatsApp${tel ? ` de ${esc(nome)}` : ''}</button>`,
+    onMount: sh => { const f = sh.querySelector('.sh-f'); if (f) f.classList.add('rl-f');
+      const salva = () => { ras.off = [...sh.querySelectorAll('.rm-i input')].filter(c => !c.checked).map(c => itens[+c.dataset.i][1]); ras.foco = sh.querySelector('#relFoco').value; ras.txt = sh.querySelector('#relTxt').value; const bx = sh.querySelector('#relImgBox'); if (bx) bx.innerHTML = ''; };
+      sh.addEventListener('input', salva); sh.addEventListener('change', salva);
+      const mic = sh.querySelector('#relMic'); if (mic) mic.onclick = () => relDitar(sh.querySelector('#relTxt'), mic, salva); } });
+}
+function relImgAtual(a) { const ras = a.relRasc || {}, N = ras.n || UI.relN || 7, R = relImgDados(a, N), off = new Set(ras.off || []);
+  R.d.bom = R.Lr.bom.filter(t => !off.has(t)); R.d.falta = R.Lr.atn.filter(t => !off.has(t)); R.d.foco = String(ras.foco || '').split('\n').map(t => t.trim()).filter(Boolean).slice(0, 5);
+  return { N, d: R.d, txt: String(ras.txt || '').trim(), nome: `relatorio-${N}-dias-${(primeiroNome(a.dados.nome) || 'aluno').toLowerCase().normalize('NFD').replace(/[^\w]/g, '')}-${todayISO()}.jpg` }; }
+function relDitar(ta, bt, fim) { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return; if (bt._r) { try { bt._r.stop(); } catch (e) {} return; }
+  const r = new SR(), base = ta.value ? ta.value.replace(/\s*$/, ' ') : ''; r.lang = 'pt-BR'; r.interimResults = true; r.continuous = true; bt._r = r; bt.textContent = 'Parar';
+  r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; ta.value = base + t; };
+  r.onend = r.onerror = () => { bt._r = null; bt.textContent = 'Falar'; fim(); }; try { r.start(); } catch (e) { bt._r = null; bt.textContent = 'Falar'; } }
+ACT.relImgVer = async el => { const a = cur(); if (!a || !window.Cartao) return; el.disabled = true; const I = relImgAtual(a), b = await Cartao.relatorio(I.d); el.disabled = false; const bx = $('relImgBox'); if (!b || !bx) return toast('Não deu para montar a imagem');
+  bx.innerHTML = `<img alt="Prévia do relatório" style="display:block;width:100%;max-width:420px;margin:12px auto 0;border-radius:18px;border:1px solid var(--rule)" src="${URL.createObjectURL(b)}">`; };
+ACT.relImgBaixar = async el => { const a = cur(); if (!a || !window.Cartao) return; el.disabled = true; const I = relImgAtual(a), b = await Cartao.relatorio(I.d); el.disabled = false; if (!b) return toast('Não deu para montar a imagem'); Cartao.baixar(b, I.nome); toast('Imagem baixada'); };
+ACT.relImgEnviar = async el => { const a = cur(); if (!a || !window.Cartao) return; const I = relImgAtual(a);
+  if (!I.txt) { const t = $('relTxt'); if (t) t.focus(); return toast('Escreva o seu recado: ele vai como legenda da imagem'); }
+  el.disabled = true; const rot = el.textContent; el.textContent = 'Montando…'; const b = await Cartao.relatorio(I.d); el.disabled = false; el.textContent = rot; if (!b) return toast('Não deu para montar a imagem');
+  const r = await Cartao.enviar({ blob: b, nome: I.nome, texto: I.txt, titulo: 'Relatório' });
+  if (r.como === 'cancelado') return;
+  if (a.relAluno) a.relAluno.enviadoEm = Date.now(); a.relEnv = { em: Date.now(), n: I.N }; touch(a);
+  if (r.como === 'baixado') { try { window.open(waLink(a, I.txt), '_blank', 'noopener'); } catch (e) {} toast('Imagem baixada. Anexe na conversa: o recado já vai escrito'); }
+  else toast(r.copiou ? 'Se a legenda vier vazia, é só colar: o recado está copiado' : 'Relatório enviado'); };
+ACT.relTxtNum = () => { const a = cur(), t = $('relTxt'); if (!a || !t) return; const L = relTexto(a, (a.relRasc || {}).n || UI.relN || 7).txt.split('\n').slice(3, -2).join('\n').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]\s?/gu, '').trim(); t.value = (t.value ? t.value.replace(/\s*$/, '\n\n') : '') + L; t.dispatchEvent(new Event('input', { bubbles: true })); };
+ACT.relTxtLink = el => { const t = $('relTxt'); if (!t) return; t.value = (t.value ? t.value.replace(/\s*$/, '\n\n') : '') + 'Relatório completo, com os gráficos e o dia a dia:\n' + el.dataset.l; t.dispatchEvent(new Event('input', { bubbles: true })); };
+ACT.relTxtCopiar = async () => { const t = document.getElementById('relTxt'); if (t && await copiarTexto(t.value)) toast('Recado copiado'); };
 ACT.relMes = () => relAbrir(30);
 function paneRegistros(p, a) {
   if (!CFG.ia) iaAtiva().then(v => { if (v && UI.sec === 'registros' && cur() === a) renderPane(); });
@@ -5992,7 +6059,7 @@ function paneRegistros(p, a) {
   p.innerHTML = `${nvBar}${sinaisHTML(a)}${iaResumoHTML(a)}${videosHTML(a)}${blocoPortal(a)}
     ${a.portal && a.portal.ativo && !a.proprio ? `<div class="block cobreg"><div><b>Cobrar registros</b><span class="note">${(() => { const u = ultRegistro(a); return u ? 'Último registro em ' + dataBR(u) + (difDias(u, todayISO()) >= 4 ? ' · há ' + difDias(u, todayISO()) + ' dias' : '') : 'Ainda não registrou nada pelo app'; })()}</span></div><button class="btn btn-ink btn-sm" type="button" data-act="finMsg" data-id="${esc(a.id)}" data-t="registro">Cobrar registros</button></div>` : ''}
     ${F.length || T.length || Object.keys(Dd).length || (R.fotos || []).length || (R.testes || []).length ? '' : `<div class="empty"><b>Nenhum registro ainda</b>Quando o aluno anotar cargas, marcar refeições, mandar feedback ou fotos na página dele, aparece aqui.</div>`}
-    ${F.length || T.length || Object.keys(Dd).length ? `<div class="block cobreg rl-cta"><div><b>Relatório do aluno</b><span class="note">Cargas, treinos, cardio, refeições, calorias e macros, água, peso e feedbacks, comparados com o período anterior. Sai em PDF.</span></div><div class="opts">${REL_N.map(n => `<button class="btn btn-${n === 7 ? 'ink' : 'line'} btn-sm" type="button" data-act="rel" data-n="${n}">${n} dias</button>`).join('')}</div></div>` : ''}
+    ${F.length || T.length || Object.keys(Dd).length ? `<div class="block cobreg rl-cta"><div><b>Relatório do aluno</b><span class="note">Cargas, treinos, cardio, refeições, calorias e macros, água, peso e feedbacks, comparados com o período anterior. A imagem vai para o WhatsApp com o seu recado; o completo sai em PDF.</span></div><div class="opts">${REL_N.map(n => `<button class="btn btn-${n === 7 ? 'ink' : 'line'} btn-sm" type="button" data-act="rel" data-n="${n}">${n} dias</button>`).join('')}</div></div>` : ''}
     ${nvSec('fotos') ? `<p class="nv-ln">Fotos${nvSec('fotos')}</p>` : ''}${fotosHTML(a)}${(h => h ? `<h2 class="sub-t">Peso</h2>${h}` : '')(pesoHTML(a))}${fbH ? `<h2 class="sub-t">Feedbacks${nvSec('feedbacks')}</h2>${fbH}` : ''}${(b => b ? `<h2 class="sub-t">Gasto e ingestão</h2>${b}` : '')(balancoHTML(a, dias))}${dietaH ? `<h2 class="sub-t">Dieta${nvSec('dieta')}</h2>${dietaH}` : ''}
     ${T.length || (R.testes || []).length ? evoCoachHTML(a) : ''}
     ${trH ? `<h2 class="sub-t">Treinos registrados${nvSec('treinos')}</h2><div class="tr-grid">${trH}</div>${T.length > 8 && !UI.regMais ? `<div class="btns"><button class="btn btn-line" type="button" data-act="regMais">Ver todos os ${T.length} treinos</button></div>` : ''}` : ''}`;
