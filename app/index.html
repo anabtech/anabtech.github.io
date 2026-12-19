@@ -627,6 +627,21 @@ html[data-layout="pc"] .side-vis:hover{border-color:rgba(255,255,255,.4);color:#
 .sn-l b{display:block;font-weight:600}.sn-l span{color:var(--ink-2);font-size:13px}
 .casal-e{font-weight:500;color:var(--ink-2)}.casal-b .row-sw>.btn{flex:none;white-space:nowrap}.casal-b .lst{margin-bottom:0}
 .dd-r.lv i{color:var(--ink)}
+
+/* Hoje em painel (2.19): resumo em números, registros do dia e adesão da semana ao lado das tarefas */
+.hj-h1 span{color:var(--ink-3);font-weight:600}
+.hj-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.hj-g{display:block}.hj-g>*{min-width:0}
+.hj-fd .kvr b{font-weight:600}.hj-fd .kvr span i{font-style:normal;color:var(--ink-3)}
+.hj-ad{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.hj-ad button{display:flex;align-items:center;gap:12px;width:100%;font-size:13.5px;text-align:left;min-height:28px}
+.hj-ad .n{flex:none;width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hj-ad .b{flex:1;height:8px;border-radius:8px;background:var(--rule);overflow:hidden}.hj-ad .b i{display:block;height:100%;border-radius:8px;background:var(--accent)}.hj-ad .bx .b i{background:var(--ink-3)}
+.hj-ad .v{flex:none;width:44px;text-align:right;font-weight:600}.hj-ad .sr .v{font-weight:400;color:var(--ink-3);width:auto}
+html.lg .hj-k{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+html[data-layout="pc"] .hj-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+html[data-layout="tablet"] .hj-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}html[data-layout="tablet"] .hj-g>.hj-c1{grid-column:1/-1}
+html.lg .hj-g .block{margin-bottom:0}html.lg .hj-g .sub-t:first-child{margin-top:0}
 </style>
 <link rel="stylesheet" href="glass.css?v=1" data-gl>
 <script src="glass.js?v=1"></script>
@@ -7734,6 +7749,34 @@ function hojeBadge() {
   if (CFG.icone && 'setAppBadge' in navigator) { try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {} }
 }
 
+/* ---------- Hoje em painel: números do dia, registros de hoje e adesão da semana ---------- */
+function hjBase() { const L = ALUNOS.filter(a => !a.exemplo); return (L.length ? L : ALUNOS).filter(a => { try { return finStatus(a) !== 'inativo'; } catch (e) { return true; } }); }
+function hjAdesao(a) { const D = (a.registros || {}).dieta || {}, hoje = todayISO(); let f = 0, t = 0; for (let i = 0; i < 7; i++) { const x = D[maisDias(hoje, -i)]; if (x && +x.total > 0) { f += Math.min((x.feitas || []).length, +x.total); t += +x.total; } } return t ? Math.round(f / t * 100) : null; }
+function hjFeed() {
+  const hoje = todayISO(), L = [], hm = x => { const d = new Date(x && x.em || ''); return isNaN(d) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }, ts = x => Date.parse(x && x.em || '') || 0;
+  hjBase().forEach(a => { const R = a.registros || {};
+    (R.treinos || []).filter(t => t.data === hoje).forEach(t => L.push({ a, ts: ts(t), h: hm(t), t: ['Treino' + (t.nomeDia ? ' ' + t.nomeDia : ''), t.min ? t.min + ' min' : '', (t.exs || []).some(x => x.nota) ? 'com anotação' : ''].filter(Boolean).join(' · ') }));
+    (R.feedbacks || []).filter(f => f.data === hoje).forEach(f => L.push({ a, ts: ts(f), h: hm(f), t: 'Feedback semanal' + (f.comentario || f.dores ? ' · com comentário' : '') }));
+    const d = (R.dieta || {})[hoje]; if (d) L.push({ a, ts: ts(d), h: hm(d), t: `Dieta · ${(d.feitas || []).length} de ${d.total || 0} refeições` });
+    (R.fotos || []).filter(f => f.data === hoje).slice(0, 1).forEach(f => L.push({ a, ts: ts(f), h: hm(f), t: 'Fotos de progresso' }));
+  });
+  return L.sort((x, y) => y.ts - x.ts);
+}
+function hjPainel(P) {
+  const hoje = todayISO(), B = hjBase(), F = hjFeed(), quem = new Set(F.map(x => x.a.id)).size;
+  const AD = B.map(a => ({ a, v: hjAdesao(a) })).sort((x, y) => (y.v == null ? -1 : y.v) - (x.v == null ? -1 : x.v)), com = AD.filter(x => x.v != null), media = com.length ? Math.round(com.reduce((s, x) => s + x.v, 0) / com.length) : null;
+  const semReg = B.filter(a => a.portal && a.portal.ativo && (() => { const u = ultRegistro(a); return !u || difDias(u, hoje) >= 3; })()).length;
+  let fin = null; try { fin = finResumo(hoje.slice(0, 7)); } catch (e) {}
+  const venc = B.filter(a => a.fin && finOn(a) && dOk(a.fin.venc) && (() => { const d = difDias(hoje, a.fin.venc); return d >= 0 && d <= 5; })());
+  const h1 = `${quem ? plur(quem, 'aluno registrou', 'alunos registraram') + ' hoje.' : 'Ninguém registrou hoje ainda.'} <span>${P.length ? plur(P.length, 'pendência esperando', 'pendências esperando') + ' você.' : 'Nada pendente.'}</span>`;
+  const kpis = `<div class="hj-k"><div class="kpi"><span class="kv">${B.length}</span><span class="kl">${B.length === 1 ? 'aluno ativo' : 'alunos ativos'}</span><span class="ks">${semReg ? semReg + ' sem registro há 3 dias ou mais' : 'todos registrando'}</span></div>
+    <div class="kpi"><span class="kv">${media == null ? '—' : media + '<small>%</small>'}</span><span class="kl">dieta seguida na semana</span><span class="ks">${com.length ? 'média de ' + plur(com.length, 'aluno') : 'sem refeições marcadas'}</span></div>
+    <div class="kpi"><span class="kv">${fin ? brl(fin.recebido) : '—'}</span><span class="kl">recebido em ${MESES_N[dObj(hoje).getMonth()]}</span><span class="ks">${fin && fin.aReceber ? brl(fin.aReceber) + ' a receber' : 'nada a receber no mês'}</span></div>
+    <div class="kpi"><span class="kv">${venc.length}</span><span class="kl">${venc.length === 1 ? 'plano vence' : 'planos vencem'} em 5 dias</span><span class="ks">${venc.length ? esc(venc.map(pnA).slice(0, 3).join(' · ')) + (venc.length > 3 ? '…' : '') : 'nenhum por agora'}</span></div></div>`;
+  const feed = `<div class="block hj-fd"><h3>Registros de hoje</h3>${F.length ? `<div class="kvs">${F.slice(0, 12).map(x => `<button class="kvr" type="button" data-act="hjAluno" data-id="${esc(x.a.id)}" data-sec="registros" style="display:block;width:100%;text-align:left"><span>${x.h ? x.h + ' · ' : ''}${esc(pnA(x.a))}</span><b>${esc(x.t)}</b></button>`).join('')}</div>${F.length > 12 ? `<p class="note" style="margin-top:8px">E mais ${F.length - 12} hoje.</p>` : ''}` : '<p>Os treinos, refeições, feedbacks e fotos de hoje aparecem aqui assim que chegam.</p>'}</div>`;
+  const ades = `<div class="block"><h3>Dieta na semana</h3>${AD.length ? `<div class="hj-ad">${AD.slice(0, 14).map(x => `<button type="button" data-act="hjAluno" data-id="${esc(x.a.id)}" data-sec="registros" class="${x.v == null ? 'sr' : x.v < 80 ? 'bx' : ''}"><span class="n">${esc(pnA(x.a))}</span>${x.v == null ? '<span class="b"></span><span class="v">sem registro</span>' : `<span class="b"><i style="width:${x.v}%"></i></span><span class="v">${x.v}%</span>`}</button>`).join('')}</div><p class="note" style="margin-top:12px">Refeições marcadas nos últimos 7 dias. Abaixo de 80%, a barra fica cinza: é quem pede atenção primeiro.</p>` : '<p>Sem alunos ativos ainda.</p>'}</div>`;
+  return { h1, kpis, feed, ades };
+}
 function renderHoje(v) {
   hojeCfg();
   const hoje = todayISO(), d = dObj(hoje), P = pendencias(), T = tarefasHoje();
@@ -7745,7 +7788,9 @@ function renderHoje(v) {
   const rowT = t => { const a = t.alunoId && ALUNOS.find(x => x.id === t.alunoId);
     return `<div class="td${t.feita ? ' ok' : ''}"><button class="td-c" type="button" data-act="hjFeitoT" data-id="${esc(t.id)}" aria-pressed="${t.feita}" aria-label="${t.feita ? 'Desmarcar' : 'Marcar como feita'}: ${esc(t.t)}"></button><button class="td-m" type="button" data-act="hjEditar" data-id="${esc(t.id)}"><span class="td-t">${esc(t.t)}</span><span class="td-s">${[t.atrasada && !t.feita ? `<b class="down">Atrasada desde ${dataBR(t.data)}</b>` : '', t.rep !== 'uma' ? (REPS_T.find(r => r[0] === t.rep) || [])[1] : '', a ? esc(a.dados.nome) : ''].filter(Boolean).join(' · ')}</span></button>${a ? `<button class="btn btn-line btn-sm" type="button" data-act="hjAluno" data-id="${esc(a.id)}">Abrir</button>` : ''}</div>`; };
   const abertasT = T.filter(t => !t.feita).sort((x, y) => (y.atrasada - x.atrasada) || String(x.data).localeCompare(String(y.data))), feitasT = T.filter(t => t.feita);
-  v.innerHTML = `<section class="head"><h1>Hoje</h1><p class="foco">${cap1(SEM_N[d.getDay()])}, ${d.getDate()} de ${MESES_N[d.getMonth()]}</p></section>
+  let PN = null; try { PN = hjPainel(P); } catch (e) { PN = null; }
+  v.innerHTML = `<section class="head"><p class="foco" style="margin-bottom:6px">${cap1(SEM_N[d.getDay()])}, ${d.getDate()} de ${MESES_N[d.getMonth()]}</p><h1 class="hj-h1"${PN ? ' style="font-size:clamp(28px,7.4vw,46px);line-height:1.04"' : ''}>${PN ? PN.h1 : 'Hoje'}</h1></section>
+    ${PN ? PN.kpis : ''}<div class="hj-g"><div class="hj-c1">
     <div class="hj-pr"><div class="hj-n"><b>${abertas ? plur(abertas, 'coisa', 'coisas') + ' para fazer' : 'Tudo feito por hoje'}</b><span>${feitasHoje} de ${total || 0} ${feitasHoje === 1 ? 'feita' : 'feitas'}</span></div><div class="hj-bar"><i style="width:${total ? Math.round(feitasHoje / total * 100) : 100}%"></i></div></div>
     <h2 class="sub-t">Alunos esperando você${P.length ? ` · ${P.length}` : ''}</h2>
     ${P.length ? `<div class="tds">${P.map(rowP).join('')}</div><p class="note" style="margin:8px 2px 0">Toque no item para abrir. Marque quando resolver: cobranças voltam no dia seguinte se o aluno ainda não pagou.</p>` : `<div class="empty" style="padding:16px">Nada pendente nos alunos: nenhuma anamnese, registro ou cobrança esperando você.</div>`}
@@ -7754,8 +7799,10 @@ function renderHoje(v) {
     <form class="hj-add" id="hjAdd"><input id="hjIn" autocomplete="off" enterkeyhint="done" placeholder="Nova tarefa…" aria-label="Nova tarefa"><button class="btn btn-ink" type="submit">Adicionar</button></form>
     ${abertasT.length ? `<div class="tds">${abertasT.map(rowT).join('')}</div>` : `<div class="empty" style="padding:16px">${CFG.tarefas.length ? 'Suas tarefas de hoje estão feitas.' : 'Escreva acima o que mais precisa fazer hoje. Para algo que se repete, como gravar stories ou responder alunos, toque na tarefa e escolha Todo dia.'}</div>`}
     ${feitasT.length || feitasHoje ? `<details class="fin-sp"><summary>Feitas hoje · ${feitasHoje}</summary><div class="tds" style="margin-top:6px">${feitasT.map(rowT).join('')}${Object.entries(CFG.dispensas).filter(([, x]) => x === hoje).length ? `<p class="note" style="margin:8px 2px">${plur(Object.entries(CFG.dispensas).filter(([, x]) => x === hoje).length, 'pendência do app resolvida', 'pendências do app resolvidas')} hoje.</p>` : ''}</div></details>` : ''}
-    ${'setAppBadge' in navigator ? `<div class="block" style="margin-top:18px"><div class="row-sw"><div><h3 style="margin:0">Número no ícone do app</h3><span class="note">Mostra quantas coisas faltam no ícone da tela inicial, como no WhatsApp.${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? ' No iPhone, só funciona abrindo o app pelo ícone da tela inicial.' : ''}</span></div><label class="switch"><input type="checkbox" id="hjIco" ${CFG.icone ? 'checked' : ''} aria-label="Número no ícone do app"><i></i></label></div></div>` : ''}
-    <div class="block" style="margin-top:10px"><div class="row-sw"><div><h3 style="margin:0">Lembrar de atualizar o protocolo</h3><span class="note">Depois de quantas semanas do último envio.</span></div><select class="fin-mes" id="hjSem" aria-label="Semanas">${[4, 5, 6, 8, 10, 12].map(n => `<option value="${n}"${n === (+CFG.hojeSemanas || 6) ? ' selected' : ''}>${n} semanas</option>`).join('')}</select></div></div>`;
+    </div>${PN ? PN.feed + PN.ades : ''}</div>
+    <details class="fin-sp" style="margin-top:18px"><summary>Ajustes desta tela</summary>
+    ${'setAppBadge' in navigator ? `<div class="block" style="margin-top:8px"><div class="row-sw"><div><h3 style="margin:0">Número no ícone do app</h3><span class="note">Mostra quantas coisas faltam no ícone da tela inicial, como no WhatsApp.${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? ' No iPhone, só funciona abrindo o app pelo ícone da tela inicial.' : ''}</span></div><label class="switch"><input type="checkbox" id="hjIco" ${CFG.icone ? 'checked' : ''} aria-label="Número no ícone do app"><i></i></label></div></div>` : ''}
+    <div class="block" style="margin-top:10px"><div class="row-sw"><div><h3 style="margin:0">Lembrar de atualizar o protocolo</h3><span class="note">Depois de quantas semanas do último envio.</span></div><select class="fin-mes" id="hjSem" aria-label="Semanas">${[4, 5, 6, 8, 10, 12].map(n => `<option value="${n}"${n === (+CFG.hojeSemanas || 6) ? ' selected' : ''}>${n} semanas</option>`).join('')}</select></div></div></details>`;
   $('hjAdd').onsubmit = async e => { e.preventDefault(); const t = $('hjIn').value.trim(); if (!t) return $('hjIn').focus(); CFG.tarefas.push({ id: uid(), t: t.slice(0, 200), rep: 'uma', data: todayISO(), criada: Date.now() }); await saveCfg(); renderHoje(v); hojeBadge(); $('hjIn').focus(); };
   const ico = $('hjIco'); if (ico) ico.onchange = async () => {
     if (ico.checked) { try { if (window.Notification && Notification.permission !== 'granted') await Notification.requestPermission(); } catch (e) {} if (window.Notification && Notification.permission === 'denied') { ico.checked = false; return toast('O celular bloqueou. Libere as notificações deste app nos Ajustes.'); } }
@@ -7778,7 +7825,7 @@ ACT.hjFeitoT = async el => {
   CFG.tarefas = CFG.tarefas.filter(x => !(x.rep === 'uma' && CFG.tfeitas[x.id] && CFG.tfeitas[x.id] < maisDias(hoje, -30)));
   await saveCfg(); setTimeout(() => { if (UI.tab === 'hoje') renderHoje($('view')); hojeBadge(); }, 380);
 };
-ACT.hjAluno = el => { const a = ALUNOS.find(x => x.id === el.dataset.id); if (a) irAluno(a, UI.sec || 'treino'); };
+ACT.hjAluno = el => { const a = ALUNOS.find(x => x.id === el.dataset.id); if (a) irAluno(a, el.dataset.sec || UI.sec || 'treino'); };
 function editarTarefa(t) {
   const nova = !t; t = t || { id: uid(), t: '', rep: 'uma', data: todayISO(), criada: Date.now() };
   const L = ALUNOS.filter(a => !a.exemplo && finStatus(a) !== 'inativo').sort((x, y) => String(x.dados.nome).localeCompare(String(y.dados.nome)));

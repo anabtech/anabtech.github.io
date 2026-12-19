@@ -112,9 +112,10 @@
     }
     ['fill', 'stroke'].forEach(function (p) { var v = g(p); if (v && v !== 'none' && !/var\(|currentcolor/i.test(v)) { var n2 = troca(v, mapTx); if (n2 !== v) { mud++; out.push(p + ':' + n2 + imp(p)); } } });
     /* bordas */
-    var achou = false;
-    BD.forEach(function (p) { var v = g(p); if (!v) return; achou = achou || p !== 'outline-color'; var n2 = solido && /var\(--ink\)/.test(v) ? v : troca(v, mapBd); if (n2 !== v) mud++; out.push(p + ':' + n2 + imp(p)); });
-    if (!achou) ['border', 'border-top', 'border-right', 'border-bottom', 'border-left'].forEach(function (p) { var v = g(p); if (v && /#|rgb/.test(v)) { var n2 = troca(v, mapBd); if (n2 !== v) mud++; out.push(p + ':' + n2 + imp(p)); } });
+    var lados = {};
+    ['border', 'border-top', 'border-right', 'border-bottom', 'border-left'].forEach(function (p) { var v = g(p); if (!v) return; lados[p] = 1; var n2 = /#|rgb|var\(/.test(v) && !(solido && /var\(--ink\)/.test(v)) ? troca(v, mapBd) : v; if (n2 !== v) mud++; out.push(p + ':' + n2 + imp(p)); });
+    ['top', 'right', 'bottom', 'left'].forEach(function (d) { if (lados.border || lados['border-' + d]) return; var st = g('border-' + d + '-style'), w = g('border-' + d + '-width'); if (st === 'none' || w === '0px' || w === '0') { lados['border-' + d] = 1; out.push('border-' + d + ':' + (st === 'none' ? 'none' : '0') + imp('border-' + d + '-style')); } });
+    BD.forEach(function (p) { var v = g(p); if (!v) return; if (lados.border && /^border-(color|top-color|right-color|bottom-color|left-color)$/.test(p)) return; var m = /^border-(top|right|bottom|left)-color$/.exec(p); if (m && lados['border-' + m[1]]) return; var n2 = solido && /var\(--ink\)/.test(v) ? v : troca(v, mapBd); if (n2 !== v) mud++; out.push(p + ':' + n2 + imp(p)); });
     var sh = g('box-shadow'); if (sh && sh !== 'none' && /rgb|#/.test(sh)) { nv = troca(sh, function (c) { return c.l > 0.8 && c.a > 0.5 ? (c.s < 0.25 ? 'rgba(255,255,255,.14)' : hsl(c.h, c.s, 0.6, 0.4)) : null; }); if (nv !== sh) { mud++; out.push('box-shadow:' + nv + imp('box-shadow')); } }
     if (!out.length) return '';
     var sels = sel.split(',').map(function (s) { s = s.trim(); if (!s || PULA.test(s) || /^(:root|html|body)$/.test(s) || /^:root/.test(s)) return ''; if (/^html\b/.test(s)) s = s.replace(/^html/, ''); else s = ' ' + s; return 'html.gl-vidro' + s; }).filter(Boolean);
