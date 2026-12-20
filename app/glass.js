@@ -7,12 +7,31 @@
   'use strict';
   var D = document, H = D.documentElement, KEY = 'anab.gl';
   var CENAS = [['montanhas', 'Montanhas'], ['por-do-sol', 'Pôr do sol'], ['noite', 'Noite'], ['neve', 'Neve'], ['praia', 'Praia'], ['aurora', 'Aurora'], ['cidade', 'Cidade à noite'], ['deserto', 'Deserto'], ['floresta', 'Floresta'], ['oceano', 'Oceano']];
+  /* 2.22: cenas de luz. Um feixe de luz desenhado em 3D (WebGL) atrás do vidro, com a cor de cada tema.
+     [id, nome, cor da luz, cor da névoa, metálico] */
+  var LUZES = [
+    ['l-luz', 'Luz', [0.78, 1, 0.24], [0.08, 0.2, 0.22]],
+    ['l-noite', 'Noite', [0.56, 0.64, 1], [0.26, 0.14, 0.5]],
+    ['l-sol', 'Pôr do sol', [1, 0.66, 0.36], [0.52, 0.14, 0.28]],
+    ['l-neve', 'Neve', [0.82, 0.91, 1], [0.2, 0.3, 0.44]],
+    ['l-praia', 'Praia', [0.36, 0.9, 0.84], [0.06, 0.22, 0.48]],
+    ['l-grafite', 'Grafite', [0.74, 0.77, 0.82], [0.16, 0.17, 0.2]],
+    ['l-rose', 'Rosé', [1, 0.7, 0.76], [0.4, 0.18, 0.26]],
+    ['l-rubi', 'Rubi', [0.95, 0.22, 0.22], [0.36, 0.04, 0.08]],
+    ['l-ouro', 'Ouro', [1, 0.8, 0.42], [0.3, 0.2, 0.07], 1],
+    ['l-prata', 'Prata', [0.86, 0.9, 0.96], [0.15, 0.17, 0.21], 1],
+    ['l-onix', 'Ônix', [0.56, 0.59, 0.64], [0.05, 0.05, 0.06], 1],
+    ['l-marfim', 'Marfim e ouro', [0.74, 0.56, 0.2], [0.3, 0.24, 0.12]]
+  ];
+  function luz(c) { for (var i = 0; i < LUZES.length; i++) if (LUZES[i][0] === c) return LUZES[i]; return null; }
+  var OPC = [['tx', 'Texto maior', 'Aumenta as letras do app'], ['rm', 'Reduzir movimento', 'A luz fica parada e os efeitos somem'], ['lv', 'Modo leve', 'Sem 3D e com menos desfoque: mais rápido e gasta menos bateria'], ['ct', 'Mais contraste', 'Vidro mais escuro atrás do texto'], ['inc', 'Mover a luz ao inclinar', 'A luz acompanha o celular quando você o inclina']];
   var MODOS = [['vidro', 'Vidro escuro'], ['papel', 'Vidro claro'], ['classico', 'Clássico']];
   var base = (function () { var s = D.currentScript && D.currentScript.src || ''; return s ? s.replace(/[^/]*$/, '') : './'; })();
   var FIXO = D.documentElement.getAttribute('data-gl-fixo');
-  function ler() { if (FIXO) { var fp = FIXO.split(' '); return { m: fp[0] || 'vidro', c: fp[1] || 'montanhas', a: fp[2] || 'tema' }; } var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!MODOS.some(function (m) { return m[0] === o.m; })) o.m = 'vidro'; if (!CENAS.some(function (c) { return c[0] === o.c; })) o.c = 'montanhas'; if (o.a !== 'marca') o.a = 'tema'; return o; }
+  function ler() { if (FIXO) { var fp = FIXO.split(' '); return { m: fp[0] || 'vidro', c: fp[1] || 'montanhas', a: fp[2] || 'tema' }; } var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!MODOS.some(function (m) { return m[0] === o.m; })) o.m = 'vidro'; if (o.v !== 2) { if (o.m !== 'classico') o.c = 'l-luz'; o.v = 2; o.mig = 1; } if (!CENAS.some(function (c) { return c[0] === o.c; }) && !luz(o.c)) o.c = 'l-luz'; if (o.a !== 'marca') o.a = 'tema'; OPC.forEach(function (p) { o[p[0]] = !!o[p[0]]; }); return o; }
   function gravar() { if (FIXO) return; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
   var ST = ler();
+  if (ST.mig) { delete ST.mig; gravar(); }
   var reduz = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   /* ---------- classes no <html> ---------- */
@@ -20,9 +39,13 @@
     var on = ST.m !== 'classico';
     H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel');
     CENAS.forEach(function (c) { H.classList.toggle('cn-' + c[0], on && c[0] === ST.c); });
+    LUZES.forEach(function (c) { H.classList.toggle('cn-' + c[0], on && c[0] === ST.c); });
+    var LL = luz(ST.c); H.classList.toggle('gl-luz', on && !!LL); H.classList.toggle('gl-metal', on && !!(LL && LL[4]));
+    H.classList.toggle('gl-tx', !!ST.tx); H.classList.toggle('gl-ct', on && !!ST.ct); H.classList.toggle('gl-rm', !!ST.rm);
     H.classList.toggle('gl-marca', on && ST.a === 'marca');
     var fraco = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
-    H.classList.toggle('gl-leve', !!fraco);
+    H.classList.toggle('gl-leve', !!fraco || !!ST.lv);
+    inclinacao();
     var tc = D.querySelector('meta[name=theme-color]'); if (tc) { if (!tc.dataset.gl0) tc.dataset.gl0 = tc.content; tc.content = ST.m === 'vidro' ? '#0b0c0e' : ST.m === 'papel' ? '#eef0ec' : tc.dataset.gl0; }
     fundo(); converter();
   }
@@ -31,8 +54,10 @@
   var bg = null;
   function fundo() {
     if (!D.body) return;
-    if (ST.m === 'classico') { if (bg) { bg.remove(); bg = null; } return; }
+    if (ST.m === 'classico') { LZ.desligar(); if (bg) { bg.remove(); bg = null; } return; }
     if (!bg) { bg = D.createElement('div'); bg.id = 'glbg'; bg.setAttribute('aria-hidden', 'true'); bg.innerHTML = '<div class="glbg-fx"></div><div class="glbg-s"></div>'; D.body.insertBefore(bg, D.body.firstChild); }
+    if (luz(ST.c)) { [].forEach.call(bg.querySelectorAll('.glbg-i'), function (x) { x.remove(); }); var fx0 = bg.querySelector('.glbg-fx'); fx0.className = 'glbg-fx'; fx0.innerHTML = ''; LZ.ligar(bg); return; }
+    LZ.desligar();
     var at = bg.querySelector('.glbg-i.on'); if (at && at.dataset.c === ST.c) return;
     var el = D.createElement('div'); el.className = 'glbg-i'; el.dataset.c = ST.c; bg.insertBefore(el, bg.firstChild);
     var url = base + 'cenas/' + ST.c + '.jpg', im = new Image();
@@ -43,6 +68,121 @@
     if (ST.c === 'neve') { var s = '', r = 7, rnd = function () { r = (r * 16807) % 2147483647; return r / 2147483647; }; for (var i = 0; i < 36; i++) { var z = 2 + rnd() * 4; s += '<i style="left:' + (rnd() * 100).toFixed(1) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (0.35 + rnd() * 0.5).toFixed(2) + ';animation-duration:' + (9 + rnd() * 10).toFixed(1) + 's;animation-delay:-' + (rnd() * 18).toFixed(1) + 's;--dx:' + Math.round(-40 + rnd() * 80) + 'px"></i>'; } fx.classList.add('neve'); fx.innerHTML = s; }
     else if (ST.c === 'aurora') fx.classList.add('aurora');
   }
+
+  /* ---------- luz em 3D (WebGL) ----------
+     Desenhada em resolução baixa (fica atrás do vidro desfocado) e só quando há motivo: ao abrir, ao tocar, num recorde,
+     ao trocar de tema. No celular ela para no resto do tempo, para o vidro não ser redesenhado à toa; no computador
+     respira devagar, a 30 quadros por segundo. Com Reduzir movimento ou Modo leve, fica parada. */
+  var LZ = (function () {
+    var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
+    var FS = ['#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
+      'uniform vec2 r;uniform float t;uniform vec3 c1;uniform vec3 c2;uniform float b;uniform float bx;uniform float lt;uniform vec2 pt;uniform float pa;uniform vec2 rc;uniform float rw;uniform float en;',
+      'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+      'float n(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}',
+      'void main(){',
+      ' vec2 uv=gl_FragCoord.xy/r;float a=r.x/r.y;vec2 p=vec2(uv.x*a,uv.y);',
+      ' float x0=bx*a+0.012*sin(t*0.6+uv.y*4.0);float d=abs(p.x-x0);',
+      ' float v=smoothstep(0.0,0.3,uv.y)*smoothstep(1.02,0.4,uv.y);',
+      ' float core=0.0024/(d+0.0024)*v;float glow=exp(-d*d*260.0)*v;',
+      ' float halo=exp(-length((p-vec2(x0,0.0))*vec2(1.4,3.2))*4.6);',
+      ' float fog=n(vec2(p.x*1.6,p.y*1.2-t*0.04))*0.6+n(p*3.5+vec2(t*0.02,-t*0.05))*0.4;',
+      ' float blob=exp(-length(p-vec2(0.18*a+0.06*sin(t*0.15),0.82+0.04*cos(t*0.2)))*2.2);',
+      ' float pulse=0.85+0.15*sin(t*1.2);float k=(1.0+b*2.4)*(0.7+0.6*en);',
+      ' vec2 g=vec2(p.x*36.0,p.y*36.0-t*(1.6+b*5.0));vec2 gi=floor(g);vec2 gf=fract(g)-0.5;',
+      ' float part=step(0.93,h(gi))*smoothstep(0.2,0.0,length(gf))*exp(-d*14.0)*v;',
+      ' float L=(core*0.5+glow*0.32+halo*0.4)*pulse*k;',
+      ' L+=pa*exp(-length((uv-pt)*vec2(a,1.0))*6.5)*0.55;',
+      ' if(rw>=0.0){float rd=abs(length((uv-rc)*vec2(a,1.0))-rw*1.25);L+=exp(-rd*rd*700.0)*(1.0-rw)*1.6;}',
+      ' vec3 dk=vec3(0.010,0.012,0.016)+c1*L+c2*(blob*0.28+fog*0.045)+mix(c1,vec3(1.0),0.4)*part*(1.4+b*2.0);',
+      ' dk=1.0-exp(-dk*1.5);',
+      ' vec3 base=vec3(0.957,0.937,0.894)-c2*(blob*0.18+fog*0.06);',
+      ' vec3 li=mix(base,c1,clamp(L*0.85+part*(1.2+b*2.0),0.0,0.92));',
+      ' vec3 col=mix(dk,li,lt);col+=(h(gl_FragCoord.xy+vec2(fract(t*7.0)*113.0,fract(t*3.0)*71.0))-0.5)*0.032;',
+      ' gl_FragColor=vec4(col,1.0);', '}'].join('\n');
+    var cv = null, gl = null, U = {}, raf = 0, vivo = 0, ult = 0, t0 = performance.now(), c1 = null, c2 = null, lt = 0, en = 0.55, enAlvo = 0.55, burst = 0, toq = null, anel = null, inc = 0;
+    var pc = window.matchMedia ? matchMedia('(hover:hover) and (pointer:fine)') : { matches: false };
+    function parado() { return reduz.matches || ST.rm || H.classList.contains('gl-leve'); }
+    function preparar(bg) {
+      if (!cv) {
+        cv = D.createElement('canvas'); cv.className = 'glbg-gl'; cv.setAttribute('aria-hidden', 'true');
+        try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+        if (!gl) { cv = null; return false; }
+        var sh = function (tp, src) { var o = gl.createShader(tp); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+        var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gl = null; cv = null; return false; }
+        gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        var lc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lc); gl.vertexAttribPointer(lc, 2, gl.FLOAT, false, 0, 0);
+        ['r', 't', 'c1', 'c2', 'b', 'bx', 'lt', 'pt', 'pa', 'rc', 'rw', 'en'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+        cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); desligar(); cv = null; gl = null; var b2 = D.getElementById('glbg'); if (b2) b2.classList.add('sem-gl'); });
+      }
+      if (cv.parentNode !== bg) bg.insertBefore(cv, bg.firstChild);
+      return true;
+    }
+    function quadro() {
+      raf = 0; if (!gl || !cv || !cv.parentNode) return;
+      var agora = performance.now(), st = parado(), seg = pc.matches && !st;
+      var mov = (function () { var b2 = D.getElementById('glbg'); return b2 && b2.classList.contains('mov'); })();
+      if (!D.hidden && !mov && (agora - ult >= 31 || st)) {
+        ult = agora;
+        var L = luz(ST.c) || LUZES[0], esc = pc.matches ? 0.5 : 0.6, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = Math.max(2, Math.round(innerWidth * dpr * esc)), hh = Math.max(2, Math.round(innerHeight * dpr * esc));
+        if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; }
+        gl.viewport(0, 0, w, hh);
+        var alvoLt = ST.m === 'papel' ? 1 : 0, f = st || !c1 ? 1 : 0.08;
+        if (!c1) { c1 = L[2].slice(); c2 = L[3].slice(); }
+        for (var i = 0; i < 3; i++) { c1[i] += (L[2][i] - c1[i]) * f; c2[i] += (L[3][i] - c2[i]) * f; }
+        lt += (alvoLt - lt) * f; en += (enAlvo - en) * (st ? 1 : 0.05);
+        var b = !st && burst ? Math.max(0, 1 - (agora - burst) / 1600) : 0;
+        var pa = !st && toq ? Math.max(0, 1 - (agora - toq.at) / 900) : 0;
+        var rw = !st && anel ? (agora - anel.at) / 1300 : -1; if (rw > 1) rw = -1;
+        gl.uniform2f(U.r, w, hh); gl.uniform1f(U.t, st ? 4 : (agora - t0) / 1000);
+        gl.uniform3fv(U.c1, c1); gl.uniform3fv(U.c2, c2); gl.uniform1f(U.b, b * b * (3 - 2 * b));
+        gl.uniform1f(U.bx, (pc.matches ? 0.94 : 0.86) + inc * 0.05); gl.uniform1f(U.lt, lt); gl.uniform1f(U.en, en);
+        gl.uniform2f(U.pt, toq ? toq.x : 0.5, toq ? toq.y : 0.2); gl.uniform1f(U.pa, pa * pa);
+        gl.uniform2f(U.rc, anel ? anel.x : 0.5, anel ? anel.y : 0.2); gl.uniform1f(U.rw, rw);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      if (!st && !D.hidden && (seg || agora < vivo)) raf = requestAnimationFrame(quadro);
+    }
+    function acordar(ms) { vivo = Math.max(vivo, performance.now() + (ms || 1500)); if (!raf && cv && cv.parentNode) raf = requestAnimationFrame(quadro); }
+    function desligar() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.parentNode) cv.remove(); }
+    D.addEventListener('visibilitychange', function () { if (!D.hidden) acordar(600); });
+    window.addEventListener('resize', function () { acordar(300); });
+    if (pc.addEventListener) pc.addEventListener('change', function () { acordar(300); });
+    return {
+      ligar: function (bg) { var ok = preparar(bg); bg.classList.toggle('sem-gl', !ok); if (ok) acordar(2600); },
+      desligar: desligar, acordar: acordar,
+      toque: function (x, y) { toq = { x: x, y: y, at: performance.now() }; acordar(1000); },
+      recorde: function (x, y) { var a = performance.now(); burst = a; anel = { x: x, y: y, at: a }; acordar(2300); },
+      energia: function (p) { p = Math.max(0, Math.min(1, p)); if (Math.abs(p - enAlvo) < 0.02) return; enAlvo = p; acordar(1800); },
+      inclinar: function (x) { if (Math.abs(x - inc) < 0.01) return; inc = x; acordar(260); }
+    };
+  })();
+  /* toque: a luz acende por baixo do vidro onde o dedo encosta */
+  D.addEventListener('pointerdown', function (e) { if (!H.classList.contains('gl-luz')) return; LZ.toque(e.clientX / Math.max(1, innerWidth), 1 - e.clientY / Math.max(1, innerHeight)); }, { passive: true, capture: true });
+  /* recorde: quando o aviso de recorde aparece, sai uma onda de luz dele e o celular vibra de leve */
+  function vigiarRecorde() {
+    try { new MutationObserver(function (L) { for (var i = 0; i < L.length; i++) for (var j = 0; j < L[i].addedNodes.length; j++) { var n = L[i].addedNodes[j]; if (n.nodeType === 1 && n.classList && n.classList.contains('prt')) { setTimeout(function () { var r = n.getBoundingClientRect(); LZ.recorde((r.left + r.width / 2) / Math.max(1, innerWidth), 1 - (r.top + r.height / 2) / Math.max(1, innerHeight)); }, 60); if (navigator.vibrate && !ST.rm) { try { navigator.vibrate([18, 40, 28]); } catch (x) {} } return; } } }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
+  }
+  /* inclinar o celular: a luz acompanha (opção na Aparência) */
+  var incLig = false;
+  function aoInclinar(e) { if (e.gamma == null) return; LZ.inclinar(Math.max(-1, Math.min(1, e.gamma / 35))); }
+  function inclinacao() { var q = !!ST.inc && ST.m !== 'classico' && !ST.rm; if (q && !incLig) { window.addEventListener('deviceorientation', aoInclinar, { passive: true }); incLig = true; } else if (!q && incLig) { window.removeEventListener('deviceorientation', aoInclinar); incLig = false; LZ.inclinar(0); } }
+  /* barra de abas líquida: o destaque escorrega de uma aba para a outra */
+  function abaLiquida() {
+    var bar = D.querySelector('#app .tabbar') || D.querySelector('nav.tabbar .tabbar-in'); if (!bar) return;
+    var at = null;
+    if (bar.classList.contains('tabbar')) { var rr = D.querySelector('#app input[name=tab]:checked'); if (rr) at = bar.querySelector('label[for="' + rr.id + '"]'); }
+    else at = bar.querySelector('.tab.on');
+    var ind = null; for (var i = 0; i < bar.children.length; i++) if (bar.children[i].classList.contains('gl-tbi')) { ind = bar.children[i]; break; }
+    if (!ind) { ind = D.createElement('i'); ind.className = 'gl-tbi'; ind.setAttribute('aria-hidden', 'true'); bar.insertBefore(ind, bar.firstChild); }
+    H.classList.add('gl-tbi-on');
+    if (!at || at.offsetParent === null) { ind.style.opacity = '0'; return; }
+    ind.style.opacity = '1'; ind.style.width = at.offsetWidth + 'px'; ind.style.height = at.offsetHeight + 'px'; ind.style.transform = 'translate(' + at.offsetLeft + 'px,' + at.offsetTop + 'px)';
+    if (!ind.classList.contains('pr')) requestAnimationFrame(function () { ind.classList.add('pr'); });
+  }
+  var tAba = 0; function abaJa() { clearTimeout(tAba); tAba = setTimeout(abaLiquida, 30); }
+  D.addEventListener('change', abaJa, true); D.addEventListener('click', abaJa, true); window.addEventListener('resize', abaJa); window.addEventListener('hashchange', abaJa);
 
   /* ---------- conversão das cores fixas (só no vidro escuro) ---------- */
   var RX = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)|#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b/gi;
@@ -103,6 +243,8 @@
     if (bgc) { nv = fbg(bgc); if (nv !== bgc) mud++; out.push('background-color:' + nv + imp('background-color')); cardLike = /var\(--card\)/.test(nv) || /var\(--card\)/.test(bgc); }
     if (bgi) { nv = bgi === 'none' ? bgi : fbg(bgi); if (nv !== bgi) mud++; out.push('background-image:' + nv + imp('background-image')); }
     if (bgr) { nv = fbg(bgr); if (nv !== bgr) mud++; out.push((/url\(|gradient\(|\s\S+\s/.test(bgr.replace(/var\([^)]*\)/g, 'v').replace(/rgba?\([^)]*\)/g, 'c')) ? 'background:' : 'background-color:') + nv + imp('background')); cardLike = /var\(--card\)/.test(nv) || /var\(--card\)/.test(bgr); }
+    /* metálicos: botões na cor de destaque ganham metal escovado (Ouro, Prata, Ônix) */
+    if (accBg && !bgi && !/url\(|gradient\(/.test(bgr) && (botaoLike || /(^|[\s>.-])(button|btn|bt|go|cta|prim|save|salvar)\b[^,]*$/.test(sel))) { mud++; out.push('background-image:var(--gl-mf,none);background-size:240% 100%;animation:var(--gl-ma,none)'); }
     /* vidro fosco nos cartões */
     if (cardLike) { var rad = g('border-top-left-radius') || g('border-radius') || ''; var px = parseFloat(rad); if (/var\(--r-card\)/.test(rad) || px >= 14) out.push('-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)'); }
     /* texto */
@@ -165,29 +307,35 @@
   function pintar() {
     if (!sh) return; var b = sh.querySelector('.glsh-b'), cl = ST.m === 'classico';
     b.innerHTML = '<span class="glsh-l">Estilo</span><div class="glsh-m" role="radiogroup" aria-label="Estilo">' + MODOS.map(function (m) { return '<button type="button" role="radio" aria-checked="' + (ST.m === m[0]) + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
-      '<span class="glsh-l">Cenário</span><div class="glsh-g' + (cl ? ' off' : '') + '" role="radiogroup" aria-label="Cenário">' + CENAS.map(function (c) { return '<button type="button" role="radio" aria-checked="' + (ST.c === c[0]) + '" data-c="' + c[0] + '"' + (cl ? ' disabled' : '') + '><i style="background-image:url(' + base + 'cenas/' + c[0] + '-p.jpg)"></i>' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="glsh-l">Luz</span><div class="glsh-lz' + (cl ? ' off' : '') + '" role="radiogroup" aria-label="Luz">' + LUZES.map(function (c) { return '<button type="button" role="radio" aria-checked="' + (ST.c === c[0]) + '" data-c="' + c[0] + '"' + (cl ? ' disabled' : '') + '><i class="lz-' + c[0] + '"></i>' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="glsh-l">Paisagens</span><div class="glsh-g' + (cl ? ' off' : '') + '" role="radiogroup" aria-label="Paisagens">' + CENAS.map(function (c) { return '<button type="button" role="radio" aria-checked="' + (ST.c === c[0]) + '" data-c="' + c[0] + '"' + (cl ? ' disabled' : '') + '><i style="background-image:url(' + base + 'cenas/' + c[0] + '-p.jpg)"></i>' + c[1] + '</button>'; }).join('') + '</div>' +
       (cl ? '' : '<span class="glsh-l">Cor de destaque</span><div class="glsh-a" role="radiogroup" aria-label="Cor de destaque"><button type="button" role="radio" aria-checked="' + (ST.a !== 'marca') + '" data-a="tema">A do cenário</button><button type="button" role="radio" aria-checked="' + (ST.a === 'marca') + '" data-a="marca">Verde da marca</button></div>') +
+      '<span class="glsh-l">Acessibilidade</span><div class="glsh-o">' + OPC.filter(function (p) { return p[0] !== 'inc' || ('DeviceOrientationEvent' in window && (navigator.maxTouchPoints || 0) > 0); }).map(function (p) { return '<button type="button" role="switch" aria-checked="' + !!ST[p[0]] + '" data-o="' + p[0] + '"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span><i aria-hidden="true"></i></button>'; }).join('') + '</div>' +
       '<p class="glsh-n">' + (cl ? 'No estilo clássico o app fica como era antes, sem cenário.' : 'A escolha fica guardada neste aparelho. Troque quando quiser.') + '</p>';
     [].forEach.call(b.querySelectorAll('[data-a]'), function (x) { x.addEventListener('click', function () { ST.a = x.dataset.a; gravar(); aplicar(); pintar(); var f = sh.querySelector('[data-a="' + ST.a + '"]'); if (f) f.focus(); }); });
     [].forEach.call(b.querySelectorAll('[data-m]'), function (x) { x.addEventListener('click', function () { ST.m = x.dataset.m; gravar(); aplicar(); pintar(); var f = sh.querySelector('[data-m="' + ST.m + '"]'); if (f) f.focus(); }); });
-    [].forEach.call(b.querySelectorAll('[data-c]'), function (x) { x.addEventListener('click', function () { ST.c = x.dataset.c; gravar(); aplicar(); pintar(); var f = sh.querySelector('[data-c="' + ST.c + '"]'); if (f) f.focus(); }); });
+    [].forEach.call(b.querySelectorAll('[data-c]'), function (x) { x.addEventListener('click', function () { var ant = ST.c; ST.c = x.dataset.c; if (ST.c === 'l-marfim' && ST.m === 'vidro') ST.m = 'papel'; else if (ant === 'l-marfim' && luz(ST.c) && ST.m === 'papel') ST.m = 'vidro'; gravar(); aplicar(); pintar(); LZ.acordar(1600); var f = sh.querySelector('[data-c="' + ST.c + '"]'); if (f) f.focus(); }); });
+    [].forEach.call(b.querySelectorAll('[data-o]'), function (x) { x.addEventListener('click', function () { var k = x.dataset.o, liga = !ST[k];
+      var fim = function () { ST[k] = liga; gravar(); aplicar(); pintar(); LZ.acordar(800); var f = sh && sh.querySelector('[data-o="' + k + '"]'); if (f) f.focus(); };
+      if (k === 'inc' && liga && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') { DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') fim(); }).catch(function () {}); return; }
+      fim(); }); });
   }
 
   /* ---------- entrada suave ao trocar de tela ---------- */
   var tEnt = 0;
   /* enquanto a tela troca ou rola, o cenário animado (neve, aurora, movimento) fica pausado: o vidro por cima não precisa ser redesenhado a cada quadro */
   var tMov = 0;
-  function emMovimento(ms) { var bg = D.getElementById('glbg'); if (!bg) return; if (!bg.classList.contains('mov')) bg.classList.add('mov'); clearTimeout(tMov); tMov = setTimeout(function () { bg.classList.remove('mov'); }, ms || 320); }
+  function emMovimento(ms) { var bg = D.getElementById('glbg'); if (!bg) return; if (!bg.classList.contains('mov')) bg.classList.add('mov'); clearTimeout(tMov); tMov = setTimeout(function () { bg.classList.remove('mov'); LZ.acordar(40); }, ms || 320); }
   window.addEventListener('scroll', function () { emMovimento(320); }, { passive: true, capture: true });
-  function entrada() { if (reduz.matches || ST.m === 'classico') return; emMovimento(520); H.classList.remove('gl-ent'); void H.offsetWidth; H.classList.add('gl-ent'); clearTimeout(tEnt); tEnt = setTimeout(function () { H.classList.remove('gl-ent'); }, 460); }
+  function entrada() { if (reduz.matches || ST.rm || ST.m === 'classico') return; emMovimento(520); H.classList.remove('gl-ent'); void H.offsetWidth; H.classList.add('gl-ent'); clearTimeout(tEnt); tEnt = setTimeout(function () { H.classList.remove('gl-ent'); }, 460); }
   D.addEventListener('change', function (e) { var t = e.target; if (t && t.name === 'tab' && t.type === 'radio') entrada(); }, true);
   D.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('[data-act="tab"], .tabbar label'); if (t) setTimeout(entrada, 0); }, true);
 
   /* ---------- início ---------- */
   H.classList.add('gl-ini'); aplicarCedo();
-  function aplicarCedo() { var on = ST.m !== 'classico'; H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel'); H.classList.add('cn-' + ST.c); if (on && ST.a === 'marca') H.classList.add('gl-marca'); }
+  function aplicarCedo() { var on = ST.m !== 'classico'; H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel'); H.classList.add('cn-' + ST.c); if (on && luz(ST.c)) H.classList.add('gl-luz'); if (on && luz(ST.c) && luz(ST.c)[4]) H.classList.add('gl-metal'); if (on && ST.a === 'marca') H.classList.add('gl-marca'); if (ST.tx) H.classList.add('gl-tx'); }
   function pronto() {
-    aplicar(); botao(); entrada();
+    aplicar(); botao(); entrada(); vigiarRecorde(); abaLiquida(); setTimeout(abaLiquida, 400);
     try { new MutationObserver(function () { if (!D.getElementById('glbt')) botao(); }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
     setTimeout(function () { H.classList.remove('gl-ini'); }, 900);
     try { new MutationObserver(function (L) { for (var i = 0; i < L.length; i++) { var m = L[i]; if (m.target && (m.target.id === 'gl-auto' || (m.target.parentNode && m.target.parentNode.id === 'gl-auto'))) continue; if (m.target.nodeName === 'STYLE' || m.target.nodeName === 'HEAD' || (m.target.parentNode && m.target.parentNode.nodeName === 'STYLE')) return agendar(); for (var j = 0; j < m.addedNodes.length; j++) { var n = m.addedNodes[j]; if (n.nodeType === 1 && (n.nodeName === 'STYLE' || (n.querySelector && (n.querySelector('style') || n.querySelector('.bar-in'))))) return agendar(); } } }).observe(H, { childList: true, subtree: true, characterData: true }); } catch (e) {}
@@ -227,6 +375,8 @@
     if (prox) { var rn = prox.querySelector('.ref-nome') || prox.querySelector('.ref-top'), nm = rn ? rn.textContent.trim().slice(0, 22) : 'refeição'; qs += '<button type="button" class="gl-rs-c rf" data-q="ref">Marcar ' + rsEsc(nm) + '</button>'; }
     if (av) qs += '<button type="button" class="gl-rs-c ag" data-q="a250">+ 250 ml</button><button type="button" class="gl-rs-c ag" data-q="a500">+ 500 ml</button>';
     if (D.querySelector('#app input[data-pp="peso"]')) qs += '<button type="button" class="gl-rs-c" data-q="peso">Peso de hoje</button>';
+    var frs = []; if (mt && +mt[2]) frs.push(mt[1] / mt[2]); if (md && +md[2]) frs.push(md[1] / md[2]); if (ag != null && meta) frs.push(Math.min(1, ag / meta));
+    if (frs.length && ehHoje) LZ.energia(frs.reduce(function (x, y) { return x + y; }, 0) / frs.length);
     var html = '<p class="gl-rs-d">' + dia + '</p><h2 class="gl-rs-t">' + t1 + ' <span>' + t2 + '</span></h2><div class="gl-rs-g"><div class="gl-rs-an">' + an + '</div>' + (qs ? '<div class="gl-rs-q">' + qs + '</div>' : '') + '</div>';
     if (!el) { el = D.createElement('div'); el.id = 'glrs'; el.className = 'gl-rs'; el.addEventListener('click', function (e) { var qb = e.target.closest ? e.target.closest('[data-q]') : null;
       if (qb) { var k = qb.getAttribute('data-q'), diz = function (t) { try { if (typeof window.aviso === 'function') window.aviso(t); } catch (x) {} };
@@ -251,5 +401,5 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', pronto); else pronto();
   window.addEventListener('beforeprint', function () { H.classList.remove('gl', 'gl-vidro', 'gl-papel'); });
   window.addEventListener('afterprint', function () { aplicar(); });
-  window.GL = { abrir: abrir, estado: function () { return { m: ST.m, c: ST.c, a: ST.a }; }, definir: function (o) { if (o && o.m) ST.m = o.m; if (o && o.c) ST.c = o.c; if (o && o.a) ST.a = o.a; ST = (function (x) { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {} return ler(); })(ST); aplicar(); resumoJa(); }, converter: function () { assin = ''; converter(); } };
+  window.GL = { abrir: abrir, estado: function () { return { m: ST.m, c: ST.c, a: ST.a, tx: ST.tx, rm: ST.rm, lv: ST.lv, ct: ST.ct, inc: ST.inc }; }, luz: LZ, definir: function (o) { if (o && o.m) ST.m = o.m; if (o && o.c) ST.c = o.c; if (o && o.a) ST.a = o.a; OPC.forEach(function (p) { if (o && p[0] in o) ST[p[0]] = !!o[p[0]]; }); ST = (function (x) { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {} return ler(); })(ST); aplicar(); resumoJa(); }, converter: function () { assin = ''; converter(); } };
 })();
