@@ -11,6 +11,7 @@
      O fundo é a luz ou uma paisagem; a cor vale para qualquer fundo ("Do fundo" usa a cor do próprio fundo).
      [id, nome, cor da luz, cor da névoa, metálico] */
   var CORES = [
+    ['branco', 'Branco', [0.93, 0.94, 0.96], [0.09, 0.09, 0.1]],
     ['verde', 'Verde', [0.78, 1, 0.24], [0.08, 0.2, 0.22]],
     ['indigo', 'Índigo', [0.56, 0.64, 1], [0.26, 0.14, 0.5]],
     ['ambar', 'Âmbar', [1, 0.66, 0.36], [0.52, 0.14, 0.28]],
@@ -41,8 +42,8 @@
     var on = ST.m !== 'classico';
     H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel');
     CENAS.forEach(function (c) { H.classList.toggle('cn-' + c[0], on && c[0] === ST.c); });
-    var eLuz = ST.c === 'luz', CK = corDe(ST.k); H.classList.toggle('cn-luz', on && eLuz); H.classList.toggle('gl-luz', on && eLuz);
-    CORES.forEach(function (c) { H.classList.toggle('ck-' + c[0], on && c[0] === ST.k); }); H.classList.toggle('gl-metal', on && !!(CK && CK[4]));
+    var eLuz = ST.c === 'luz', kEf = (ST.k === 'auto' && eLuz) ? 'branco' : ST.k, CK = corDe(kEf); H.classList.toggle('cn-luz', on && eLuz); H.classList.toggle('gl-luz', on && eLuz);
+    CORES.forEach(function (c) { H.classList.toggle('ck-' + c[0], on && c[0] === kEf); }); H.classList.toggle('gl-metal', on && !!(CK && CK[4]));
     H.classList.toggle('gl-tx', !!ST.tx); H.classList.toggle('gl-ct', on && !!ST.ct); H.classList.toggle('gl-rm', !!ST.rm);
     var fraco = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
     H.classList.toggle('gl-leve', !!fraco || !!ST.lv);

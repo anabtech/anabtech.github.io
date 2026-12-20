@@ -4264,14 +4264,14 @@ void main() {
 @font-face{font-family:Archivo;font-weight:600;src:url(fonts/archivo-latin-600-normal.woff2)}
 @font-face{font-family:Archivo;font-weight:700;src:url(fonts/archivo-latin-700-normal.woff2)}
 @font-face{font-family:Archivo;font-weight:800;src:url(fonts/archivo-latin-800-normal.woff2)}
-:root{--paper:#f2f3ef;--ink:#0b0c0e;--ink2:#5d626a;--ink3:#90959c;--rule:#dfe2da;--accent:#8fbf00;--data:#1668a8;--up:#157a4a;--down:#b8381f}
+:root{--paper:#f2f3ef;--ink:#0b0c0e;--ink2:#5d626a;--ink3:#90959c;--rule:#dfe2da;--accent:#0b0c0e;--data:#1668a8;--up:#157a4a;--down:#b8381f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:Archivo,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 #stage{position:relative;flex:1 1 auto;min-height:0;background:radial-gradient(ellipse 80% 55% at 50% 42%,#fff 0%,#f3f5f7 45%,#e6e9ec 100%);touch-action:none;overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-#panel{flex:0 0 auto;background:#fff;border-top:3px solid var(--accent);padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-height:52vh;overflow-y:auto}
-@media (orientation:landscape) and (min-width:700px){#app{flex-direction:row}#panel{width:400px;max-height:none;border-top:0;border-left:3px solid var(--accent)}}
+#panel{flex:0 0 auto;background:#fff;border-top:1px solid var(--rule);padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-height:52vh;overflow-y:auto}
+@media (orientation:landscape) and (min-width:700px){#app{flex-direction:row}#panel{width:400px;max-height:none;border-top:0;border-left:1px solid var(--rule)}}
 #brand{position:absolute;left:12px;top:12px;font-weight:700;font-size:16px;letter-spacing:-.03em;background:rgba(238,240,242,.92);padding:7px 11px;border-radius:10px;z-index:5}#brand b{color:inherit;font-weight:300}
 #phaseBig{position:absolute;right:12px;top:10px;text-align:right;z-index:5;max-width:60%}
 #phaseBig .k{font-weight:600;font-size:11px;letter-spacing:2px;color:var(--ink3)}
@@ -4300,7 +4300,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Archivo,system-ui,san
 #speed{flex:0 0 auto;border:2px solid var(--rule);background:#fff;font:800 14px Archivo;color:var(--ink);border-radius:12px;padding:9px 10px;min-width:56px}
 #steps{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
 .st{flex:1 0 auto;border:2px solid var(--rule);background:#fff;border-radius:12px;padding:8px 10px;font:700 13px Archivo;color:var(--ink2);text-align:left;white-space:nowrap}
-.st.on{border-color:var(--accent);background:#eefad0;color:var(--ink)}
+.st.on{border-color:var(--accent);background:#0b0c0e;color:#fff}
 #txt{font-weight:500;font-size:16.5px;line-height:1.45;color:var(--ink2);margin-top:10px;min-height:96px}#txt b{color:var(--ink);font-weight:700}
 #tiles{display:flex;gap:8px;margin-top:10px}
 .tile{flex:1;background:var(--paper);border-radius:12px;padding:9px 10px}

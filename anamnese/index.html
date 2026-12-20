@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-gl-fixo="vidro montanhas">
+<html lang="pt-BR" data-gl-fixo="vidro luz branco">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -641,21 +641,22 @@ input[type="number"] { -moz-appearance: textfield; }
 
 html.mk-esp .header-brand, html.mk-esp .welcome .logo-big, html.mk-esp .welcome > h1, html.mk-esp .welcome .tagline, html.mk-esp #mkAviso, html.mk-esp #mkEquipe{visibility:hidden}
 </style>
-<link rel="stylesheet" href="../app/glass.css?v=10" data-gl>
-<script src="../app/glass.js?v=7"></script>
+<link rel="stylesheet" href="../app/glass.css?v=11" data-gl>
+<script src="../app/glass.js?v=8"></script>
 <style id="ana-gl">
 /* anamnese no visual de vidro: as cores do formulário passam a ser as do tema */
 html.gl{--bg:transparent;--bg-2:rgba(255,255,255,.08);--bg-3:rgba(255,255,255,.12);--border:rgba(255,255,255,.16);--border-2:rgba(255,255,255,.28);
---text:#fff;--text-2:rgba(255,255,255,.78);--text-3:rgba(255,255,255,.58);--gold:var(--ac,#c8ff3d);--gold-light:rgba(var(--acr,200,255,61),.13);
---gold-glow:rgba(var(--acr,200,255,61),.35);--shadow-sm:none;--success:#5fd39a;--error:#ff7a6b}
+--text:#fff;--text-2:rgba(255,255,255,.78);--text-3:rgba(255,255,255,.58);--gold:var(--ac,#f4f4f1);--gold-2:var(--ac,#f4f4f1);--gold-light:rgba(var(--acr,244,244,241),.13);
+--gold-glow:rgba(var(--acr,244,244,241),.35);--shadow-sm:none;--success:#5fd39a;--error:#ff7a6b}
 html.gl body{background:transparent;font-family:'Manrope','Inter',sans-serif}
 html.gl body::before{display:none}
 html.gl .option-card,html.gl .chip,html.gl input,html.gl textarea,html.gl select,html.gl .btn-secondary,html.gl .pst-guia{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
 html.gl input::placeholder,html.gl textarea::placeholder{color:rgba(255,255,255,.42)}
-html.gl .option-card.selected{border-color:var(--ac,#c8ff3d)!important;background:rgba(var(--acr,200,255,61),.16)!important;box-shadow:0 0 0 1px var(--ac,#c8ff3d) inset}
+html.gl .option-card.selected{border-color:var(--ac,#f4f4f1)!important;background:rgba(var(--acr,244,244,241),.16)!important;box-shadow:0 0 0 1px var(--ac,#f4f4f1) inset}
 html.gl select option{background:#1b1f26;color:#fff}
-html.gl .btn-primary,html.gl #btnEnviarEmail{background:var(--ac,#c8ff3d)!important;color:#0b0c0e!important}
+html.gl .btn-primary,html.gl #btnEnviarEmail{background:var(--ac,#f4f4f1)!important;color:#0b0c0e!important}
 html.gl .btn-primary svg,html.gl #btnEnviarEmail svg{stroke:#0b0c0e}
+html.gl .logo-mark svg *,html.gl .welcome .logo-big svg *{fill:#0b0c0e!important}
 html.gl #btnEnviarWA,html.gl #btnSoPDF{background:rgba(255,255,255,.08)!important;color:#fff!important}
 html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7)!important}
 </style>
@@ -2053,9 +2054,9 @@ const PDF_COLORS = {
   text: [11, 12, 14],        // #0B0C0E
   text2: [93, 98, 106],      // #5D626A
   text3: [144, 149, 156],    // #90959C
-  gold: [79, 107, 0],        // #4F6B00 verde escuro (texto e detalhes)
-  gold2: [200, 255, 61],     // #C8FF3D verde-limão
-  goldFaint: [238, 250, 208] // #EEFAD0
+  gold: [11, 12, 14],        // tinta (texto e detalhes)
+  gold2: [11, 12, 14],       // faixa e símbolo em preto
+  goldFaint: [238, 237, 233] // cinza claro
 };
 
 function gerarPDFAnamnese() {
@@ -2126,7 +2127,7 @@ function gerarPDFAnamnese() {
     setFill(PDF_COLORS.gold2);
     doc.roundedRect(logoX, logoY, logoSize, logoSize, 3.4, 3.4, 'F');
     const u = v => v / 100 * logoSize * 0.78, ox = logoX + logoSize * 0.11, oy = logoY + logoSize * 0.11;
-    setDraw([11, 12, 14]); setFill([11, 12, 14]);
+    setDraw([255, 255, 255]); setFill([255, 255, 255]);
     if (C_AN) {
       doc.setFont('helvetica', 'bold'); doc.setFontSize(22); setText([11, 12, 14]);
       doc.text((MK.nome || 'C').trim().charAt(0).toUpperCase(), logoX + logoSize / 2, logoY + logoSize / 2 + 2.9, { align: 'center' });

@@ -10,11 +10,11 @@ html.gl-vidro{color-scheme:dark;
   --ink:#f5f6f4;--ink-hover:#fff;--ink-2:rgba(236,239,243,.78);--ink-3:rgba(224,229,236,.64);--spark:rgba(224,229,236,.5);
   --ink-bg:rgba(255,255,255,.17);--on-ink:#fff;--on-solid:#0b0c0e;
   --on-ink-day:rgba(255,255,255,.6);--on-ink-label:rgba(255,255,255,.62);--on-ink-2:rgba(255,255,255,.72);
-  --accent-ink:#c8ff3d;--accent-soft:rgba(200,255,61,.14);--accent-line:rgba(200,255,61,.42);--alert-text:#e3ff96;
+  --accent-ink:rgb(var(--acr));--accent-soft:rgba(var(--acr),.14);--accent-line:rgba(var(--acr),.42);--alert-text:#e3ff96;
   --data:#8fcbff;--data-track:rgba(143,203,255,.22);--data-wash:rgba(143,203,255,.13);
   --up:#63e3a4;--up-soft:rgba(99,227,164,.16);--ok:#63e3a4;--ok-soft:rgba(99,227,164,.16);
   --down:#ff977d;--down-soft:rgba(255,151,125,.16);--down-line:rgba(255,151,125,.42);
-  --shadow-focus:0 0 0 3px rgba(200,255,61,.35);
+  --shadow-focus:0 0 0 3px rgba(var(--acr),.35);
   --gl-sheet:rgba(15,18,24,.78);--gl-rim:rgba(255,255,255,.38);--gl-hi:rgba(255,255,255,.08);--gl-sh:0 24px 60px -30px rgba(0,0,0,.7);
   --gl-scrim:linear-gradient(180deg,rgba(6,9,14,.78) 0%,rgba(6,9,14,.46) 30%,rgba(6,9,14,.30) 55%,rgba(6,9,14,.52) 80%,rgba(6,9,14,.88) 100%)}
 html.gl-papel{
@@ -86,9 +86,9 @@ html .gl-bt{display:grid;place-items:center;flex:none;width:40px;height:40px;mar
 .glsh-g.off{opacity:.4}
 .glsh-g button{display:flex;flex-direction:column;gap:7px;padding:4px 4px 6px;border:0;border-radius:18px;background:none;color:#f5f6f4;font:600 12px/1.25 inherit;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .glsh-g button i{display:block;aspect-ratio:4/3;border-radius:14px;background:#2a3038 center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:box-shadow .25s}
-.glsh-g button[aria-checked=true] i{box-shadow:0 0 0 2px #c8ff3d,0 0 0 6px rgba(200,255,61,.22)}
+.glsh-g button[aria-checked=true] i{box-shadow:0 0 0 2px rgb(var(--acr)),0 0 0 6px rgba(var(--acr),.22)}
 .glsh-n{margin:12px 2px 0;font-size:12.5px;line-height:1.45;color:rgba(224,229,236,.7)}
-#glsh :focus-visible{outline:2px solid #c8ff3d;outline-offset:2px}
+#glsh :focus-visible{outline:2px solid rgb(var(--acr));outline-offset:2px}
 @media (min-width:900px){#glsh{align-items:flex-start;justify-content:flex-end}.glsh-c{margin:70px 24px 0 0;max-height:calc(100% - 94px)}}
 
 /* borda de luz do vidro nos blocos principais */
@@ -242,7 +242,7 @@ html.gl .gl-rs-r{position:relative;width:76px;height:76px;display:block}
 html.gl .gl-rs-r svg{width:100%;height:100%;display:block;background:none}
 html.gl .gl-rs-r circle{fill:none;stroke-width:6;stroke-linecap:round}
 html.gl .gl-rs-r .t{stroke:rgba(255,255,255,.14)}
-html.gl .gl-rs-r .p{stroke:#c8ff3d;transition:stroke-dasharray .6s cubic-bezier(.2,.7,.2,1)}
+html.gl .gl-rs-r .p{stroke:rgb(var(--acr));transition:stroke-dasharray .6s cubic-bezier(.2,.7,.2,1)}
 html.gl .gl-rs-a.rf .p{stroke:#ffb86b}
 html.gl .gl-rs-a.ag .p{stroke:#6bc4ff}
 html.gl .gl-rs-r b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
@@ -261,8 +261,8 @@ html.gl-papel .gl-rs-a.ag .p{stroke:#1f86d6}
 html.gl #glrs~.ola{display:none}
 
 /* recorde na hora */
-html.gl .prt{background:linear-gradient(135deg,rgba(200,255,61,.24),rgba(18,22,28,.78));border-color:rgba(200,255,61,.6);-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)}
-html.gl-vidro .lg-r.pr .lg-n::after{color:#c8ff3d}
+html.gl .prt{background:linear-gradient(135deg,rgba(var(--acr),.24),rgba(18,22,28,.78));border-color:rgba(var(--acr),.6);-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf)}
+html.gl-vidro .lg-r.pr .lg-n::after{color:rgb(var(--acr))}
 html.gl-papel .prt{background:rgba(255,255,255,.86);color:#0b0c0e;border-color:#8fbf00}html.gl-papel .prt-t span{color:rgba(11,12,14,.66)}
 html.gl-vidro .prt,html.gl-vidro .prt b{color:#fff}html.gl-vidro .prt .prt-t span{color:rgba(255,255,255,.8)}
 html.gl .gl-rs-q{display:flex;flex-wrap:wrap;gap:7px;margin:14px 8px 2px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
@@ -271,19 +271,19 @@ html.gl .gl-rs-c.rf{border-color:rgba(255,184,107,.55)}html.gl .gl-rs-c.ag{borde
 html.gl-papel .gl-rs-q{border-top-color:rgba(11,12,14,.1)}html.gl-papel .gl-rs-c{color:#0b0c0e;background:rgba(255,255,255,.6);border-color:rgba(11,12,14,.16)}html.gl-papel .gl-rs-c.rf{border-color:#d97a16}html.gl-papel .gl-rs-c.ag{border-color:#1f86d6}
 html.gl .st{background:rgba(12,15,19,.92);color:#fff;border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
 /* peso com tendência */
-html.gl-vidro .pg-l{stroke:#c8ff3d}html.gl-vidro .pg-u{fill:#c8ff3d}html.gl-vidro .pg-k i.l{background:#c8ff3d}html.gl-vidro .pg-g{stroke:rgba(255,255,255,.1)}html.gl-vidro .pg-p{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-x{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-k i.p{background:rgba(255,255,255,.5)}
+html.gl-vidro .pg-l{stroke:rgb(var(--acr))}html.gl-vidro .pg-u{fill:rgb(var(--acr))}html.gl-vidro .pg-k i.l{background:rgb(var(--acr))}html.gl-vidro .pg-g{stroke:rgba(255,255,255,.1)}html.gl-vidro .pg-p{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-x{fill:rgba(255,255,255,.5)}html.gl-vidro .pg-k i.p{background:rgba(255,255,255,.5)}
 html.gl .pg-sv{background:none}
 /* mapa muscular */
 html.gl .mm svg{background:none}
-html.gl-vidro .mm path,html.gl-vidro .mm ellipse{stroke:rgba(10,13,17,.9)}html.gl-vidro .mm-b,html.gl-vidro .mm-0{fill:rgba(255,255,255,.1)}html.gl-vidro .mm-1{fill:#ffb86b}html.gl-vidro .mm-2{fill:rgba(200,255,61,.3)}html.gl-vidro .mm-3{fill:rgba(200,255,61,.62)}html.gl-vidro .mm-4{fill:#c8ff3d}
-html.gl-vidro .mm-k i.mm-2{background:rgba(200,255,61,.3)}html.gl-vidro .mm-k i.mm-3{background:rgba(200,255,61,.62)}html.gl-vidro .mm-k i.mm-4{background:#c8ff3d}html.gl-vidro .mm-k i.mm-1{background:#ffb86b}
+html.gl-vidro .mm path,html.gl-vidro .mm ellipse{stroke:rgba(10,13,17,.9)}html.gl-vidro .mm-b,html.gl-vidro .mm-0{fill:rgba(255,255,255,.1)}html.gl-vidro .mm-1{fill:#ffb86b}html.gl-vidro .mm-2{fill:rgba(var(--acr),.3)}html.gl-vidro .mm-3{fill:rgba(var(--acr),.62)}html.gl-vidro .mm-4{fill:rgb(var(--acr))}
+html.gl-vidro .mm-k i.mm-2{background:rgba(var(--acr),.3)}html.gl-vidro .mm-k i.mm-3{background:rgba(var(--acr),.62)}html.gl-vidro .mm-k i.mm-4{background:rgb(var(--acr))}html.gl-vidro .mm-k i.mm-1{background:#ffb86b}
 html.gl-papel .mm path,html.gl-papel .mm ellipse{stroke:rgba(255,255,255,.9)}
 /* sua semana */
-html.gl .sw-a svg{background:none}html.gl-vidro .sw-a .t{stroke:rgba(255,255,255,.14)}html.gl-vidro .sw-a .p{stroke:#c8ff3d}html.gl-vidro .sw-a .p.rf{stroke:#ffb86b}html.gl-vidro .sw-a .p.ag{stroke:#6bc4ff}html.gl-vidro .sw-a b{color:#fff}
-html.gl-vidro .sw-q b{color:#c8ff3d}html.gl-vidro .sw-d i{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6)}html.gl-vidro .sw-d i.ok{background:rgba(200,255,61,.18);border-color:rgba(200,255,61,.5);color:#fff}html.gl-vidro .sw-d i.hj{outline-color:rgba(255,255,255,.7)}
+html.gl .sw-a svg{background:none}html.gl-vidro .sw-a .t{stroke:rgba(255,255,255,.14)}html.gl-vidro .sw-a .p{stroke:rgb(var(--acr))}html.gl-vidro .sw-a .p.rf{stroke:#ffb86b}html.gl-vidro .sw-a .p.ag{stroke:#6bc4ff}html.gl-vidro .sw-a b{color:#fff}
+html.gl-vidro .sw-q b{color:rgb(var(--acr))}html.gl-vidro .sw-d i{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6)}html.gl-vidro .sw-d i.ok{background:rgba(var(--acr),.18);border-color:rgba(var(--acr),.5);color:#fff}html.gl-vidro .sw-d i.hj{outline-color:rgba(255,255,255,.7)}
 
 /* ===== cor de destaque por cenário: menos cor em bloco, um tom por tema. A logo e as imagens exportadas ficam no verde da marca ===== */
-html.gl{--acr:200,255,61;--acd:#4f6b00}
+html.gl{--acr:244,244,241;--acd:#0b0c0e}
 html.gl.cn-montanhas:not(.gl-marca){--acr:195,238,106;--acd:#5f8a00}
 html.gl.cn-floresta:not(.gl-marca){--acr:176,224,140;--acd:#4c7a2a}
 html.gl.cn-por-do-sol:not(.gl-marca){--acr:255,201,138;--acd:#b96512}
@@ -299,7 +299,7 @@ html.gl-papel{--al:var(--acd);--ac2:color-mix(in srgb,var(--acd) 55%,transparent
 html.gl-vidro{--accent:var(--ac);--accent-ink:var(--ac);--accent-soft:var(--ac-s);--accent-line:var(--ac-b)}
 html.gl-papel{--accent:var(--ac);--accent-ink:var(--acd)}
 /* logo no verde da marca */
-html.gl .sym{background:#c8ff3d!important}
+html.gl .sym{background:rgb(var(--acr))!important;color:var(--on-accent,#0b0c0e)!important}
 /* anéis na mesma família */
 html.gl .gl-rs-r .p,html.gl .sw-a .p{stroke:var(--al)!important}html.gl .gl-rs-a.rf .p,html.gl .sw-a .p.rf{stroke:var(--ac2)!important}
 html.gl-vidro .gl-rs-a.ag .p,html.gl-vidro .sw-a .p.ag{stroke:rgba(255,255,255,.6)!important}html.gl-papel .gl-rs-a.ag .p,html.gl-papel .sw-a .p.ag{stroke:rgba(11,12,14,.42)!important}
@@ -322,7 +322,8 @@ html.gl-vidro .hj-ad .b i{background:var(--ac)!important}html.gl-vidro .hj-bar i
 /* escolha da cor na Aparência */
 html.gl #glsh .glsh-a{display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);margin-bottom:4px}html.gl #glsh .glsh-a button{flex:1;min-height:40px;border-radius:999px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 html.gl-vidro #glsh .glsh-a button[aria-checked=true]{background:#f2f3ef;color:#0b0c0e}html.gl-papel #glsh .glsh-a{background:rgba(11,12,14,.06)}html.gl-papel #glsh .glsh-a button[aria-checked=true]{background:#0b0c0e;color:#fff}
-html.gl .mark i{background-color:#c8ff3d!important}
+html.gl .mark i{background-color:rgb(var(--acr))!important}
+html.gl-papel.ck-branco .mark i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='20.3,83.5 50,30.3 79.7,83.5 70.8,83.5 50,46.3 29.2,83.5' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='21' r='6' fill='%23ffffff'/%3E%3C/svg%3E")!important}
 html.gl-papel body>.bar .save-st{color:rgba(11,12,14,.6)!important}html.gl-papel body>.bar .bar-cfg{color:#0b0c0e!important}
 /* relatório da semana da dieta (treinador): barras mais calmas, na cor do tema */
 html.gl .block.rs .rs-cb i.ok{background:linear-gradient(180deg,var(--ac2),var(--ac-s))!important;border-top:2px solid var(--al)}
@@ -363,7 +364,7 @@ html.gl-papel.gl-luz{--gl-scrim:linear-gradient(180deg,rgba(244,239,228,.35),rgb
 #glsh .glsh-o button:first-child{border-top:0}#glsh .glsh-o b{display:block;font-size:14.5px;font-weight:600}#glsh .glsh-o small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:rgba(224,229,236,.72)}
 #glsh .glsh-o i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);transition:background .25s}
 #glsh .glsh-o i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#f5f6f4;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-#glsh .glsh-o button[aria-checked=true] i{background:#c8ff3d}#glsh .glsh-o button[aria-checked=true] i::after{transform:translateX(18px);background:#0b0c0e}
+#glsh .glsh-o button[aria-checked=true] i{background:rgb(var(--acr))}#glsh .glsh-o button[aria-checked=true] i::after{transform:translateX(18px);background:#0b0c0e}
 /* borda de luz: a quina de cima brilha como vidro e a quina virada para o feixe pega a cor do tema */
 html.gl-luz.gl-vidro #app article.ex,html.gl-luz.gl-vidro #app .sess>.head,html.gl-luz.gl-vidro .mgc,html.gl-luz.gl-vidro .pp,html.gl-luz.gl-vidro .dreg,html.gl-luz.gl-vidro .agua,html.gl-luz.gl-vidro .pesp,html.gl-luz.gl-vidro .sem,html.gl-luz.gl-vidro .ader,html.gl-luz.gl-vidro .dhoje,html.gl-luz.gl-vidro .lemb,html.gl-luz.gl-vidro .nv,html.gl-luz.gl-vidro .pgs,html.gl-luz.gl-vidro .eq,html.gl-luz.gl-vidro .ev-b,html.gl-luz.gl-vidro .ev-c,html.gl-luz.gl-vidro .ev-i,html.gl-luz.gl-vidro .ev-k div,html.gl-luz.gl-vidro .atv-c,html.gl-luz.gl-vidro .gd-c,html.gl-luz.gl-vidro .fzb,html.gl-luz.gl-vidro .lg-sess,html.gl-luz.gl-vidro .mes,html.gl-luz.gl-vidro .relc,html.gl-luz.gl-vidro .bv,html.gl-luz.gl-vidro .lcal,html.gl-luz.gl-vidro .dnota,html.gl-luz.gl-vidro .ev-vz,html.gl-luz.gl-vidro :is(.block,.kpi,.lst,.ex,.ref,.empty,.aviso,.hoje,.hj-pr,.td,.zb){box-shadow:var(--gl-sh),inset 0 1px 0 rgba(255,255,255,.12),inset -1px -1px 0 rgba(var(--acr),.22)!important}
 /* metálicos: botões principais em metal escovado, com um reflexo que passa devagar */
@@ -386,6 +387,8 @@ html.gl-rm .glbg-i{animation:none;transition:none}html.gl-rm .glbg-fx{display:no
 html.gl-leve{--gl-ma:none}
 @media print{.glbg-gl,.gl-tbi{display:none!important}}
 /* ===== 2.23 · fundo e cor separados: qualquer cor (inclusive os metálicos) sobre qualquer fundo ===== */
+html.gl.ck-branco.ck-branco{--acr:244,244,241;--acd:#0b0c0e}
+html.gl-papel.ck-branco.ck-branco{--acr:17,18,20;--acd:#0b0c0e;--on-accent:#fff;--accent-soft:rgba(17,18,20,.06);--accent-line:rgba(17,18,20,.2);--accent-ink:#0b0c0e}
 html.gl.ck-verde.ck-verde{--acr:200,255,61;--acd:#4f6b00}
 html.gl.ck-indigo.ck-indigo{--acr:170,181,255;--acd:#4658c8}
 html.gl.ck-ambar.ck-ambar{--acr:255,187,122;--acd:#b96512}
@@ -397,6 +400,7 @@ html.gl.ck-rubi.ck-rubi{--acr:255,112,112;--acd:#b02a30}
 html.gl.ck-ouro.ck-ouro{--acr:222,192,118;--acd:#7d5f1c}
 html.gl.ck-prata.ck-prata{--acr:198,214,238;--acd:#4b5d78}
 html.gl.ck-onix.ck-onix{--acr:242,242,245;--acd:#111214}
+#glsh .lz-branco{background:radial-gradient(circle at 35% 30%,#fff 0,#e9e9e6 55%,#bdbdb8 100%)}
 #glsh .lz-verde{background:#c8ff3d}
 #glsh .lz-indigo{background:#9aa8ff}
 #glsh .lz-ambar{background:#ffb067}
