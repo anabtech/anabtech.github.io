@@ -16,7 +16,7 @@ const CONTEUDO = window.CONTEUDO || {};
 
 /* ---------- utilitários de desenho ---------- */
 function rr(g, x, y, w, h, r) { const R = Array.isArray(r) ? r : [r, r, r, r]; g.beginPath(); g.moveTo(x + R[0], y); g.lineTo(x + w - R[1], y); g.quadraticCurveTo(x + w, y, x + w, y + R[1]); g.lineTo(x + w, y + h - R[2]); g.quadraticCurveTo(x + w, y + h, x + w - R[2], y + h); g.lineTo(x + R[3], y + h); g.quadraticCurveTo(x, y + h, x, y + h - R[3]); g.lineTo(x, y + R[0]); g.quadraticCurveTo(x, y, x + R[0], y); g.closePath(); }
-function simbolo(g, x, y, s, cor) { g.save(); g.translate(x, y); g.scale(s / 100, s / 100); g.strokeStyle = cor; g.fillStyle = cor; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 12; g.stroke(new Path2D('M24 82 L50 38 L76 82')); g.lineWidth = 9; g.stroke(new Path2D('M37 66 H63')); g.beginPath(); g.arc(50, 18, 8, 0, 7); g.fill(); g.restore(); }
+function simbolo(g, x, y, s, cor) { g.save(); g.translate(x, y); g.scale(s / 100, s / 100); g.fillStyle = cor; g.fill(new Path2D('M20.3 83.5 L50 30.3 L79.7 83.5 L70.8 83.5 L50 46.3 L29.2 83.5Z')); g.beginPath(); g.arc(50, 21, 6, 0, 7); g.fill(); g.restore(); }
 /* texto com <b>negrito</b>, quebrado em linhas */
 function linhasRicas(g, html, larg, fReg, fBold) {
   const runs = []; String(html).split(/(<b>|<\/b>)/).reduce((b, p) => { if (p === '<b>') return true; if (p === '</b>') return false; p.split(/(\s+)/).forEach(w => { if (w) runs.push({ t: w, b }); }); return b; }, false);
@@ -120,7 +120,7 @@ function criarQuadro(api, K, cv, tema) {
     /* ----- topo: marca + capítulos ----- */
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     g.fillStyle = COR.lime; rr(g, 56, 64, 68, 68, 18); g.fill(); simbolo(g, 56 + 9, 64 + 9, 50, COR.ink);
-    g.font = `700 40px ${SG}`; g.fillStyle = tinta; g.fillText('anab', 142, 112); const wa = g.measureText('anab').width; g.font = `500 40px ${SG}`; g.fillStyle = claro ? COR.limeInk : COR.lime; g.fillText('tech', 142 + wa, 112);
+    g.font = `700 40px ${SG}`; g.fillStyle = tinta; g.fillText('anab', 142, 112); const wa = g.measureText('anab').width; g.font = `300 40px ${SG}`; g.fillStyle = tinta; g.fillText('tech', 142 + wa, 112);
     const CAP = ['Posição', 'Execução', 'Atenção'], capDe = s => s.tipo === 'setup' ? 0 : s.tipo === 'exec' ? 1 : s.tipo === 'intro' ? -1 : 2, cap = capDe(seg);
     const aCap = seg.tipo === 'intro' ? clamp((tt - 1.5) / .6) : 1;
     if (aCap > 0) { g.save(); g.globalAlpha = aCap; const x0 = 56, x1 = W - 56, gap = 14, cw = (x1 - x0 - gap * 2) / 3;

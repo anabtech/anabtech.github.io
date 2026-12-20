@@ -299,7 +299,7 @@ html.gl-papel{--al:var(--acd);--ac2:color-mix(in srgb,var(--acd) 55%,transparent
 html.gl-vidro{--accent:var(--ac);--accent-ink:var(--ac);--accent-soft:var(--ac-s);--accent-line:var(--ac-b)}
 html.gl-papel{--accent:var(--ac);--accent-ink:var(--acd)}
 /* logo no verde da marca */
-html.gl .sym{background:#c8ff3d!important}html.gl-vidro .mark b,html.gl-vidro .rs-mk b,html.gl-vidro .mk b{color:#c8ff3d!important}html.gl-papel .mark b,html.gl-papel .mk b{color:#4f6b00!important}
+html.gl .sym{background:#c8ff3d!important}
 /* anéis na mesma família */
 html.gl .gl-rs-r .p,html.gl .sw-a .p{stroke:var(--al)!important}html.gl .gl-rs-a.rf .p,html.gl .sw-a .p.rf{stroke:var(--ac2)!important}
 html.gl-vidro .gl-rs-a.ag .p,html.gl-vidro .sw-a .p.ag{stroke:rgba(255,255,255,.6)!important}html.gl-papel .gl-rs-a.ag .p,html.gl-papel .sw-a .p.ag{stroke:rgba(11,12,14,.42)!important}
@@ -446,3 +446,5 @@ html.gl-vidro:not(.rl-imp) .rl .rl-gl em.md{background:#f0c674}html.gl-vidro:not
 #glsh .glsh-g button{font-size:11.5px}
 }
 @media (min-width:900px) and (max-height:760px){#glsh .glsh-o button{min-height:48px;padding:5px 0}#glsh .glsh-o small{display:none}#glsh .glsh-lz button{min-height:60px;padding:5px 2px 4px}}
+/* 2.24: logo Feixe. O nome fica numa cor só: anab forte, tech leve (o verde fica para a luz) */
+.wordmark b,.mark b,.mk b,.rs-mk b,.brand-text h1 span,.welcome h1 span{color:inherit!important;font-weight:300!important}

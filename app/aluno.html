@@ -568,10 +568,10 @@ body.em-foco .prt{top:calc(env(safe-area-inset-top,0px) + 12px)}
 .sw-a b{position:absolute;left:0;right:0;top:27px;font-size:14px;font-weight:700;letter-spacing:-.02em}.sw-a span{display:block;font-size:11.5px;color:var(--ink-2);margin-top:5px}
 .sw-d{display:flex;gap:6px;margin:12px 0 10px}.sw-d i{flex:1;height:32px;border-radius:10px;border:1px solid var(--rule);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--ink-3)}.sw-d i.ok{background:var(--accent-soft,#eefad0);border-color:#9cc43c;color:var(--ink);font-weight:700}.sw-d i.hj{outline:1.5px solid var(--ink);outline-offset:1px}
 </style>
-<link rel="stylesheet" href="glass.css?v=9" data-gl>
+<link rel="stylesheet" href="glass.css?v=10" data-gl>
 <link rel="stylesheet" href="plus.css?v=1">
 <script src="glass.js?v=7"></script>
-<script src="cartao.js?v=2"></script>
+<script src="cartao.js?v=3"></script>
 <script src="postura/familias.js?v=1"></script>
 </head>
 <body>
@@ -657,7 +657,7 @@ function marcaAl() { return CT ? String((SNAP && SNAP.marca) || LS.get('mkNome',
 const marcaTxt = () => marcaAl() || (CT ? 'seu coach' : 'AnabTech');
 const mkHTML = () => (CT ? esc(marcaAl()) : 'anab<b>tech</b>');
 const mkTroca = s => (CT ? String(s == null ? '' : s).replace(/\bd[ao] AnabTech\b/g, m => (m[1] === 'a' ? 'da ' : 'do ') + (marcaAl() || 'sua consultoria')).replace(/@anab\.tech/g, marcaAl()).replace(/AnabTech/g, marcaAl() || 'sua consultoria') : s);
-const SYM_AL = '<svg class="sym" viewBox="0 0 100 100" aria-hidden="true"><path d="M24 82 L50 38 L76 82" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 66 H63" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="18" r="8" fill="currentColor"/></svg>';
+const SYM_AL = '<svg class="sym" viewBox="0 0 100 100" aria-hidden="true"><polygon points="20.3,83.5 50,30.3 79.7,83.5 70.8,83.5 50,46.3 29.2,83.5" fill="currentColor"/><circle cx="50" cy="21" r="6" fill="currentColor"/></svg>';
 const symHTML = () => (CT ? `<span class="sym" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;padding:0;font:700 14px 'Space Grotesk',sans-serif">${esc((marcaAl() || 'C').trim().charAt(0).toUpperCase())}</span>` : SYM_AL);
 /* ícone e nome do app na tela inicial com a marca do treinador */
 function iconeMarca() {
@@ -2481,8 +2481,8 @@ async function cardTreino(R, dia) {
   g.fillStyle = L; rr(M, 150, 92, 92, 22); g.fill();
   if (CT) { g.fillStyle = '#0b0c0e'; g.font = '700 58px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((marcaAl() || 'C').trim().charAt(0).toUpperCase(), M + 46, 199); g.textAlign = 'left';
     g.textBaseline = 'alphabetic'; g.font = '700 54px "Space Grotesk", sans-serif'; g.fillStyle = '#fff'; g.fillText(marcaAl(), M + 116, 214); } else {
-  g.save(); g.translate(M + 11, 161); g.scale(0.7, 0.7); g.strokeStyle = '#0b0c0e'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 12; g.stroke(new Path2D('M24 82 L50 38 L76 82')); g.lineWidth = 9; g.stroke(new Path2D('M37 66 H63')); g.fillStyle = '#0b0c0e'; g.beginPath(); g.arc(50, 18, 8, 0, 7); g.fill(); g.restore();
-  g.textBaseline = 'alphabetic'; g.font = '700 54px "Space Grotesk", sans-serif'; g.fillStyle = '#fff'; g.fillText('anab', M + 116, 214); const wa = g.measureText('anab').width; g.font = '500 54px "Space Grotesk", sans-serif'; g.fillStyle = L; g.fillText('tech', M + 116 + wa, 214); }
+  g.save(); g.translate(M + 11, 161); g.scale(0.7, 0.7); g.fillStyle = '#0b0c0e'; g.fill(new Path2D('M20.3 83.5 L50 30.3 L79.7 83.5 L70.8 83.5 L50 46.3 L29.2 83.5Z')); g.beginPath(); g.arc(50, 21, 6, 0, 7); g.fill(); g.restore();
+  g.textBaseline = 'alphabetic'; g.font = '700 54px "Space Grotesk", sans-serif'; g.fillStyle = '#fff'; g.fillText('anab', M + 116, 214); const wa = g.measureText('anab').width; g.font = '300 54px "Space Grotesk", sans-serif'; g.fillStyle = '#fff'; g.fillText('tech', M + 116 + wa, 214); }
   /* título */
   g.fillStyle = L; g.font = '600 40px Inter, sans-serif'; g.fillText(R.k || 'Treino concluído', M, 600);
   let fs = 170; g.fillStyle = '#fff'; do { g.font = `700 ${fs}px "Space Grotesk", sans-serif`; fs -= 6; } while (g.measureText(R.nome).width > W - 2 * M && fs > 60); g.fillText(R.nome, M - 4, 600 + fs + 40);

@@ -29,7 +29,7 @@
     c.strokeStyle = '#0b0c0e'; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x + 30, y + 17); c.lineTo(x + 45, y + 46); c.lineTo(x + 15, y + 46); c.closePath(); c.stroke();
     c.fillStyle = '#0b0c0e'; c.beginPath(); c.arc(x + 30, y + 17, 5, 0, 6.3); c.fill();
     var n = String(nome || 'AnabTech'); c.textBaseline = 'alphabetic';
-    if (/^anabtech$/i.test(n)) { c.font = "700 38px 'Space Grotesk', " + F; c.fillStyle = T1; c.fillText('anab', x + 78, y + 43); var w = c.measureText('anab').width; c.fillStyle = LIME; c.fillText('tech', x + 78 + w, y + 43); }
+    if (/^anabtech$/i.test(n)) { c.font = "700 38px 'Space Grotesk', " + F; c.fillStyle = T1; c.fillText('anab', x + 78, y + 43); var w = c.measureText('anab').width; c.font = "300 38px 'Space Grotesk', " + F; c.fillStyle = T1; c.fillText('tech', x + 78 + w, y + 43); }
     else { c.font = fonte(700, 36); c.fillStyle = T1; c.fillText(n.slice(0, 28), x + 78, y + 43); }
   }
   function anel(c, cx, cy, r, p, cor, valor, rot) {
