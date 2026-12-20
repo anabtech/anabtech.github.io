@@ -2,7 +2,7 @@
    RelTecnica.paginas(dados) -> canvas de cada página; RelTecnica.pdf(paginas) -> Blob do PDF, pronto para compartilhar. */
 (function () {
   const W = 1240, H = 1754, K = 1.5, M = 70, L = W - 2 * M;
-  const C = { tinta: '#0b0c0e', t2: '#50555c', t3: '#6a6f77', papel: '#ffffff', fundo: '#f2f3ef', linha: '#dfe2da', lima: '#c8ff3d', ok: '#d5f58a', info: '#ffd88a', atencao: '#ffaa9e' };
+  const C = { tinta: '#0b0c0e', t2: '#50555c', t3: '#6a6f77', papel: '#ffffff', fundo: '#f2f3ef', linha: '#dfe2da', lima: '#f4f4f1', ok: '#d5f58a', info: '#ffd88a', atencao: '#ffaa9e' };
   const COR = { ok: '#5c8a00', info: '#a86a00', atencao: '#b8381f' };
   const gr = (p, t) => `${p} ${t}px "Space Grotesk",system-ui,sans-serif`, tx = (p, t) => `${p} ${t}px Inter,system-ui,sans-serif`;
   function pagina() { const c = document.createElement('canvas'); c.width = W * K; c.height = H * K; const g = c.getContext('2d'); g.scale(K, K); g.fillStyle = C.papel; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; return { c, g }; }

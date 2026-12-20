@@ -351,7 +351,7 @@ html.gl .rs-pr small{color:var(--ac)!important}html.gl .rs-pr span{color:rgba(25
 html.gl-luz #glbg{background:radial-gradient(ellipse 26% 60% at 88% 96%,rgba(var(--acr),.22),rgba(5,6,7,0) 70%),radial-gradient(ellipse 70% 30% at 0% 0%,rgba(20,58,62,.32),rgba(5,6,7,0) 70%),#050607}
 html.gl-luz.gl-papel #glbg{background:radial-gradient(ellipse 26% 60% at 88% 96%,rgba(var(--acr),.34),rgba(244,239,228,0) 70%),#f4efe4}
 .glbg-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-html.gl-vidro.gl-luz{--gl-scrim:linear-gradient(180deg,rgba(4,5,7,.3) 0%,rgba(4,5,7,0) 35%,rgba(4,5,7,0) 70%,rgba(4,5,7,.28) 100%);--card:rgba(16,19,24,.5)}
+html.gl-vidro.gl-luz{--gl-scrim:linear-gradient(180deg,rgba(4,5,7,.42) 0%,rgba(4,5,7,.26) 35%,rgba(4,5,7,.26) 70%,rgba(4,5,7,.42) 100%);--card:rgba(16,19,24,.5)}
 html.gl-papel.gl-luz{--gl-scrim:linear-gradient(180deg,rgba(244,239,228,.35),rgba(244,239,228,0) 40%,rgba(244,239,228,.2))}
 /* cor de destaque de cada luz */
 /* bolinhas da Aparência */
@@ -452,3 +452,9 @@ html.gl-vidro:not(.rl-imp) .rl .rl-gl em.md{background:#f0c674}html.gl-vidro:not
 @media (min-width:900px) and (max-height:760px){#glsh .glsh-o button{min-height:48px;padding:5px 0}#glsh .glsh-o small{display:none}#glsh .glsh-lz button{min-height:60px;padding:5px 2px 4px}}
 /* 2.24: logo Feixe. O nome fica numa cor só: anab forte, tech leve (o verde fica para a luz) */
 .wordmark b,.mark b,.mk b,.rs-mk b,.brand-text h1 span,.welcome h1 span{color:inherit!important;font-weight:300!important}
+
+/* 2.27: no papel com a cor Branco, a cor de destaque fica escura. Onde o destaque aparece sobre um fundo escuro (guia, cartão do mês), usa o claro */
+html.gl-papel.ck-branco .g-hero small,html.gl-papel.ck-branco .g-n,html.gl-papel.ck-branco .g-rule span,html.gl-papel.ck-branco .g-rule b,html.gl-papel.ck-branco .g-card.dark b,html.gl-papel.ck-branco .g-num,html.gl-papel.ck-branco .g-stages .dark small,html.gl-papel.ck-branco .g-stages .dark em strong,html:not(.gl) .g-hero small,html:not(.gl) .g-n,html:not(.gl) .g-rule span,html:not(.gl) .g-rule b,html:not(.gl) .g-card.dark b,html:not(.gl) .g-num,html:not(.gl) .g-stages .dark small,html:not(.gl) .g-stages .dark em strong{color:#f4f4f1!important}
+html.gl-papel.ck-branco .g-range .edge,html.gl-papel.ck-branco .g-num.acc,html:not(.gl) .g-range .edge,html:not(.gl) .g-num.acc{color:#fff!important}
+html.gl-papel.ck-branco .mes button,html:not(.gl) .mes button{background:#f4f4f1!important;color:#0b0c0e!important}
+html.gl-papel[data-layout="pc"] .side-mark .mark span{color:var(--ink-3)!important}html.gl-papel[data-layout="pc"] .side-vis{color:var(--ink-2)!important;border-color:var(--rule)!important}html.gl-papel[data-layout="pc"] .side-vis b{color:var(--ink)!important}
