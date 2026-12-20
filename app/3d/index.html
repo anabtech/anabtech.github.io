@@ -21,7 +21,7 @@ html.esc .st.on{background:#f4f4f1;border-color:#f4f4f1;color:#0b0b0c}
 html.esc .tile{background:rgba(255,255,255,.06)}
 @media (orientation:landscape) and (min-width:700px){html.esc #panel{border-top:0;border-left:1px solid rgba(255,255,255,.1)}}
 </style>
-<script>if(/[?&]tema=escuro\b/.test(location.search)){document.documentElement.classList.add('esc');document.querySelector('meta[name=theme-color]').content='#0b0b0c'}</script></head>
+<style>html.sm #brand{display:none!important}</style><script>if(/[?&]marca=0\b/.test(location.search))document.documentElement.classList.add('sm');if(/[?&]tema=escuro\b/.test(location.search)){document.documentElement.classList.add('esc');document.querySelector('meta[name=theme-color]').content='#0b0b0c'}</script></head>
 <body><div id="load" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 16px system-ui;color:#5d626a">Carregando o 3D…</div>
 <script type="module" src="viewer.min.js?v=4"></script>
 <noscript>Ative o JavaScript para ver o exercício em 3D.</noscript>
