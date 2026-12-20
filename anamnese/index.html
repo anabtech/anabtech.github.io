@@ -1496,6 +1496,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
         <p style="font-size: 0.85rem; color: var(--text-2); line-height: 1.5; margin: 0;">
           <span id="mkAviso">Ao enviar, suas respostas chegam direto para a equipe <strong>AnabTech</strong>. O Matheus entra em contato pelo WhatsApp em até 24h para começar a montar o seu plano.</span>
         </p>
+        <p style="font-size: 0.78rem; color: var(--text-3); line-height: 1.5; margin: 8px 0 0;">Junto com as respostas, registramos por qual link você chegou e quanto tempo levou para preencher. Só a equipe vê, para organizar os contatos.</p>
       </div>
     </div>
     
@@ -1527,6 +1528,11 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           </button>
         </div>
         
+        <div id="blocoAvisoWA" hidden style="margin-top:22px;">
+          <p id="avisoWATxt" style="color:var(--text-2);font-size:0.88rem;line-height:1.5;margin:0 0 12px;"></p>
+          <a class="btn btn-whatsapp" id="btnAvisoWA" href="#" target="_blank" rel="noopener" style="max-width:none;width:100%;text-decoration:none;"></a>
+        </div>
+
         <button class="btn btn-secondary" id="btnSoPDF" style="margin-top: 10px; max-width: none; background: var(--bg-2);">
           📄 Apenas baixar o PDF
         </button>
@@ -1643,7 +1649,7 @@ function carregarRascunho() {
 }
 
 function limparRascunho() {
-  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('mgcoach_anamnese_envio_id'); } catch(e) {}
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('mgcoach_anamnese_envio_id'); localStorage.removeItem('anam_origem'); localStorage.removeItem('anam_inicio'); } catch(e) {}
 }
 
 // ============================================================
@@ -1746,6 +1752,7 @@ function coletarRespostasParciais() {
 function navegar(direcao) {
   if (direcao === 'next') {
     if (!validarStep(currentStep)) return;
+    try { if (!localStorage.getItem('anam_inicio')) localStorage.setItem('anam_inicio', String(Date.now())); } catch (e) {}
     coletarRespostasParciais();
     /* etapa 12 em duas partes: postura e, depois, a avaliação cardiorrespiratória */
     if (currentStep === 12 && !CRD_VIS && !crdOff()) CRD_VIS = true;
@@ -2800,14 +2807,14 @@ async function enviarPorEmail() {
   const nome = r.q_nome || 'Sem nome';
   const telefone = r.q_whatsapp || '—';
   const dataEnvio = new Date().toLocaleString('pt-BR');
-  const conteudo = construirMensagemWA();
+  const conteudo = textoEnvioEmail() + construirMensagemWA();
 
   const payload = {
     service_id: EMAILJS_SERVICE_ID,
     template_id: EMAILJS_TEMPLATE_ID,
     user_id: EMAILJS_PUBLIC_KEY,
     template_params: {
-      nome_paciente: nome,
+      nome_paciente: r.q_envioAlerta ? nome + ' (provável teste)' : nome,
       telefone: telefone,
       data_envio: dataEnvio,
       conteudo: conteudo
@@ -3067,7 +3074,7 @@ function enviarParaApp() {
       const v = respostas[k];
       if (Array.isArray(v) ? v.length : String(v == null ? '' : v).trim()) limpas[k] = v;
     });
-    const pacote = { tipo: 'mgcoach_anamnese_v2', id: idDoEnvio(), enviadaEm: new Date().toISOString(), respostas: limpas, secoes: montarSecoesAnamnese() };
+    const pacote = { tipo: 'mgcoach_anamnese_v2', id: idDoEnvio(), enviadaEm: new Date().toISOString(), respostas: limpas, secoes: montarSecoesAnamnese().concat(respostas.q_envioCodigo ? [secaoEnvio()] : []) };
     if (ANX_ENVIADOS && ANX_ENVIADOS.ok.length) pacote.anexos = ANX_ENVIADOS.ok;
     if (PST_ENVIADA) pacote.anexos = [PST_ENVIADA].concat(pacote.anexos || []).slice(0, 8);
     if (txAnx) pacote.planoTxt = txAnx.slice(0, 30000);
@@ -3078,12 +3085,108 @@ function enviarParaApp() {
   } catch (e) { if (C_AN) return Promise.reject(e); /* o e-mail segue normalmente */ }
 }
 
+/* ---------- origem do acesso, tempo de preenchimento e sinais de teste (só a equipe vê) ---------- */
+(function guardarOrigem() {
+  try {
+    if (localStorage.getItem('anam_origem')) return;
+    const q = new URLSearchParams(location.search), ua = (navigator.userAgent || '').toLowerCase();
+    let ref = '';
+    try { if (document.referrer) { const u = new URL(document.referrer); ref = u.hostname === location.hostname ? 'site:' + u.pathname : u.hostname.replace(/^www\./, ''); } } catch (e) {}
+    const app = ua.includes('instagram') ? 'Instagram' : (ua.includes('fbav') || ua.includes('fban')) ? 'Facebook' : (ua.includes('musical_ly') || ua.includes('bytedance')) ? 'TikTok' : ua.includes('linkedinapp') ? 'LinkedIn' : '';
+    const disp = /iphone|ipad|ipod/.test(ua) ? 'iPhone' : /android/.test(ua) ? 'Android' : 'computador';
+    const link = [q.get('origem') || q.get('o') || q.get('ref') || '', q.get('utm_source') || '', q.get('utm_medium') || '', q.get('utm_campaign') || '']
+      .map(x => String(x).trim().slice(0, 40)).filter(Boolean).join(' / ');
+    localStorage.setItem('anam_origem', JSON.stringify({ link, app, ref, disp, em: new Date().toISOString() }));
+  } catch (e) {}
+})();
+function nomeDaOrigem(h) {
+  if (!h) return '';
+  if (h.indexOf('site:') === 0) { const c = h.slice(5); return 'página da AnabTech' + (c && c !== '/' ? ' (' + c.slice(0, 40) + ')' : ''); }
+  const M = [[/instagram\.com$/, 'Instagram'], [/facebook\.com$|fb\.me$/, 'Facebook'], [/tiktok\.com$/, 'TikTok'], [/linktr\.ee$/, 'Linktree'], [/bio\.site$/, 'Bio Sites'],
+    [/(^|\.)google\./, 'Google'], [/whatsapp\.com$|wa\.me$/, 'WhatsApp'], [/youtube\.com$|youtu\.be$/, 'YouTube'], [/^t\.co$|(^|\.)x\.com$|twitter\.com$/, 'X'], [/linkedin\.com$|lnkd\.in$/, 'LinkedIn']];
+  for (const [re, n] of M) if (re.test(h)) return n;
+  return h;
+}
+function descreverOrigem(o) {
+  const P = [];
+  if (o.link) P.push('link marcado: ' + o.link);
+  if (o.app) P.push('abriu pelo navegador do ' + o.app);
+  const r = nomeDaOrigem(o.ref); if (r && r !== o.app) P.push('veio de ' + r);
+  if (!o.link && !o.app && !r) P.push('acesso direto (link colado, salvo ou digitado)');
+  if (o.disp) P.push(o.disp);
+  return P.join(' · ');
+}
+const DDD_BR = new Set('11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'.split(' '));
+function sinaisDeTeste(min) {
+  const r = respostas, S = [];
+  const nome = String(r.q_nome || '').trim(), letras = nome.replace(/[^A-Za-zÀ-ÿ]/g, '');
+  if (letras.length < 3 || /\d/.test(nome) || /^(teste?|test|asd|qwe|aaa+|xxx+|abc|fulano|ningu[eé]m)\b/i.test(nome)) S.push('nome inválido ("' + nome.slice(0, 30) + '")');
+  const bruto = String(r.q_whatsapp || '').trim(); let d = bruto.replace(/\D/g, '');
+  const estrangeiro = bruto.startsWith('+') && !bruto.replace(/\s/g, '').startsWith('+55');
+  if (!estrangeiro) {
+    if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+    const local = d.slice(2), seq = '012345678901234567890', inv = '987654321098765432109';
+    if (d.length < 10 || d.length > 11) S.push('WhatsApp com quantidade de dígitos errada');
+    else if (!DDD_BR.has(d.slice(0, 2))) S.push('WhatsApp com DDD que não existe (' + d.slice(0, 2) + ')');
+    else if (/^(\d)\1+$/.test(local.slice(-8)) || seq.includes(local.slice(-8)) || inv.includes(local.slice(-8))) S.push('WhatsApp com número repetido ou em sequência');
+    else if (d.length === 11 && d[2] !== '9') S.push('WhatsApp de celular sem o 9 na frente');
+  }
+  const idade = parseFloat(r.q_idade), peso = parseFloat(r.q_peso), alt = parseFloat(r.q_altura);
+  if (idade && (idade < 12 || idade > 90)) S.push('idade improvável (' + idade + ')');
+  if (peso && alt) { const imc = peso / Math.pow(alt / 100, 2); if (imc < 14 || imc > 60) S.push('peso e altura incompatíveis (' + peso + ' kg, ' + alt + ' cm)'); }
+  const sem = [];
+  document.querySelectorAll('input[type=text][id^="q_"], textarea[id^="q_"]').forEach(el => {
+    if (el.id === 'q_nome') return;
+    const v = String(el.value || '').trim();
+    if (v && (/^[\d\s.,;:\-\/]{1,6}$/.test(v) || /^(.)\1{2,}$/i.test(v) || /^(teste?|test|asdf?|qwe|abc|xxx+|k{3,})$/i.test(v))) sem.push(v.slice(0, 8));
+  });
+  if (sem.length >= 2) S.push(sem.length + ' respostas escritas sem sentido (ex.: "' + sem.slice(0, 3).join('", "') + '")');
+  if (min != null && min < 4) S.push('preenchida em ' + (min < 1 ? 'menos de 1 minuto' : min + ' min') + ' (o normal passa de 8)');
+  return S;
+}
+function marcarEnvio() {
+  coletarRespostasParciais();
+  let o = {}; try { o = JSON.parse(localStorage.getItem('anam_origem') || '{}') || {}; } catch (e) {}
+  let ini = 0; try { ini = +(localStorage.getItem('anam_inicio') || 0); } catch (e) {}
+  const min = ini ? Math.round((Date.now() - ini) / 60000) : null;
+  respostas.q_envioCodigo = idDoEnvio().slice(-5).toUpperCase();
+  respostas.q_envioOrigem = descreverOrigem(o);
+  respostas.q_envioTempo = min == null ? 'não medido' : min > 180
+    ? 'começou em ' + new Date(ini).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' e terminou depois (retomou o rascunho)'
+    : (min < 1 ? 'menos de 1 minuto' : min + ' min') + ' do início ao envio';
+  const S = sinaisDeTeste(min);
+  if (S.length) respostas.q_envioAlerta = 'Provável teste: ' + S.join('; '); else delete respostas.q_envioAlerta;
+}
+function secaoEnvio() {
+  const r = respostas, it = [];
+  if (r.q_envioAlerta) it.push(['Atenção', r.q_envioAlerta]);
+  it.push(['Por onde chegou', r.q_envioOrigem || '—'], ['Tempo de preenchimento', r.q_envioTempo || '—'], ['Código do envio', r.q_envioCodigo || '—']);
+  return { t: 'Envio', itens: it };
+}
+function textoEnvioEmail() {
+  const r = respostas;
+  return (r.q_envioAlerta ? '*ATENÇÃO — ' + r.q_envioAlerta + '*\n\n' : '') +
+    'Por onde chegou: ' + (r.q_envioOrigem || '—') + '\nTempo de preenchimento: ' + (r.q_envioTempo || '—') + '\nCódigo do envio: ' + (r.q_envioCodigo || '—') + '\n\n';
+}
+let ULTIMO_CODIGO = '';
+function mostrarAvisoWA() {
+  const b = $('blocoAvisoWA'); if (!b || !WHATSAPP_COACH) return;
+  const nome = String(respostas.q_nome || '').trim(), quem = (MK.quem || 'A equipe').replace(/^O |^A /, '');
+  const msg = 'Oi' + (MK.quem && /^O /.test(MK.quem) ? ', ' + quem : '') + '! Acabei de enviar a minha anamnese.' + (nome ? ' Sou ' + nome + '.' : '') + (ULTIMO_CODIGO ? ' Código: ' + ULTIMO_CODIGO : '');
+  $('avisoWATxt').textContent = 'Pra agilizar, avise pelo WhatsApp que já enviou. A mensagem já vai pronta, é só tocar em enviar.';
+  const a = $('btnAvisoWA'), ic = document.querySelector('#btnEnviarWA svg');
+  a.href = 'https://wa.me/' + WHATSAPP_COACH + '?text=' + encodeURIComponent(msg);
+  a.innerHTML = (ic ? ic.outerHTML : '') + 'Avisar ' + (/^O /.test(MK.quem || '') ? 'o ' + quem : 'a equipe') + ' no WhatsApp';
+  b.hidden = false;
+}
+
 async function handleEnviarEmail() {
   const btn = $('btnEnviarEmail');
   const htmlOriginal = btn.innerHTML;
   btn.disabled = true;
   btn.style.opacity = '0.7';
   esconderErroEnvio();
+  marcarEnvio(); ULTIMO_CODIGO = respostas.q_envioCodigo || '';
   /* os arquivos do plano atual sobem antes; se algum falhar, a anamnese segue e avisa a equipe */
   if (ANX.length && APP_INBOX_URL && !ANX_ENVIADOS) {
     btn.innerHTML = '⏳ Enviando arquivos...';
@@ -3130,6 +3233,7 @@ function mostrarTelaEnviado() {
   const btnPDF = $('btnSoPDF');
   if (btnPDF) btnPDF.style.display = 'none';
 
+  mostrarAvisoWA();
   esconderErroEnvio();
 }
 
@@ -3157,7 +3261,7 @@ function esconderErroEnvio() {
 // ENVIO POR WHATSAPP — CANAL SECUNDÁRIO (opcional)
 // ============================================================
 async function enviarWhatsApp() {
-  coletarRespostasParciais();
+  marcarEnvio();
   enviarParaApp();
   
   const ambiente = detectarAmbiente();
