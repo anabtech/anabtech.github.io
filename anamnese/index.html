@@ -1494,7 +1494,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
       <div class="field-group" style="background: rgba(110,150,0,.08); border: 1px solid rgba(110,150,0,.3); border-radius: 12px; padding: 16px; margin-top: 24px;">
         <label style="color: var(--gold); font-size: 0.9rem; margin-bottom: 8px;">📌 Importante</label>
         <p style="font-size: 0.85rem; color: var(--text-2); line-height: 1.5; margin: 0;">
-          <span id="mkAviso">Ao enviar, suas respostas chegam direto para a equipe <strong>AnabTech</strong>. O Matheus entra em contato pelo WhatsApp em até 24h para começar a montar o seu plano.</span>
+          <span id="mkAviso">Ao enviar, suas respostas chegam direto para a equipe multiprofissional <strong>AnabTech</strong>, que monta o seu plano. O Matheus entra em contato pelo WhatsApp em até 24h para começar.</span>
         </p>
         <p style="font-size: 0.78rem; color: var(--text-3); line-height: 1.5; margin: 8px 0 0;">Junto com as respostas, registramos por qual link você chegou e quanto tempo levou para preencher. Só a equipe vê, para organizar os contatos.</p>
       </div>
@@ -1507,7 +1507,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
           <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
         </div>
         <h2 id="successTitle">Tudo pronto!</h2>
-        <p id="successText">Sua anamnese está completa. Clique no botão abaixo para enviar suas respostas direto para o coach — funciona em qualquer navegador, inclusive no Instagram.</p>
+        <p id="successText">Sua anamnese está completa. Clique no botão abaixo para enviar suas respostas direto para a equipe — funciona em qualquer navegador, inclusive no Instagram.</p>
         
         <div class="summary-card" id="summaryCard"></div>
         
@@ -1521,7 +1521,7 @@ html.gl #btnReiniciar{background:transparent!important;color:rgba(255,255,255,.7
         </p>
 
         <div id="blocoWhatsappSecundario" style="margin-top:20px;border-top:1px solid var(--border);padding-top:18px;">
-          <p style="color:var(--text-3);font-size:0.78rem;margin-bottom:10px;">Prefere avisar o coach também por WhatsApp?</p>
+          <p style="color:var(--text-3);font-size:0.78rem;margin-bottom:10px;">Prefere avisar a equipe também por WhatsApp?</p>
           <button class="btn btn-secondary" id="btnEnviarWA" style="max-width:none;background:var(--bg-2);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;vertical-align:-3px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
             Também enviar por WhatsApp
@@ -1590,7 +1590,7 @@ function aplicarMarcaAnamnese() {
   document.querySelectorAll('.brand-text h1, .welcome > h1').forEach(h => { h.textContent = nome; });
   document.querySelectorAll('.logo-mark, .logo-big').forEach(l => { l.innerHTML = '<b style="font:700 ' + (l.classList.contains('logo-big') ? '44px' : '18px') + '/1 Space Grotesk,Inter,Arial,sans-serif;color:#0b0c0e">' + esconderHTML(ini) + '</b>'; });
   const tg = document.querySelector('.welcome .tagline'); if (tg) tg.textContent = 'Consultoria on-line';
-  const av = document.getElementById('mkAviso'); if (av) av.innerHTML = 'Ao enviar, suas respostas chegam direto para a equipe <strong>' + esconderHTML(nome) + '</strong>. ' + esconderHTML(MK.quem) + ' entra em contato pelo WhatsApp em até 24h para começar a montar o seu plano.';
+  const av = document.getElementById('mkAviso'); if (av) av.innerHTML = 'Ao enviar, suas respostas chegam direto para a equipe <strong>' + esconderHTML(nome) + '</strong>, que monta o seu plano. ' + esconderHTML(MK.quem) + ' entra em contato pelo WhatsApp em até 24h para começar.';
   const eq = document.getElementById('mkEquipe'); if (eq) eq.innerHTML = 'Com estas respostas, montamos o melhor plano pra <strong>você</strong>.';
   const bw = document.getElementById('blocoWhatsappSecundario'); if (bw && !WHATSAPP_COACH) bw.style.display = 'none';
   document.querySelectorAll('link[rel=manifest], link[rel=apple-touch-icon]').forEach(l => l.remove());
@@ -2611,7 +2611,7 @@ function mostrarModalInstrucoes(opts) {
         <div style="text-align:center;margin-bottom:16px;">
           <div style="font-size:3rem;">📲</div>
           <h3 style="color:var(--gold);margin:8px 0;font-size:1.2rem;">Você está no navegador do ${nomeApp}</h3>
-          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">O envio por WhatsApp aqui dentro é limitado. Se já usou o botão "Enviar Anamnese", o coach já recebeu tudo — esse passo é só um extra. Pra mandar também por WhatsApp, abra esta página no navegador do seu celular:</p>
+          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">O envio por WhatsApp aqui dentro é limitado. Se já usou o botão "Enviar Anamnese", a equipe já recebeu tudo — esse passo é só um extra. Pra mandar também por WhatsApp, abra esta página no navegador do seu celular:</p>
         </div>
         
         <div style="background:var(--bg-3);border-radius:10px;padding:14px;margin:16px 0;border:1px solid var(--border);">
@@ -2639,7 +2639,7 @@ function mostrarModalInstrucoes(opts) {
         <div style="text-align:center;margin-bottom:16px;">
           <div style="font-size:3rem;">✅</div>
           <h3 style="color:var(--gold);margin:8px 0;font-size:1.2rem;">PDF baixado!</h3>
-          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">Falta o último passo pra enviar pro coach — atenção:</p>
+          <p style="color:var(--text-2);font-size:0.9rem;line-height:1.5;">Falta o último passo pra enviar pra equipe — atenção:</p>
         </div>
         
         <div style="background:var(--bg-3);border-radius:10px;padding:14px;margin:16px 0;border:1px solid var(--border);">
@@ -2655,7 +2655,7 @@ function mostrarModalInstrucoes(opts) {
             </div>
             <div style="margin-bottom:0;display:flex;gap:8px;">
               <span style="background:var(--gold);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">3</span>
-              <span><strong>Toque no botão de enviar (✈️)</strong> e <strong style="color:var(--gold)">aguarde aparecer os ✓✓</strong> — só assim a mensagem chega no coach!</span>
+              <span><strong>Toque no botão de enviar (✈️)</strong> e <strong style="color:var(--gold)">aguarde aparecer os ✓✓</strong> — só assim a mensagem chega pra equipe!</span>
             </div>
           </div>
         </div>
@@ -2736,7 +2736,7 @@ function mostrarModalConfirmacao(opts) {
           </div>
           <div style="margin-bottom:0;display:flex;gap:10px;align-items:flex-start;">
             <span style="background:var(--gold);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:1px;">3</span>
-            <span><strong style="color:var(--gold)">Aguarde os ✓✓ aparecerem</strong> — significa que chegou no coach</span>
+            <span><strong style="color:var(--gold)">Aguarde os ✓✓ aparecerem</strong> — significa que chegou pra equipe</span>
           </div>
         </div>
       </div>
@@ -3216,7 +3216,7 @@ async function handleEnviarEmail() {
 function mostrarTelaEnviado() {
   const nome = (respostas.q_nome || '').split(' ')[0] || '';
   $('successTitle').textContent = nome ? `Recebido, ${nome}! ✅` : 'Recebido! ✅';
-  $('successText').textContent = 'Sua anamnese chegou direto pra equipe ' + (MK.nome || '') + '. ' + MK.quem + ' vai te chamar no WhatsApp em até 24h pra começar a montar o seu plano.';
+  $('successText').textContent = 'Sua anamnese chegou direto pra equipe ' + (C_AN ? (MK.nome || '') : 'multiprofissional AnabTech') + ', que vai montar o seu plano. ' + MK.quem + ' te chama no WhatsApp em até 24h pra começar.';
 
   const card = $('summaryCard');
   if (card) card.style.display = 'none';
