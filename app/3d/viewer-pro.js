@@ -4272,7 +4272,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Archivo,system-ui,san
 #stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 #panel{flex:0 0 auto;background:#fff;border-top:3px solid var(--accent);padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-height:52vh;overflow-y:auto}
 @media (orientation:landscape) and (min-width:700px){#app{flex-direction:row}#panel{width:400px;max-height:none;border-top:0;border-left:3px solid var(--accent)}}
-#brand{position:absolute;left:12px;top:12px;font-weight:800;font-size:15px;letter-spacing:2px;background:rgba(238,240,242,.92);padding:7px 11px;border-radius:10px;z-index:5}#brand b{color:var(--accent)}
+#brand{position:absolute;left:12px;top:12px;font-weight:700;font-size:16px;letter-spacing:-.03em;background:rgba(238,240,242,.92);padding:7px 11px;border-radius:10px;z-index:5}#brand b{color:inherit;font-weight:300}
 #phaseBig{position:absolute;right:12px;top:10px;text-align:right;z-index:5;max-width:60%}
 #phaseBig .k{font-weight:600;font-size:11px;letter-spacing:2px;color:var(--ink3)}
 #phaseBig .v{font-weight:800;font-size:21px;line-height:1.1}
@@ -4308,7 +4308,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Archivo,system-ui,san
 .tile .l{font-weight:600;font-size:12px;color:var(--ink2);margin-top:4px}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);font-weight:700;font-size:16px;color:var(--ink2);z-index:50}
 `;async function Hx(n){let e=document.createElement("style");e.textContent=KL,document.head.appendChild(e),document.body.innerHTML=`<div id="app">
-   <div id="stage"><div id="brand">MG <b>COACH</b></div>
+   <div id="stage"><div id="brand">anab<b>tech</b></div>
     <div id="phaseBig"><div class="k">${n.phaseLabel||"FASE"}</div><div class="v" id="phaseName"></div></div>
     <div id="badge"><span class="ic"></span><span class="tx"></span></div>
     <svg id="lead" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3"></svg>
