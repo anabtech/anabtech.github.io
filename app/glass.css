@@ -352,33 +352,8 @@ html.gl-luz.gl-papel #glbg{background:radial-gradient(ellipse 26% 60% at 88% 96%
 .glbg-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 html.gl-vidro.gl-luz{--gl-scrim:linear-gradient(180deg,rgba(4,5,7,.3) 0%,rgba(4,5,7,0) 35%,rgba(4,5,7,0) 70%,rgba(4,5,7,.28) 100%);--card:rgba(16,19,24,.5)}
 html.gl-papel.gl-luz{--gl-scrim:linear-gradient(180deg,rgba(244,239,228,.35),rgba(244,239,228,0) 40%,rgba(244,239,228,.2))}
-html.gl-papel.cn-l-marfim{--paper:rgba(255,255,255,.4);--card:rgba(255,255,255,.5);--ink:#1d1a14;--ink-2:rgba(29,26,20,.74);--ink-3:rgba(29,26,20,.64)}
 /* cor de destaque de cada luz */
-html.gl.cn-l-luz:not(.gl-marca){--acr:200,255,61;--acd:#4f6b00}
-html.gl.cn-l-noite:not(.gl-marca){--acr:170,181,255;--acd:#4658c8}
-html.gl.cn-l-sol:not(.gl-marca){--acr:255,187,122;--acd:#b96512}
-html.gl.cn-l-neve:not(.gl-marca){--acr:228,241,255;--acd:#2f6f96}
-html.gl.cn-l-praia:not(.gl-marca){--acr:111,240,223;--acd:#147d70}
-html.gl.cn-l-grafite:not(.gl-marca){--acr:214,218,224;--acd:#5a6068}
-html.gl.cn-l-rose:not(.gl-marca){--acr:246,188,200;--acd:#a8485e}
-html.gl.cn-l-rubi:not(.gl-marca){--acr:255,112,112;--acd:#b02a30}
-html.gl.cn-l-ouro:not(.gl-marca){--acr:222,192,118;--acd:#7d5f1c}
-html.gl.cn-l-prata:not(.gl-marca){--acr:214,220,228;--acd:#59616b}
-html.gl.cn-l-onix:not(.gl-marca){--acr:170,177,186;--acd:#3c4148}
-html.gl.cn-l-marfim:not(.gl-marca){--acr:201,162,79;--acd:#7d5f1c}
 /* bolinhas da Aparência */
-#glsh .lz-l-luz{background:#c8ff3d}
-#glsh .lz-l-noite{background:#9aa8ff}
-#glsh .lz-l-sol{background:#ffb067}
-#glsh .lz-l-neve{background:#dcecff}
-#glsh .lz-l-praia{background:#5ee6d6}
-#glsh .lz-l-grafite{background:#a9aeb6}
-#glsh .lz-l-rose{background:#f2a9b8}
-#glsh .lz-l-rubi{background:#d9434b}
-#glsh .lz-l-ouro{background:conic-gradient(from 210deg,#7a5a1e,#fbe7a6,#b98f3e,#fff1c4,#8a6a2a,#e9cf86,#7a5a1e)}
-#glsh .lz-l-prata{background:conic-gradient(from 210deg,#6e747c,#fff,#aeb5be,#f4f6f8,#7c838c,#e6eaef,#6e747c)}
-#glsh .lz-l-onix{background:conic-gradient(from 210deg,#0e0f11,#8b929c,#2a2d32,#c9ced6,#111214,#4a4f57,#0e0f11)}
-#glsh .lz-l-marfim{background:linear-gradient(135deg,#f4efe4 50%,#c9a24f 50%)}
 #glsh .glsh-lz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}#glsh .glsh-lz.off{opacity:.4}
 #glsh .glsh-lz button{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:70px;padding:8px 2px 6px;border:0;border-radius:16px;background:none;color:#f5f6f4;font:600 11.5px/1.2 inherit;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #glsh .glsh-lz button i{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:box-shadow .25s}
@@ -392,9 +367,6 @@ html.gl.cn-l-marfim:not(.gl-marca){--acr:201,162,79;--acd:#7d5f1c}
 /* borda de luz: a quina de cima brilha como vidro e a quina virada para o feixe pega a cor do tema */
 html.gl-luz.gl-vidro #app article.ex,html.gl-luz.gl-vidro #app .sess>.head,html.gl-luz.gl-vidro .mgc,html.gl-luz.gl-vidro .pp,html.gl-luz.gl-vidro .dreg,html.gl-luz.gl-vidro .agua,html.gl-luz.gl-vidro .pesp,html.gl-luz.gl-vidro .sem,html.gl-luz.gl-vidro .ader,html.gl-luz.gl-vidro .dhoje,html.gl-luz.gl-vidro .lemb,html.gl-luz.gl-vidro .nv,html.gl-luz.gl-vidro .pgs,html.gl-luz.gl-vidro .eq,html.gl-luz.gl-vidro .ev-b,html.gl-luz.gl-vidro .ev-c,html.gl-luz.gl-vidro .ev-i,html.gl-luz.gl-vidro .ev-k div,html.gl-luz.gl-vidro .atv-c,html.gl-luz.gl-vidro .gd-c,html.gl-luz.gl-vidro .fzb,html.gl-luz.gl-vidro .lg-sess,html.gl-luz.gl-vidro .mes,html.gl-luz.gl-vidro .relc,html.gl-luz.gl-vidro .bv,html.gl-luz.gl-vidro .lcal,html.gl-luz.gl-vidro .dnota,html.gl-luz.gl-vidro .ev-vz,html.gl-luz.gl-vidro :is(.block,.kpi,.lst,.ex,.ref,.empty,.aviso,.hoje,.hj-pr,.td,.zb){box-shadow:var(--gl-sh),inset 0 1px 0 rgba(255,255,255,.12),inset -1px -1px 0 rgba(var(--acr),.22)!important}
 /* metálicos: botões principais em metal escovado, com um reflexo que passa devagar */
-html.gl-metal.cn-l-ouro{--gl-mf:linear-gradient(110deg,#7a5a1e 0%,#c9a24f 20%,#fbe7a6 38%,#c9a24f 52%,#8a6a2a 70%,#e9cf86 86%,#9a7630 100%)}
-html.gl-metal.cn-l-prata{--gl-mf:linear-gradient(110deg,#6e747c 0%,#c3c9d1 20%,#fff 38%,#aeb5be 52%,#7c838c 70%,#e6eaef 86%,#8f969f 100%)}
-html.gl-metal.cn-l-onix{--gl-mf:linear-gradient(110deg,#0e0f11 0%,#33373d 22%,#8b929c 40%,#2c3035 54%,#111214 72%,#50555d 88%,#16181b 100%);--on-accent:#f5f6f4}
 html.gl-metal{--gl-ma:glMetal 6s ease-in-out infinite}
 @keyframes glMetal{0%{background-position:100% 0}55%{background-position:0% 0}100%{background-position:0% 0}}
 html.gl-metal .gl-rs-r b{background:linear-gradient(172deg,#fff 0%,rgb(var(--acr)) 45%,rgba(var(--acr),.55) 70%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -413,3 +385,54 @@ html.gl-rm .glbg-i{animation:none;transition:none}html.gl-rm .glbg-fx{display:no
 @media (prefers-reduced-motion:reduce){.gl-tbi.pr{transition:none}html.gl-metal{--gl-ma:none}}
 html.gl-leve{--gl-ma:none}
 @media print{.glbg-gl,.gl-tbi{display:none!important}}
+/* ===== 2.23 · fundo e cor separados: qualquer cor (inclusive os metálicos) sobre qualquer fundo ===== */
+html.gl.ck-verde.ck-verde{--acr:200,255,61;--acd:#4f6b00}
+html.gl.ck-indigo.ck-indigo{--acr:170,181,255;--acd:#4658c8}
+html.gl.ck-ambar.ck-ambar{--acr:255,187,122;--acd:#b96512}
+html.gl.ck-gelo.ck-gelo{--acr:214,234,255;--acd:#2f6f96}
+html.gl.ck-turquesa.ck-turquesa{--acr:111,240,223;--acd:#147d70}
+html.gl.ck-grafite.ck-grafite{--acr:196,200,207;--acd:#4a5058}
+html.gl.ck-rose.ck-rose{--acr:246,188,200;--acd:#a8485e}
+html.gl.ck-rubi.ck-rubi{--acr:255,112,112;--acd:#b02a30}
+html.gl.ck-ouro.ck-ouro{--acr:222,192,118;--acd:#7d5f1c}
+html.gl.ck-prata.ck-prata{--acr:198,214,238;--acd:#4b5d78}
+html.gl.ck-onix.ck-onix{--acr:242,242,245;--acd:#111214}
+#glsh .lz-verde{background:#c8ff3d}
+#glsh .lz-indigo{background:#9aa8ff}
+#glsh .lz-ambar{background:#ffb067}
+#glsh .lz-gelo{background:#dcecff}
+#glsh .lz-turquesa{background:#5ee6d6}
+#glsh .lz-grafite{background:#8f959d}
+#glsh .lz-rose{background:#f2a9b8}
+#glsh .lz-rubi{background:#d9434b}
+#glsh .lz-ouro{background:conic-gradient(from 210deg,#7a5a1e,#fbe7a6,#b98f3e,#fff1c4,#8a6a2a,#e9cf86,#7a5a1e)}
+#glsh .lz-prata{background:conic-gradient(from 210deg,#6f7a8a,#fff,#aebbd0,#f4f7fb,#7e8a9c,#e3ebf6,#6f7a8a)}
+#glsh .lz-onix{background:radial-gradient(circle at 32% 28%,#6a6d73 0,#1a1b1e 38%,#050506 70%)}
+#glsh .lz-auto{background:conic-gradient(#c8ff3d,#5ee6d6,#9aa8ff,#f2a9b8,#ffb067,#c8ff3d);box-shadow:inset 0 0 0 4px #1a1e25,inset 0 0 0 5px rgba(255,255,255,.22)!important}
+#glsh .lz-onix{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+#glsh .glsh-g button i.glsh-luz{background:radial-gradient(ellipse 30% 70% at 82% 100%,rgba(var(--acr),.55),transparent 70%),linear-gradient(90deg,transparent 80.5%,rgba(var(--acr),.35) 81.5%,#fff 82%,rgba(var(--acr),.35) 82.5%,transparent 83.5%),radial-gradient(circle at 20% 20%,rgba(40,80,90,.5),transparent 60%),#050607}
+#glsh .glsh-dica{margin:10px 2px 0}
+/* Ônix: preto de verdade. Cena quase preta, vidro preto e botões em cromo negro com texto claro */
+html.gl-vidro.ck-onix{--card:rgba(3,3,4,.7);--gl-scrim:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 40%,rgba(0,0,0,.4))}
+html.gl-luz.ck-onix #glbg{background:#020203}
+html.ck-onix{--gl-mc:#f5f6f4}
+html.gl-metal.ck-onix{--gl-mf:linear-gradient(110deg,#050506 0%,#1d1f23 24%,#5d626b 40%,#17181b 52%,#050506 70%,#3a3d43 88%,#0a0a0b 100%)}
+html.gl-metal.ck-onix .gl-rs-r b{background:linear-gradient(172deg,#fff 0%,#9a9ea6 50%,#fff 100%);-webkit-background-clip:text;background-clip:text}
+html.gl-papel.ck-onix{--ink:#0a0a0b}
+/* Prata: aço claro e frio, com reflexo azulado */
+html.gl-metal.ck-prata{--gl-mf:linear-gradient(110deg,#7a8597 0%,#c9d3e2 20%,#fff 38%,#b2bdcf 52%,#828da0 70%,#eaf0f8 86%,#9aa5b8 100%)}
+html.gl-metal.ck-ouro{--gl-mf:linear-gradient(110deg,#7a5a1e 0%,#c9a24f 20%,#fbe7a6 38%,#c9a24f 52%,#8a6a2a 70%,#e9cf86 86%,#9a7630 100%)}
+/* vidro claro com a luz: vidro mais transparente para a cor do fundo aparecer */
+html.gl-papel.gl-luz{--paper:rgba(255,255,255,.36);--card:rgba(255,255,255,.5)}
+html.gl-papel.gl-luz #glbg{background:radial-gradient(ellipse 30% 60% at 88% 96%,rgba(var(--acr),.4),rgba(244,239,228,0) 70%),#f1ede4}
+html.gl-papel.ck-ouro{--ink:#1d1a14;--ink-2:rgba(29,26,20,.76);--ink-3:rgba(29,26,20,.64)}
+/* 2.23: paleta enxuta no vidro escuro. Positivo, dados e avisos seguem a cor escolhida; alerta é um tom só */
+html.gl-vidro{--alert-text:#e3ff96;--alert-text:color-mix(in srgb,rgb(var(--acr)) 62%,#fff);--up:rgb(var(--acr));--up-soft:rgba(var(--acr),.14);--ok:rgb(var(--acr));--ok-soft:rgba(var(--acr),.14);--data:#8fcbff;--data:color-mix(in srgb,rgb(var(--acr)) 60%,#fff);--data-track:rgba(var(--acr),.2);--data-wash:rgba(var(--acr),.1);--down:#ff9f8a;--down-soft:rgba(255,159,138,.14)}
+/* relatório do aluno no vidro escuro: o mesmo documento, em versão escura que combina com o app (o PDF continua claro) */
+@media screen{
+html.gl-vidro:not(.rl-imp) .rl{--paper:rgba(255,255,255,.05);--card:rgba(255,255,255,.035);--rule:rgba(255,255,255,.1);--rule-soft:rgba(255,255,255,.07);--ink:#f3f4f1;--ink-2:rgba(236,239,243,.74);--ink-3:rgba(236,239,243,.6);--accent:rgb(var(--acr));--accent-soft:rgba(var(--acr),.14);--data:#8fcbff;--data:color-mix(in srgb,rgb(var(--acr)) 60%,#fff);--data-track:rgba(var(--acr),.2);--up:rgb(var(--acr));--up-soft:rgba(var(--acr),.13);--down:#ff9f8a;--down-soft:rgba(255,159,138,.13);--rl-md:#f0c674}
+html.gl-vidro:not(.rl-imp) .rl .rl-h{background:linear-gradient(155deg,rgba(var(--acr),.16),rgba(255,255,255,.03) 55%);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+html.gl-vidro:not(.rl-imp) .rl .rl-s{border-color:rgba(255,255,255,.08)}
+html.gl-vidro:not(.rl-imp) .rl .rl-lb2.at{background:rgba(240,198,116,.11)}
+html.gl-vidro:not(.rl-imp) .rl .rl-gl em.md{background:#f0c674}html.gl-vidro:not(.rl-imp) .rl .rl-gl em.bx{background:#ff9f8a}
+}
