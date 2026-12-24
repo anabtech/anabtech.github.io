@@ -571,9 +571,9 @@ body.em-foco .prt{top:calc(env(safe-area-inset-top,0px) + 12px)}
 /* 2.27: no modo Clássico também vale o preto e branco da AnabTech (o verde segue disponível no visual novo) */
 html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-soft:#ececE8;--accent-line:#cfd2cc;--alert-text:#0b0c0e}
 </style>
-<link rel="stylesheet" href="glass.css?v=12" data-gl>
+<link rel="stylesheet" href="glass.css?v=13" data-gl>
 <link rel="stylesheet" href="plus.css?v=2">
-<script src="glass.js?v=8"></script>
+<script src="glass.js?v=9"></script>
 <script src="cartao.js?v=4"></script>
 <script src="postura/familias.js?v=1"></script>
 </head>
@@ -588,7 +588,7 @@ html:not(.gl){--accent:#0b0c0e;--accent-ink:#0b0c0e;--on-accent:#fff;--accent-so
 <script src="aluno-plus.js?v=1"></script>
 <script>
 'use strict';
-const VERSAO_AL = '2.19.1';
+const VERSAO_AL = '2.28';
 const API = 'https://script.google.com/macros/s/AKfycbySZvMkRRn4x4WagqeLlU2m8urelZt2q_vnlHVDwHLYGnLgj891lNzCCE-AArD_MRBYFA/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2926,5 +2926,6 @@ else if (PIN && SNAP) { montar(); atualizarSnap(); enviarFila(); }
 else if (PIN) { buscar(PIN).then(r => { if (r.ok) { SNAP = r.dados; LS.set('snap', SNAP); aplicarTecs(); montar(); enviarFila(); } else if (r.erro === 'link') telaInativa(); else telaPin(); }).catch(() => telaPin('Sem internet. Conecte e tente de novo.')); }
 else telaPin();
 </script>
+<script src="painel.js?v=1"></script>
 </body>
 </html>

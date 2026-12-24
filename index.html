@@ -320,8 +320,10 @@ img{display:block;max-width:100%}
 @media (prefers-reduced-motion:reduce){[data-r],.ln>span{opacity:1!important;transform:none!important;transition:none!important}.scr::after,.ia-in .cur{animation:none}.mq-t{transform:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
+<link rel="stylesheet" href="site/vivo.css?v=1">
 </head>
 <body>
+<canvas id="vv" aria-hidden="true"></canvas><canvas id="vv2" aria-hidden="true"></canvas><div class="vv-s" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="cur-r" aria-hidden="true"></div>
 
@@ -408,6 +410,14 @@ img{display:block;max-width:100%}
 <div data-s="3"><p class="eb">Peso e força</p><h3>Para onde você está indo.</h3><p>Uma linha de tendência que tira a oscilação do dia a dia, e a curva de força de cada exercício com a meta do próximo treino.</p><div class="chips"><span>Tendência do peso</span><span>Curva de força</span><span>Relatório da semana</span></div></div>
 </div></div>
 <p class="nota" style="text-align:center;margin-top:30px">Telas reais do app, com um aluno de exemplo. Sem baixar nada na loja: abre no navegador do celular e fica na tela inicial.</p>
+</div></section>
+
+<section class="cen" id="cenarios"><div class="wrap">
+<div class="cen-h"><div><p class="eb" data-r>Celular, tablet e computador</p><h2 class="h-l" data-r style="margin-top:18px"><span class="ln"><span>Escolha o cenário.</span></span><span class="ln"><span class="dim">O app acompanha.</span></span></h2></div>
+<p class="lead" data-r>São 13 fundos vivos. Toque em um deles e veja o app mudar em cada tela. No seu, a escolha fica guardada no aparelho.</p></div>
+<div class="cen-b" id="cenb" role="group" aria-label="Fundo do app"></div>
+<div class="cen-t" data-r><figure class="dv dv-pc" data-d="pc"><span></span></figure><figure class="dv dv-tb" data-d="tab"><span></span></figure><figure class="dv dv-cl" data-d="cel"><span></span></figure></div>
+<p class="nota" style="text-align:center">Telas reais do app, com um aluno de exemplo.</p>
 </div></section>
 
 <section class="ia"><div class="wrap"><div class="ia-g">
@@ -606,6 +616,8 @@ let mqOn=true;new IntersectionObserver(e=>{mqOn=e[0].isIntersecting}).observe(mq
 (function mql(){const y=scrollY;vel=vel*.9+(y-lastY)*.1;lastY=y;if(!R&&mqOn){mqx-=1+Math.abs(vel)*.35;if(-mqx>G.mqW)mqx+=G.mqW;mq.style.transform=`translate3d(${mqx}px,0,0)`}requestAnimationFrame(mql)})();
 })();
 </script>
+<script src="app/fundos.js?v=1"></script>
+<script src="site/vivo.js?v=1"></script>
 <script type="module">
 import * as THREE from './site/three.module.min.js';
 import { RoomEnvironment } from './site/RoomEnvironment.js';

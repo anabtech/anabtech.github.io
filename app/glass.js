@@ -30,8 +30,11 @@
   var OPC = [['tx', 'Texto maior', 'Aumenta as letras do app'], ['rm', 'Reduzir movimento', 'A luz fica parada e os efeitos somem'], ['lv', 'Modo leve', 'Sem 3D e com menos desfoque: mais rápido e gasta menos bateria'], ['ct', 'Mais contraste', 'Vidro mais escuro atrás do texto'], ['inc', 'Mover a luz ao inclinar', 'A luz acompanha o celular quando você o inclina']];
   var MODOS = [['vidro', 'Vidro escuro'], ['papel', 'Vidro claro'], ['classico', 'Clássico']];
   var base = (function () { var s = D.currentScript && D.currentScript.src || ''; return s ? s.replace(/[^/]*$/, '') : './'; })();
+  /* 2.28: fundos vivos (fundos.js). [id, nome, claro] · 'v-' na frente do id guardado. O Feixe ocupa o lugar da antiga Luz em 3D */
+  var VIVOS = [['v-feixe', 'Feixe', 0], ['v-seda', 'Seda', 0], ['v-aurora', 'Aurora', 0], ['v-oceano', 'Oceano', 0], ['v-dunas', 'Dunas', 0], ['v-orbita', 'Órbita', 0], ['v-magma', 'Magma', 0], ['v-floresta', 'Neblina', 0], ['v-cidade', 'Cidade', 0], ['v-velocidade', 'Velocidade', 0], ['v-cromo', 'Cromo', 0], ['v-nuvens', 'Nuvens', 1], ['v-porcelana', 'Porcelana', 1]];
+  function vivoDe(id) { for (var i = 0; i < VIVOS.length; i++) if (VIVOS[i][0] === id) return VIVOS[i]; return null; }
   var FIXO = D.documentElement.getAttribute('data-gl-fixo');
-  function ler() { if (FIXO) { var fp = FIXO.split(' '); return { m: fp[0] || 'vidro', c: fp[1] || 'montanhas', k: fp[2] || 'auto' }; } var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!MODOS.some(function (m) { return m[0] === o.m; })) o.m = 'vidro'; if (o.v !== 3) { if (o.v !== 2) { if (o.m !== 'classico') o.c = 'l-luz'; } if (/^l-/.test(o.c || '')) { var id = o.c.slice(2); o.k = ANTIGAS[id] || id; if (id === 'marfim' && o.m === 'vidro') o.m = 'papel'; o.c = 'luz'; } if (o.a === 'marca' && (!o.k || o.k === 'auto')) o.k = 'verde'; o.v = 3; o.mig = 1; } if (o.c !== 'luz' && !CENAS.some(function (c) { return c[0] === o.c; })) o.c = 'luz'; if (o.k !== 'auto' && !corDe(o.k)) o.k = 'auto'; delete o.a; OPC.forEach(function (p) { o[p[0]] = !!o[p[0]]; }); return o; }
+  function ler() { if (FIXO) { var fp = FIXO.split(' '); return { m: fp[0] || 'vidro', c: fp[1] === 'luz' ? 'v-feixe' : fp[1] || 'montanhas', k: fp[2] || 'auto' }; } var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!MODOS.some(function (m) { return m[0] === o.m; })) o.m = 'vidro'; if (o.v !== 3) { if (o.v !== 2) { if (o.m !== 'classico') o.c = 'l-luz'; } if (/^l-/.test(o.c || '')) { var id = o.c.slice(2); o.k = ANTIGAS[id] || id; if (id === 'marfim' && o.m === 'vidro') o.m = 'papel'; o.c = 'luz'; } if (o.a === 'marca' && (!o.k || o.k === 'auto')) o.k = 'verde'; o.v = 3; o.mig = 1; } if (o.v === 3 && !o.vv) { if (!o.c || o.c === 'luz') o.c = o.m === 'papel' ? 'v-porcelana' : 'v-feixe'; o.vv = 1; o.mig = 1; } if (!vivoDe(o.c) && !CENAS.some(function (c) { return c[0] === o.c; })) o.c = o.m === 'papel' ? 'v-porcelana' : 'v-feixe'; if (o.k !== 'auto' && !corDe(o.k)) o.k = 'auto'; delete o.a; OPC.forEach(function (p) { o[p[0]] = !!o[p[0]]; }); return o; }
   function gravar() { if (FIXO) return; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
   var ST = ler();
   if (ST.mig) { delete ST.mig; gravar(); }
@@ -42,7 +45,7 @@
     var on = ST.m !== 'classico';
     H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel');
     CENAS.forEach(function (c) { H.classList.toggle('cn-' + c[0], on && c[0] === ST.c); });
-    var eLuz = ST.c === 'luz', kEf = (ST.k === 'auto' && eLuz) ? 'branco' : ST.k, CK = corDe(kEf); H.classList.toggle('cn-luz', on && eLuz); H.classList.toggle('gl-luz', on && eLuz);
+    var eLuz = !!vivoDe(ST.c), kEf = (ST.k === 'auto' && eLuz) ? 'branco' : ST.k, CK = corDe(kEf); H.classList.toggle('gl-vivo', on && eLuz); H.classList.toggle('gl-luz', on && eLuz); VIVOS.forEach(function (c) { H.classList.toggle('cn-' + c[0], on && c[0] === ST.c); });
     CORES.forEach(function (c) { H.classList.toggle('ck-' + c[0], on && c[0] === kEf); }); H.classList.toggle('gl-metal', on && !!(CK && CK[4]));
     H.classList.toggle('gl-tx', !!ST.tx); H.classList.toggle('gl-ct', on && !!ST.ct); H.classList.toggle('gl-rm', !!ST.rm);
     var fraco = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
@@ -58,7 +61,7 @@
     if (!D.body) return;
     if (ST.m === 'classico') { LZ.desligar(); if (bg) { bg.remove(); bg = null; } return; }
     if (!bg) { bg = D.createElement('div'); bg.id = 'glbg'; bg.setAttribute('aria-hidden', 'true'); bg.innerHTML = '<div class="glbg-fx"></div><div class="glbg-s"></div>'; D.body.insertBefore(bg, D.body.firstChild); }
-    if (ST.c === 'luz') { [].forEach.call(bg.querySelectorAll('.glbg-i'), function (x) { x.remove(); }); var fx0 = bg.querySelector('.glbg-fx'); fx0.className = 'glbg-fx'; fx0.innerHTML = ''; LZ.ligar(bg); return; }
+    if (vivoDe(ST.c)) { [].forEach.call(bg.querySelectorAll('.glbg-i'), function (x) { x.remove(); }); var fx0 = bg.querySelector('.glbg-fx'); fx0.className = 'glbg-fx'; fx0.innerHTML = ''; LZ.ligar(bg, ST.c); return; }
     LZ.desligar();
     var at = bg.querySelector('.glbg-i.on'); if (at && at.dataset.c === ST.c) return;
     var el = D.createElement('div'); el.className = 'glbg-i'; el.dataset.c = ST.c; bg.insertBefore(el, bg.firstChild);
@@ -76,87 +79,53 @@
      ao trocar de tema. No celular ela para no resto do tempo, para o vidro não ser redesenhado à toa; no computador
      respira devagar, a 30 quadros por segundo. Com Reduzir movimento ou Modo leve, fica parada. */
   var LZ = (function () {
-    var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
-    var FS = ['#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
-      'uniform vec2 r;uniform float t;uniform vec3 c1;uniform vec3 c2;uniform float b;uniform float bx;uniform float lt;uniform vec2 pt;uniform float pa;uniform vec2 rc;uniform float rw;uniform float en;',
-      'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
-      'float n(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}',
-      'void main(){',
-      ' vec2 uv=gl_FragCoord.xy/r;float a=r.x/r.y;vec2 p=vec2(uv.x*a,uv.y);',
-      ' float x0=bx*a+0.012*sin(t*0.6+uv.y*4.0);float d=abs(p.x-x0);',
-      ' float v=smoothstep(0.0,0.3,uv.y)*smoothstep(1.02,0.4,uv.y);',
-      ' float core=0.0024/(d+0.0024)*v;float glow=exp(-d*d*260.0)*v;',
-      ' float halo=exp(-length((p-vec2(x0,0.0))*vec2(1.4,3.2))*4.6);',
-      ' float fog=n(vec2(p.x*1.6,p.y*1.2-t*0.04))*0.6+n(p*3.5+vec2(t*0.02,-t*0.05))*0.4;',
-      ' float blob=exp(-length(p-vec2(0.18*a+0.06*sin(t*0.15),0.82+0.04*cos(t*0.2)))*2.2);',
-      ' float pulse=0.85+0.15*sin(t*1.2);float k=(1.0+b*2.4)*(0.7+0.6*en);',
-      ' vec2 g=vec2(p.x*36.0,p.y*36.0-t*(1.6+b*5.0));vec2 gi=floor(g);vec2 gf=fract(g)-0.5;',
-      ' float part=step(0.93,h(gi))*smoothstep(0.2,0.0,length(gf))*exp(-d*14.0)*v;',
-      ' float L=(core*0.5+glow*0.32+halo*0.4)*pulse*k;',
-      ' L+=pa*exp(-length((uv-pt)*vec2(a,1.0))*6.5)*0.55;',
-      ' if(rw>=0.0){float rd=abs(length((uv-rc)*vec2(a,1.0))-rw*1.25);L+=exp(-rd*rd*700.0)*(1.0-rw)*1.6;}',
-      ' vec3 dk=vec3(0.010,0.012,0.016)+c1*L+c2*(blob*0.28+fog*0.045)+mix(c1,vec3(1.0),0.4)*part*(1.4+b*2.0);',
-      ' dk=1.0-exp(-dk*1.5);',
-      ' vec3 bl=clamp(mix(c1,c2*2.2,0.45),0.0,1.0);',
-      ' vec3 base=mix(vec3(0.962,0.948,0.918),c1,0.13)-c2*(blob*0.2+fog*0.07);base=mix(base,mix(base,c1,0.55),clamp(halo*(1.0+b*2.0),0.0,1.0)*0.85);',
-      ' vec3 li=mix(base,bl,clamp((core*0.6+glow*0.4)*pulse*k+part*(1.0+b*2.0),0.0,0.9));',
-      ' vec3 col=mix(dk,li,lt);col+=(h(gl_FragCoord.xy+vec2(fract(t*7.0)*113.0,fract(t*3.0)*71.0))-0.5)*0.032;',
-      ' gl_FragColor=vec4(col,1.0);', '}'].join('\n');
-    var cv = null, gl = null, U = {}, raf = 0, vivo = 0, ult = 0, t0 = performance.now(), c1 = null, c2 = null, lt = 0, en = 0.55, enAlvo = 0.55, burst = 0, toq = null, anel = null, inc = 0;
+    /* 2.28: desenha a cena de fundos.js. No computador ela se move o tempo todo, a 30 quadros por segundo; no celular e no tablet
+       se move ao abrir, ao tocar, num recorde e ao trocar de tema, e vai parando devagar (o vidro não é redesenhado à toa). */
+    var cv = null, ve = null, F = null, at = null, raf = 0, vivo = 0, ult = 0, tp = 14, esc = 1, soma = 0, nq = 0, c1 = null, en = 0.55, enAlvo = 0.55, burst = 0, toq = null, anel = null, inc = 0, mx = 0, my = 0, ax = 0, ay = 0, pend = null;
     var pc = window.matchMedia ? matchMedia('(hover:hover) and (pointer:fine)') : { matches: false };
     function parado() { return reduz.matches || ST.rm || H.classList.contains('gl-leve'); }
+    function carrega(fim) { if (window.AnabFundos) return fim(); if (pend) return pend.push(fim); pend = [fim]; var e = D.createElement('script'); e.src = base + 'fundos.js?v=1'; e.onload = function () { var L = pend; pend = null; L.forEach(function (f) { f(); }); }; e.onerror = function () { pend = null; var b2 = D.getElementById('glbg'); if (b2) b2.classList.add('sem-gl'); }; D.head.appendChild(e); }
     function preparar(bg) {
-      if (!cv) {
-        cv = D.createElement('canvas'); cv.className = 'glbg-gl'; cv.setAttribute('aria-hidden', 'true');
-        try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
-        if (!gl) { cv = null; return false; }
-        var sh = function (tp, src) { var o = gl.createShader(tp); gl.shaderSource(o, src); gl.compileShader(o); return o; };
-        var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gl = null; cv = null; return false; }
-        gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-        var lc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lc); gl.vertexAttribPointer(lc, 2, gl.FLOAT, false, 0, 0);
-        ['r', 't', 'c1', 'c2', 'b', 'bx', 'lt', 'pt', 'pa', 'rc', 'rw', 'en'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-        cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); desligar(); cv = null; gl = null; var b2 = D.getElementById('glbg'); if (b2) b2.classList.add('sem-gl'); });
-      }
-      if (cv.parentNode !== bg) bg.insertBefore(cv, bg.firstChild);
+      if (!cv) { cv = D.createElement('canvas'); cv.className = 'glbg-gl'; cv.setAttribute('aria-hidden', 'true'); F = window.AnabFundos.motor(cv); if (!F.ok) { cv = null; F = null; return false; } ve = D.createElement('canvas'); ve.className = 'glbg-ve'; ve.setAttribute('aria-hidden', 'true'); }
+      if (cv.parentNode !== bg) { bg.insertBefore(ve, bg.firstChild); bg.insertBefore(cv, bg.firstChild); }
       return true;
     }
+    function pinta(seg) {
+      var agora = performance.now(), st = parado(), dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, A = innerHeight;
+      var k = Math.min(dpr * (pc.matches ? 0.8 : 0.9), Math.sqrt((pc.matches ? 9e5 : 5.2e5) * esc / Math.max(1, W * A)));
+      var L = corLuz(), tm = window.AnabFundos.tema(at) || {}, qr = ST.k !== 'auto' && ST.k !== 'branco' && tm.neutro ? 1 : 0;
+      var alvo = qr ? L[2] : [1, 1, 1], f = st || !c1 ? 1 : 0.1; if (!c1) c1 = [1, 1, 1, 0];
+      for (var i = 0; i < 3; i++) c1[i] += (alvo[i] - c1[i]) * f; c1[3] += (qr * 0.86 - c1[3]) * f; en += (enAlvo - en) * (st ? 1 : 0.05);
+      mx += (ax - mx) * 0.05; my += (ay - my) * 0.05;
+      var pa = !st && toq ? Math.max(0, 1 - (agora - toq.at) / 900) : 0, rw = !st && anel ? (agora - anel.at) / 1300 : -1; if (rw > 1) rw = -1;
+      var b = !st && burst ? Math.max(0, 1 - (agora - burst) / 1600) : 0;
+      return F.pinta(Math.max(2, Math.round(W * k)), Math.max(2, Math.round(A * k)), st ? 14 : tp, { mx: mx + inc * 1.4, my: my, cor: c1.slice(0, 3), ck: c1[3], px: toq ? toq.x : 0.5, py: toq ? toq.y : 0.2, pa: pa * pa, rx: anel ? anel.x : 0.5, ry: anel ? anel.y : 0.2, rw: rw, en: en + b * 1.2 });
+    }
     function quadro() {
-      raf = 0; if (!gl || !cv || !cv.parentNode) return;
-      var agora = performance.now(), st = parado(), seg = pc.matches && !st;
-      var mov = (function () { var b2 = D.getElementById('glbg'); return b2 && b2.classList.contains('mov'); })();
+      raf = 0; if (!F || !cv || !cv.parentNode) return;
+      var agora = performance.now(), st = parado(), seg = pc.matches && !st, bgm = D.getElementById('glbg'), mov = bgm && bgm.classList.contains('mov');
       if (!D.hidden && !mov && (agora - ult >= 31 || st)) {
-        ult = agora;
-        var L = corLuz(), esc = pc.matches ? 0.5 : 0.6, dpr = Math.min(window.devicePixelRatio || 1, 2);
-        var w = Math.max(2, Math.round(innerWidth * dpr * esc)), hh = Math.max(2, Math.round(innerHeight * dpr * esc));
-        if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; }
-        gl.viewport(0, 0, w, hh);
-        var alvoLt = ST.m === 'papel' ? 1 : 0, f = st || !c1 ? 1 : 0.08;
-        if (!c1) { c1 = L[2].slice(); c2 = L[3].slice(); }
-        for (var i = 0; i < 3; i++) { c1[i] += (L[2][i] - c1[i]) * f; c2[i] += (L[3][i] - c2[i]) * f; }
-        lt += (alvoLt - lt) * f; en += (enAlvo - en) * (st ? 1 : 0.05);
-        var b = !st && burst ? Math.max(0, 1 - (agora - burst) / 1600) : 0;
-        var pa = !st && toq ? Math.max(0, 1 - (agora - toq.at) / 900) : 0;
-        var rw = !st && anel ? (agora - anel.at) / 1300 : -1; if (rw > 1) rw = -1;
-        gl.uniform2f(U.r, w, hh); gl.uniform1f(U.t, st ? 4 : (agora - t0) / 1000);
-        gl.uniform3fv(U.c1, c1); gl.uniform3fv(U.c2, c2); gl.uniform1f(U.b, b * b * (3 - 2 * b));
-        gl.uniform1f(U.bx, (pc.matches ? 0.94 : 0.86) + inc * 0.05); gl.uniform1f(U.lt, lt); gl.uniform1f(U.en, en);
-        gl.uniform2f(U.pt, toq ? toq.x : 0.5, toq ? toq.y : 0.2); gl.uniform1f(U.pa, pa * pa);
-        gl.uniform2f(U.rc, anel ? anel.x : 0.5, anel ? anel.y : 0.2); gl.uniform1f(U.rw, rw);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        var d = Math.min(80, agora - ult); ult = agora; tp += d / 1000 * (seg ? 1 : Math.max(0, Math.min(1, (vivo - agora) / 1400)));
+        if (d < 79) { soma += d; if (++nq === 24) { if (soma / nq > 46 && esc > 0.3) esc *= 0.75; soma = nq = 0; } }
+        if (!pinta()) { if (bgm) bgm.classList.add('sem-gl'); return; }
       }
       if (!st && !D.hidden && (seg || agora < vivo)) raf = requestAnimationFrame(quadro);
     }
     function acordar(ms) { vivo = Math.max(vivo, performance.now() + (ms || 1500)); if (!raf && cv && cv.parentNode) raf = requestAnimationFrame(quadro); }
-    function desligar() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.parentNode) cv.remove(); }
+    function desligar() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.parentNode) { cv.remove(); ve.remove(); } }
+    function vidro(id) { var x = window.AnabFundos.tema(id); if (!x) return; var y = H.style; y.setProperty('--v-f', x.fundo); y.setProperty('--v-s', x.sup); y.setProperty('--v-a', x.alta); y.setProperty('--v-veu', String(x.veu)); y.setProperty('--v-vid', String(x.vid)); }
     D.addEventListener('visibilitychange', function () { if (!D.hidden) acordar(600); });
     window.addEventListener('resize', function () { acordar(300); });
+    window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { ax = e.clientX / Math.max(1, innerWidth) * 2 - 1; ay = 1 - e.clientY / Math.max(1, innerHeight) * 2; } }, { passive: true });
     if (pc.addEventListener) pc.addEventListener('change', function () { acordar(300); });
     return {
-      ligar: function (bg) { var ok = preparar(bg); bg.classList.toggle('sem-gl', !ok); if (ok) acordar(2600); },
+      ligar: function (bg, id) { id = id.replace(/^v-/, ''); bg.style.setProperty('--v-mini', 'url("' + base + 'cenas/vivos/' + id + '.webp")'); carrega(function () {
+        if (!vivoDe(ST.c)) return; vidro(id); var ok = preparar(bg); bg.classList.toggle('sem-gl', !ok); if (!ok) return; if (at === id) return acordar(2600);
+        if (at && !parado()) { pinta(); try { ve.width = cv.width; ve.height = cv.height; ve.getContext('2d').drawImage(cv, 0, 0); ve.getAnimations().forEach(function (a) { a.cancel(); }); ve.animate([{ opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' }, { opacity: 0, transform: 'scale(1.05)', filter: 'blur(16px)' }], { duration: 1000, easing: 'cubic-bezier(.3,0,.2,1)' }); } catch (e) {} }
+        at = F.cena(id); acordar(5200); }); },
       desligar: desligar, acordar: acordar,
-      toque: function (x, y) { toq = { x: x, y: y, at: performance.now() }; acordar(1000); },
-      recorde: function (x, y) { var a = performance.now(); burst = a; anel = { x: x, y: y, at: a }; acordar(2300); },
+      toque: function (x, y) { toq = { x: x, y: y, at: performance.now() }; acordar(1600); },
+      recorde: function (x, y) { var a = performance.now(); burst = a; anel = { x: x, y: y, at: a }; acordar(2600); },
       energia: function (p) { p = Math.max(0, Math.min(1, p)); if (Math.abs(p - enAlvo) < 0.02) return; enAlvo = p; acordar(1800); },
       inclinar: function (x) { if (Math.abs(x - inc) < 0.01) return; inc = x; acordar(260); }
     };
@@ -318,14 +287,15 @@
   function pintar() {
     if (!sh) return; var b = sh.querySelector('.glsh-b'), cl = ST.m === 'classico';
     b.innerHTML = '<div class="glsh-col"><span class="glsh-l">Estilo</span><div class="glsh-m" role="radiogroup" aria-label="Estilo">' + MODOS.map(function (m) { return '<button type="button" role="radio" aria-checked="' + (ST.m === m[0]) + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
-      '<span class="glsh-l">Fundo</span><div class="glsh-g' + (cl ? ' off' : '') + '" role="radiogroup" aria-label="Fundo"><button type="button" role="radio" aria-checked="' + (ST.c === 'luz') + '" data-c="luz"' + (cl ? ' disabled' : '') + '><i class="glsh-luz"></i>Luz em 3D</button>' + CENAS.map(function (c) { return '<button type="button" role="radio" aria-checked="' + (ST.c === c[0]) + '" data-c="' + c[0] + '"' + (cl ? ' disabled' : '') + '><i style="background-image:url(' + base + 'cenas/' + c[0] + '-p.jpg)"></i>' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="glsh-l">Fundos vivos</span><div class="glsh-g gv' + (cl ? ' off' : '') + '" role="radiogroup" aria-label="Fundos vivos">' + VIVOS.map(function (c) { return '<button type="button" role="radio" aria-checked="' + (ST.c === c[0]) + '" data-c="' + c[0] + '"' + (cl ? ' disabled' : '') + '><i style="background-image:url(' + base + 'cenas/vivos/' + c[0].slice(2) + '.webp)"></i>' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="glsh-l">Paisagens</span><div class="glsh-g' + (cl ? ' off' : '') + '" role="radiogroup" aria-label="Paisagens">' + CENAS.map(function (c) { return '<button type="button" role="radio" aria-checked="' + (ST.c === c[0]) + '" data-c="' + c[0] + '"' + (cl ? ' disabled' : '') + '><i style="background-image:url(' + base + 'cenas/' + c[0] + '-p.jpg)"></i>' + c[1] + '</button>'; }).join('') + '</div>' +
       '</div><div class="glsh-col"><span class="glsh-l">Cor</span><div class="glsh-lz' + (cl ? ' off' : '') + '" role="radiogroup" aria-label="Cor"><button type="button" role="radio" aria-checked="' + (ST.k === 'auto') + '" data-k="auto"' + (cl ? ' disabled' : '') + '><i class="lz-auto"></i>Do fundo</button>' + CORES.map(function (c) { return '<button type="button" role="radio" aria-checked="' + (ST.k === c[0]) + '" data-k="' + c[0] + '"' + (cl ? ' disabled' : '') + '><i class="lz-' + c[0] + '"></i>' + c[1] + '</button>'; }).join('') + '</div>' +
-      (cl ? '' : '<p class="glsh-n glsh-dica">Ouro, Prata e Ônix deixam os botões em metal. Combine qualquer cor com qualquer fundo.</p>') +
+      (cl ? '' : '<p class="glsh-n glsh-dica">A cor vale para os botões e os dados. Nos fundos em preto e branco ela também pinta a cena. Ouro, Prata e Ônix deixam os botões em metal.</p>') +
       '<span class="glsh-l">Acessibilidade</span><div class="glsh-o">' + OPC.filter(function (p) { return p[0] !== 'inc' || ('DeviceOrientationEvent' in window && (navigator.maxTouchPoints || 0) > 0); }).map(function (p) { return '<button type="button" role="switch" aria-checked="' + !!ST[p[0]] + '" data-o="' + p[0] + '"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span><i aria-hidden="true"></i></button>'; }).join('') + '</div>' +
       '<p class="glsh-n">' + (cl ? 'No estilo clássico o app fica como era antes, sem cenário.' : 'A escolha fica guardada neste aparelho. Troque quando quiser.') + '</p></div>';
     [].forEach.call(b.querySelectorAll('[data-k]'), function (x) { x.addEventListener('click', function () { ST.k = x.dataset.k; gravar(); aplicar(); pintar(); LZ.acordar(1600); var f = sh.querySelector('[data-k="' + ST.k + '"]'); if (f) f.focus(); }); });
-    [].forEach.call(b.querySelectorAll('[data-m]'), function (x) { x.addEventListener('click', function () { ST.m = x.dataset.m; gravar(); aplicar(); pintar(); var f = sh.querySelector('[data-m="' + ST.m + '"]'); if (f) f.focus(); }); });
-    [].forEach.call(b.querySelectorAll('[data-c]'), function (x) { x.addEventListener('click', function () { ST.c = x.dataset.c; gravar(); aplicar(); pintar(); LZ.acordar(1600); var f = sh.querySelector('[data-c="' + ST.c + '"]'); if (f) f.focus(); }); });
+    [].forEach.call(b.querySelectorAll('[data-m]'), function (x) { x.addEventListener('click', function () { ST.m = x.dataset.m; var va = vivoDe(ST.c); if (va && ST.m === 'papel' && !va[2]) ST.c = 'v-porcelana'; else if (va && ST.m === 'vidro' && va[2]) ST.c = 'v-feixe'; gravar(); aplicar(); pintar(); var f = sh.querySelector('[data-m="' + ST.m + '"]'); if (f) f.focus(); }); });
+    [].forEach.call(b.querySelectorAll('[data-c]'), function (x) { x.addEventListener('click', function () { ST.c = x.dataset.c; var vc = vivoDe(ST.c); if (vc) ST.m = vc[2] ? 'papel' : 'vidro'; gravar(); aplicar(); pintar(); LZ.acordar(1600); var f = sh.querySelector('[data-c="' + ST.c + '"]'); if (f) f.focus(); }); });
     [].forEach.call(b.querySelectorAll('[data-o]'), function (x) { x.addEventListener('click', function () { var k = x.dataset.o, liga = !ST[k];
       var fim = function () { ST[k] = liga; gravar(); aplicar(); pintar(); LZ.acordar(800); var f = sh && sh.querySelector('[data-o="' + k + '"]'); if (f) f.focus(); };
       if (k === 'inc' && liga && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') { DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') fim(); }).catch(function () {}); return; }
@@ -344,7 +314,7 @@
 
   /* ---------- início ---------- */
   H.classList.add('gl-ini'); aplicarCedo();
-  function aplicarCedo() { var on = ST.m !== 'classico'; H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel'); if (!on) return; H.classList.add('cn-' + ST.c); if (ST.c === 'luz') H.classList.add('gl-luz'); if (corDe(ST.k)) { H.classList.add('ck-' + ST.k); if (corDe(ST.k)[4]) H.classList.add('gl-metal'); } if (ST.tx) H.classList.add('gl-tx'); }
+  function aplicarCedo() { var on = ST.m !== 'classico'; H.classList.toggle('gl', on); H.classList.toggle('gl-vidro', ST.m === 'vidro'); H.classList.toggle('gl-papel', ST.m === 'papel'); if (!on) return; H.classList.add('cn-' + ST.c); if (vivoDe(ST.c)) H.classList.add('gl-luz', 'gl-vivo'); if (corDe(ST.k)) { H.classList.add('ck-' + ST.k); if (corDe(ST.k)[4]) H.classList.add('gl-metal'); } if (ST.tx) H.classList.add('gl-tx'); }
   function pronto() {
     aplicar(); botao(); entrada(); vigiarRecorde(); abaLiquida(); setTimeout(abaLiquida, 400);
     try { new MutationObserver(function () { if (!D.getElementById('glbt')) botao(); }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
@@ -403,7 +373,7 @@
   var tRs = 0;
   function resumoJa() { clearTimeout(tRs); tRs = setTimeout(resumo, 80); }
   function resumoLiga() {
-    if (!D.getElementById('app') || !D.getElementById('tb-t')) return;
+    if (!D.getElementById('app') || D.getElementById('view')) return; /* só na página do aluno; antes do código de 4 números a tela ainda não tem as abas */
     resumo();
     try { new MutationObserver(function (L) { for (var i = 0; i < L.length; i++) { var t = L[i].target; if (t && t.nodeType === 3) t = t.parentNode; if (t && t.closest && t.closest('#glrs')) continue; resumoJa(); return; } }).observe(D.getElementById('app'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] }); } catch (e) {}
     D.addEventListener('change', resumoJa, true);

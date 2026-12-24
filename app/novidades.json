@@ -1,6 +1,18 @@
 {
   "itens": [
     {
+      "data": "2026-12-24",
+      "seq": "a",
+      "titulo": "Fundos vivos e tela grande",
+      "resumo": "O app ganhou 13 fundos que se mexem de verdade e uma versão própria para computador e tablet. Nada mudou no seu treino nem na sua dieta.",
+      "texto": "Toque em <b>Aparência</b> para trocar o fundo.<br><br><b>Fundos vivos</b>: Feixe, Seda, Aurora, Oceano, Dunas, Órbita, Magma, Neblina, Cidade, Velocidade, Cromo, Nuvens e Porcelana. Os dois últimos são claros, bons para usar de dia. As paisagens de antes continuam na lista.<br><br><b>Computador e tablet</b>: a aba Treino agora mostra ao lado a dieta de hoje, a carga do primeiro exercício e a sua semana. Dá para marcar a refeição e a água dali mesmo.<br><br>No celular, a cena se mexe quando você abre o app ou toca na tela e depois descansa, para gastar menos bateria. Quem prefere tudo parado pode ligar <b>Reduzir movimento</b> ou <b>Modo leve</b> em Aparência.<br><br>Também corrigimos botões que apareciam com o texto apagado, como o <b>Começar treino</b>.",
+      "link": "guia.html#visual",
+      "acao": {
+        "rotulo": "Escolher fundo e cor",
+        "ir": "glbt"
+      }
+    },
+    {
       "data": "2026-12-20",
       "seq": "a",
       "titulo": "Visual novo: escolha o fundo e a cor",
