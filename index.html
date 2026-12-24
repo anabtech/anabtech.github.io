@@ -616,7 +616,7 @@ let mqOn=true;new IntersectionObserver(e=>{mqOn=e[0].isIntersecting}).observe(mq
 (function mql(){const y=scrollY;vel=vel*.9+(y-lastY)*.1;lastY=y;if(!R&&mqOn){mqx-=1+Math.abs(vel)*.35;if(-mqx>G.mqW)mqx+=G.mqW;mq.style.transform=`translate3d(${mqx}px,0,0)`}requestAnimationFrame(mql)})();
 })();
 </script>
-<script src="app/fundos.js?v=1"></script>
+<script src="app/fundos.js?v=2"></script>
 <script src="site/vivo.js?v=1"></script>
 <script type="module">
 import * as THREE from './site/three.module.min.js';

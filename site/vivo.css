@@ -71,6 +71,9 @@ body.claro .cen-b{background:rgba(255,255,255,.55)}body.claro .cen-b button[aria
  .app-g{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:36px}.ph-w{position:sticky;height:100svh;padding:0}.ph{width:min(290px,34vw)}.ft>div{min-height:62svh;padding:0;opacity:.3}.ft>div.on{opacity:1}
  .pil-t>div{padding:44px 0}.flip-in{min-height:560px}.face{align-content:start;gap:34px}
 }
+/* a luz não cruza as letras */
+.fin-l{bottom:auto;height:calc(clamp(140px,22vh,240px) + 118px);background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.9) 70%,rgba(255,255,255,0))}
+@media (max-width:700px){.hero-in{background:linear-gradient(180deg,rgba(5,6,7,0) 16%,rgba(5,6,7,.72) 30%,rgba(5,6,7,.94) 44%)}.face{align-content:start;gap:26px}}
 @media (max-width:640px){.nav .wrap,.wrap{width:calc(100% - 40px)}.cen-t{aspect-ratio:350/330}.dv-pc{width:100%}.dv-tb{width:40%;right:14%}.dv-cl{width:20%}.dv-pc span{box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 0 5px #0c0d0f,0 0 0 6px rgba(255,255,255,.24)}.dv-tb span{border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 0 4px #0c0d0f,0 0 0 5px rgba(255,255,255,.28),0 30px 50px -10px #000}.dv-cl span{border-radius:11px;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 0 3px #0c0d0f,0 0 0 4px rgba(255,255,255,.32),0 30px 50px -10px #000}.cen-b button{flex-basis:92px}}
 @media (hover:none),(pointer:coarse){.face.a,.ia-c,.eq-c,.pc,.casal,.dep blockquote,.card,.tec-c,.ind-c,.team div,.faq-l{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
 @media (prefers-reduced-motion:reduce){.dv,.dv img,.cen,.cen-b button,.vv-s{transition:none}}

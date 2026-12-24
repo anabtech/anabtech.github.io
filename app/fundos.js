@@ -41,7 +41,7 @@ float X=abs(u.x);float al=smoothstep(14.,30.,u.y);c+=vec3(.95,.97,1.)*exp(-X*.16
 vec4 A=cenaA(u);c=mix(c,A.rgb,A.a);c+=vec3(1.)*(smoothstep(1.15,.55,X)*.95+exp(-X*.75)*.42)*al*smoothstep(130.,70.,u.y)*pu;c=mix(c,vec3(5.),smoothstep(7.1,6.5,d));c+=vec3(1.)*exp(-max(d-6.8,0.)*.42)*.42*pu;
 if(re>.5){float fr=exp(-z*.030);c*=.30*fr;c+=vec3(.95,.97,1.)*(.050*exp(-length(vec2(q.x*.028,z*.075)))+.24*exp(-abs(q.x)*.09)*exp(-z*.05));c+=vec3(.012)*exp(-z*.02);}else c+=vec3(.05)*exp(-(ch-q.y)*.22)*exp(-abs(q.x)*.018);
 for(int i=0;i<3;i++){float f=float(i);vec2 g=p*(5.+3.5*f)+vec2(sin(t*.11+f)*.5,-t*(.07+.03*f));vec2 id=floor(g);vec2 h=vec2(h2(id+f*7.),h2(id+f*7.+3.3));float s=length(fract(g)-.2-.6*h);c+=vec3(.95,.97,1.)*step(.62,h2(id+9.1))*smoothstep(.045,.0,s)*(.10+.50*exp(-d*.022))*(.5+.5*sin(t*(.5+h.x)+h.y*20.));}
-return tom(c*1.12);}`,
+if(as<.62)c*=mix(1.,.42,smoothstep(24.,46.,q.y));return tom(c*1.12);}`,
 seda:`vec3 cena(vec2 p){vec2 v=p*.62+m*.03;float T=t*.07;vec2 q=v;q+=.55*vec2(sin(q.y*1.7+T*3.),cos(q.x*1.5-T*2.6));q=R(.55)*q;q+=.32*vec2(sin(q.y*2.6-T*4.),cos(q.x*2.2+T*3.4));
 float f=q.x*1.35+.35*sin(q.y*1.6+T*5.),d=fract(f),b=pow(1.-d,3.2),br=smoothstep(.045,0.,d)*smoothstep(0.,.012,d),s=smoothstep(0.,.03,d),am=.5+.5*sin(q.y*1.3+floor(f)*1.9);
 vec3 c1=vec3(.36,.38,.42),c2=vec3(.80,.84,.90),c3=vec3(1.);vec3 c=vec3(.020,.021,.024)+c1*b*s*(.26+.6*am)+c2*pow(b,3.)*s*.36*am+c3*br*.5*am;return tom(c);}`,

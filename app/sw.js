@@ -4,7 +4,7 @@
 // Imagens de exercícios de fora e buscas no Open Food Facts não passam pelo cache.
 const CACHE_NAME = 'mgcoach-consultoria-v2-29';
 const ICONES = ['./apple-touch-icon.png', './icon-192.png', './icon-512.png', './favicon.png', './apple-touch-icon-preto.png', './favicon-preto.png', './icon-neutro-192.png'];
-const GL = ['./glass.css?v=13', './glass.js?v=9', './fundos.js?v=1', './cartao.js?v=4']; // visual de vidro, usado pelos dois apps
+const GL = ['./glass.css?v=14', './glass.js?v=9', './fundos.js?v=2', './cartao.js?v=4']; // visual de vidro, usado pelos dois apps
 const TEC_JS = './tec.js?v=3'; // técnicas de treino, usado pelos dois apps: a versão no endereço evita juntar página nova com arquivo velho
 // 2.21: métodos, periodização e testes (usados pelos dois apps) e as telas novas de cada um
 const PLUS_JS = ['./metodos.js?v=1', './period.js?v=1', './plus.css?v=2'];
