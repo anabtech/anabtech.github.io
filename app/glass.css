@@ -556,6 +556,7 @@ html.gl-vidro.gl-vidro{--on-accent:#0b0c0e}
 html.gl-vivo[data-layout="pc"] #view .lst{background:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.gl body.em-foco #gdW{display:none}
 html.gl-vidro :is(.mark,.mk,.brand,header) i svg [fill="#0b0c0e"],html.gl-vidro .g-hero i svg [fill="#0b0c0e"]{fill:#0b0c0e}
+html.gl-vidro .mk .lg svg :is(polygon,circle)[fill]{fill:#0b0c0e!important}
 html.gl-vidro .an-cv{display:none}
 html.gl-vidro.ck-branco svg [fill="#86b300"]{fill:rgba(var(--acr),.55)}html.gl-vidro.ck-branco svg [stroke="#86b300"]{stroke:rgba(var(--acr),.6)}
 /* modo treino: uma coluna só, no meio da tela */
